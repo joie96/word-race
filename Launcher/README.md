@@ -1,4 +1,6 @@
-# World Race launcher
+# World Race launcher for Windows
+
+[Looking for the Linux launcher?](../docs/Linux.md)
 
 [**Download WorldRaceLauncher.exe for Windows x64**](https://github.com/joie96/world-race/releases/download/launcher-v1.0.7/WorldRaceLauncher.exe) · [Build from source](../docs/Build.md)
 
