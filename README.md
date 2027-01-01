@@ -4,11 +4,31 @@ An arcade racer for Windows and Linux with **37 cars, 56 tracks and nine cups**.
 Race solo or play with up to three friends on one screen. Use NitroX to
 reach upper routes, chain tricks in midair and unlock cars and body kits.
 
-[**Download the Windows launcher**](https://github.com/joie96/world-race/releases/download/launcher-v1.0.8/WorldRaceLauncher.exe) · [**Download the Linux launcher**](https://github.com/joie96/world-race/releases/download/launcher-v1.0.8/WorldRaceLauncher-Linux.pyz) · [Build from source](#build-and-play) · [Screenshots](#screenshots) · [Artwork](Artwork/)
+[**Play directly**](#play-directly) · [Windows launcher](#windows-launcher) · [Linux launcher](#linux-launcher) · [Build from source](#build-and-play) · [Screenshots](#screenshots) · [Artwork](Artwork/)
 
 [![The Reefline GT follows five rivals between giant turbines on the glass track at Nimbus Rise](docs/screenshots/nimbus-rise.webp)](docs/screenshots/nimbus-rise.webp)
 
-## Play on Windows
+## Play directly
+
+Download **one file** for your system and put it in a writable folder with
+at least **7 GiB** free.
+
+| System | Game | First start |
+| --- | --- | --- |
+| Windows x64 | [**WorldRace.exe**](https://github.com/joie96/world-race/releases/latest/download/WorldRace.exe) | Double-click the file. |
+| Linux x86-64 with Vulkan | [**WorldRace.x86_64**](https://github.com/joie96/world-race/releases/latest/download/WorldRace.x86_64) | [Allow execution](docs/Linux.md#play-directly), then run the file. |
+
+Choose **Download** once. The game retrieves and verifies the data for its
+version, then opens the main menu. You can pause and resume the download.
+Keep the executable and its new data folder together to play offline.
+You do not need to fetch individual `.bin` files or install Godot. For a
+different version, use its executable from [Releases](https://github.com/joie96/world-race/releases)
+in a separate folder.
+
+For managed updates and repairs, use the [Windows launcher](#windows-launcher)
+or the [Linux launcher](#linux-launcher).
+
+## Windows launcher
 
 1. Download [WorldRaceLauncher.exe](https://github.com/joie96/world-race/releases/download/launcher-v1.0.8/WorldRaceLauncher.exe).
    This is the only file you need to download yourself.
@@ -34,7 +54,7 @@ unless you choose to delete it.
 
 [Launcher preview, installation, updates and removal](Launcher/README.md)
 
-## Play on Linux
+## Linux launcher
 
 Download [WorldRaceLauncher-Linux.pyz](https://github.com/joie96/world-race/releases/download/launcher-v1.0.8/WorldRaceLauncher-Linux.pyz)
 and run it from its folder on a Linux x86-64 desktop with Vulkan, Python 3.11+,
@@ -72,14 +92,14 @@ python tools/build.py
 
 The build downloads the matching [game assets](https://github.com/joie96/world-race/tree/assets)
 and any missing Godot tools. The first import can take more than 30 minutes.
-When you see `Windows folder ready`, start your copy.
+When you see `Windows folder ready`, start the game directly.
 
 ```powershell
-.\Build\WorldRace\WorldRaceLauncher.exe
+.\Build\WorldRace\WorldRace.exe
 ```
 
-Your copy appears as **Local build**. Update it with `git pull --ff-only`
-and `python tools/build.py`. The launcher leaves your local changes intact.
+Keep `WorldRace.pck` next to the executable. Update a source build with
+`git pull --ff-only` and `python tools/build.py`.
 
 See the [Windows build guide](docs/Build.md) for a source ZIP, offline
 setup, optional tests and troubleshooting.

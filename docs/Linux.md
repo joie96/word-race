@@ -1,8 +1,28 @@
 # World Race on Linux
 
-[Download the Linux launcher](https://github.com/joie96/world-race/releases/download/launcher-v1.0.8/WorldRaceLauncher-Linux.pyz) · [Build from source](#build-from-source) · [Windows guide](../Launcher/README.md)
+[Download the Linux game](https://github.com/joie96/world-race/releases/latest/download/WorldRace.x86_64) · [Download the Linux launcher](https://github.com/joie96/world-race/releases/download/launcher-v1.0.8/WorldRaceLauncher-Linux.pyz) · [Build from source](#build-from-source) · [Windows guide](../Launcher/README.md)
 
-## Play the native game
+## Play directly
+
+Download [**WorldRace.x86_64**](https://github.com/joie96/world-race/releases/latest/download/WorldRace.x86_64)
+to a writable folder with **7 GiB** of free space. This is a native Linux x86-64
+game for desktops with Vulkan. No Python, Wine or system installation is needed.
+
+Right-click the file and allow execution in **Properties → Permissions**.
+Open it from your file manager, or run these commands from its folder.
+
+```sh
+chmod +x WorldRace.x86_64
+./WorldRace.x86_64
+```
+
+Run `chmod` once per download. Select **Download** in
+the game to fetch its data. After verification, the main menu opens. On later
+starts the game uses the local data, even offline. Keep the executable beside
+its `WorldRace-<version>-Linux` folder. Use a separate directory for each
+version if you want to keep more than one.
+
+## Play with the Linux launcher
 
 Use a 64-bit x86 Linux desktop with a Vulkan-capable GPU and current graphics
 drivers. The launcher needs Python 3.11 or newer, OpenSSL and Tk for its window.

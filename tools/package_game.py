@@ -12,6 +12,7 @@ import tempfile
 import zlib
 
 from pck_layout import Layout
+import portable
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = "WorldRace.update"
@@ -177,21 +178,28 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=ROOT / "Build/WorldRace")
     parser.add_argument("--previous", type=Path)
-    parser.add_argument("--linux-source", type=Path, help="include the native Linux export")
+    platforms = parser.add_mutually_exclusive_group()
+    platforms.add_argument("--linux-source", type=Path, default=ROOT / "Build/Linux",
+                           help="native Linux export, packaged together with Windows by default")
+    platforms.add_argument("--windows-only", action="store_true", help="explicitly skip Linux")
     parser.add_argument("--previous-linux", type=Path)
     parser.add_argument("--windows-manifest", type=Path, help="add Linux to an already signed Windows release")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--workers", type=int, choices=range(1, 9), default=4)
     args = parser.parse_args()
+    if args.windows_only:
+        args.linux_source = None
     notes = json.loads((ROOT / "Launcher/Notes.json").read_text(encoding="utf-8"))
     version = notes["version"]
     if f'config/version="{version}"' not in (ROOT / "Game/project.godot").read_text(encoding="utf-8").splitlines():
         parser.error("Patch notes do not match the game version")
     if (args.windows_manifest or args.previous_linux) and not args.linux_source:
-        parser.error("Specify --linux-source for a Linux release")
+        parser.error("Linux inputs cannot be used with --windows-only")
     if args.windows_manifest and args.previous:
         parser.error("Cannot both rebuild and reuse a Windows release")
     for folder in (args.linux_source, None if args.windows_manifest else args.source):
+        if folder and not (folder / FILES[2]).is_file():
+            parser.error(f"Build the game in {folder} before packaging")
         if folder and not (folder / FILES[2]).read_text(encoding="utf-8-sig").startswith("World Race "+version+" "):
             parser.error("Rebuild before packaging a different version")
     previous = authenticated(args.previous, FILES)
@@ -203,9 +211,11 @@ def main():
     output = (args.output or ROOT/"Build"/"Releases"/("v"+version+suffix)).resolve()
     output.mkdir(parents=True, exist_ok=False)
     layout = Layout(args.source/"WorldRace.pck", args.linux_source/"WorldRace.pck") if args.linux_source else None
+    programs = []
     if not windows:
         windows = publish_data(args.source, output, notes, previous, args.workers, layout=layout)
         write_manifest(output, MANIFEST, windows)
+        programs.append(("Windows", windows))
     if args.linux_source:
         linux = publish_data(args.linux_source, output, notes, previous_linux, args.workers,
                              linux=True, shared=windows, layout=layout)
@@ -217,6 +227,12 @@ def main():
         if common < .80 * total:
             raise ValueError("Unexpected duplication. Check export order and asset settings before signing.")
         write_manifest(output, LINUX_MANIFEST, linux)
+        programs.append(("Linux", linux))
+
+    # Each game download can fetch its exact PCK without a separate installer.
+    sources = [output, *(p.parent for p in (args.windows_manifest, args.previous, args.previous_linux) if p)]
+    for platform, recipe in programs:
+        portable.export(*portable.collect(recipe, sources), platform, output)
     size = sum(p.stat().st_size for p in output.glob("*.bin"))
     print(f"v{version}: {size/MIB:.1f} MiB of new data. Review before publishing {output}")
 

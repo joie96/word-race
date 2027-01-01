@@ -1,6 +1,7 @@
 # Build World Race on Windows
 
-To play without compiling the game, [download the launcher](https://github.com/joie96/world-race/releases/download/launcher-v1.0.8/WorldRaceLauncher.exe)
+To play without compiling, [download the game directly](../README.md#play-directly)
+or [download the launcher](https://github.com/joie96/world-race/releases/download/launcher-v1.0.8/WorldRaceLauncher.exe)
 and follow the [installation guide](../Launcher/README.md).
 
 ## Requirements

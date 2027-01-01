@@ -10,6 +10,7 @@ import struct
 import sys
 import tempfile
 import unittest
+import zlib
 from unittest.mock import patch
 
 import package_game as game
@@ -95,16 +96,53 @@ class SharedTests(unittest.TestCase):
 
         def manifest(folder, name, data):
             (folder/name).write_text(data["version"], encoding="ascii")
+
+        def native(plan, notices, platform, folder):
+            self.assertEqual(notices, (self.win/"Licenses.txt").read_bytes())
+            source, name = (self.win, game.FILES[0]) if platform == "Windows" else (self.linux, game.LINUX_FILES[0])
+            self.check_plan(plan, source, folder)
+            (folder/name).write_bytes(b"native sample")
+
         args = ["package_game.py", "--source", str(self.win),
                 "--linux-source", str(self.linux), "--output", str(output)]
         with patch.object(sys, "argv", args), patch.object(game, "write_manifest", manifest), \
-                contextlib.redirect_stdout(io.StringIO()):
+                patch.object(game.portable, "export", native), contextlib.redirect_stdout(io.StringIO()):
             game.main()
         files = {f.name for f in output.iterdir()}
-        self.assertTrue({game.MANIFEST, game.LINUX_MANIFEST} <= files)
+        required = {game.MANIFEST, game.LINUX_MANIFEST, "WorldRace.exe", "WorldRace.x86_64"}
+        self.assertTrue(required <= files)
         self.assertTrue(any(f.endswith(".bin") for f in files))
-        for filename in files - {game.MANIFEST, game.LINUX_MANIFEST}:
+        for filename in files - required:
             self.assertRegex(filename, r"^WorldRace-(?:Linux-)?[0-9]{3}\.bin$")
+
+    def check_plan(self, plan, source, folder):
+        data = bytearray(plan["size"])
+        for package in plan["packages"]:
+            with (folder/package["name"]).open("rb") as stream:
+                for block in package["blocks"]:
+                    stream.seek(block["offset"])
+                    encoded = stream.read(block["size"])
+                    self.assertEqual(hashlib.sha256(encoded).hexdigest(), block["encoded"])
+                    raw = zlib.decompress(b"\x78\x9c" + encoded + bytes.fromhex(block["adler"]))
+                    written = hashlib.sha256()
+                    for src, dst, size in block["writes"]:
+                        data[dst:dst+size] = raw[src:src+size]
+                        written.update(raw[src:src+size])
+                    self.assertEqual(written.hexdigest(), block["written"])
+        self.assertEqual(hashlib.sha256(data).hexdigest(), plan["sha"])
+        self.assertEqual(data, (source/"WorldRace.pck").read_bytes())
+
+    def test_portable_rejects_bad_inputs(self):
+        folder = self.root/"1.0.0"
+        bad = copy.deepcopy(self.release)
+        bad["files"][1]["blocks"][0]["writes"][0][1] += 1
+        with self.assertRaises(ValueError):
+            game.portable.collect(bad, [folder])
+        bad = copy.deepcopy(self.release)
+        for package in bad["packages"]:
+            package["name"] = "../wrong.bin"
+        with self.assertRaises(ValueError):
+            game.portable.collect(bad, [folder])
 
     def test_matching_export_filters(self):
         presets = (game.ROOT/"Game/export_presets.cfg").read_text(encoding="utf-8").splitlines()
