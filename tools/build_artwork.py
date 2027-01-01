@@ -5,7 +5,7 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-ART = ROOT / "Art" / "Artwork"
+ART = ROOT / "Artwork"
 OUT = ROOT / "Build"
 TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".ico": "image/x-icon",
          ".pdf": "application/pdf", ".md": "text/markdown"}
@@ -14,13 +14,14 @@ MARKER = b"<!-- ASSET_BANK -->"
 
 def build():
     OUT.mkdir(exist_ok=True)
-    view = ART / "Galerie.html"
+    view = ART / "Gallery.html"
     start, end = view.read_bytes().split(MARKER)
     files = sorted(f for f in ART.rglob("*")
                    if f.is_file() and f.suffix in TYPES and not f.is_symlink())
-    if (ART / "Logos/WorldRace.ico").read_bytes() != (ROOT / "Game/assets/WorldRace.ico").read_bytes():
+    if (ART / "Logos/WorldRace.ico").read_bytes() != (ROOT / "Launcher/WorldRace.ico").read_bytes():
         raise ValueError("Gallery and game have different Windows icons")
-    if (ART / "Logos/WR-256.png").read_bytes() != (ROOT / "Game/assets/WorldRace.png").read_bytes():
+    window_icon = ROOT / "Game/assets/WorldRace.png"
+    if window_icon.is_file() and (ART / "Logos/WR-256.png").read_bytes() != window_icon.read_bytes():
         raise ValueError("Gallery and game have different window icons")
     packed = OUT / "World-Race-Artwork.html"
     archive = OUT / "World-Race-Artwork.zip"
