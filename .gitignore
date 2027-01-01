@@ -33,6 +33,7 @@ export_credentials.cfg
 WorldRace.update
 WorldRace-*.bin
 *.pem
+!/Launcher/UpdateKey.pem
 
 # Keep source generators, plans, licences and tests. The Blender workshop,
 # vendor downloads, audition sessions and generated galleries stay local.

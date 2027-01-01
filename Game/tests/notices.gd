@@ -3,6 +3,8 @@ extends SceneTree
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	var edition_folder := "Review320/Windows" if "--stage-tour" in args else "WorldRace"
+	if "--linux" in args:
+		edition_folder = "Linux"
 	var target := ProjectSettings.globalize_path("res://../Build/%s/Licenses.txt"%edition_folder)
 	var file := FileAccess.open(target,FileAccess.WRITE)
 	if not file:

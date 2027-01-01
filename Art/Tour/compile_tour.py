@@ -420,7 +420,7 @@ def omit_from_export(routes,active):
     fixed={f'assets/audio/cups/{name}.ogg' for name in fixed_arrangements()}
     reserve=[s for r in routes if r.uid not in active for s in files(r) if s not in fixed]
     new='exclude_filter='+json.dumps(','.join(manual+reserve),ensure_ascii=False)
-    if new!=rule:preset.write_text(source.replace(rule,new,1),encoding='utf-8',newline="\n")
+    if new!=rule:preset.write_text(source.replace(rule,new),encoding='utf-8',newline="\n")
 
 
 if __name__=='__main__':

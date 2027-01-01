@@ -1,0 +1,51 @@
+name: Test the public Linux game
+on: workflow_dispatch
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test block sharing and create the standalone launcher
+        run: |
+          python3 -B tools/test_linux.py
+          python3 -B tools/build_linux_launcher.py Build
+          sha256sum Build/WorldRaceLauncher-Linux.pyz
+      - name: Download and verify the current game using the Linux launcher
+        run: |
+          export XDG_DATA_HOME="$RUNNER_TEMP/player"
+          echo "XDG_DATA_HOME=$XDG_DATA_HOME" >> "$GITHUB_ENV"
+          python3 Build/WorldRaceLauncher-Linux.pyz check
+          python3 -u Build/WorldRaceLauncher-Linux.pyz install > "$RUNNER_TEMP/install.log"
+          tail -4 "$RUNNER_TEMP/install.log"
+          python3 Build/WorldRaceLauncher-Linux.pyz verify
+      - name: Start the native x86-64 executable without a display
+        run: |
+          cd "$XDG_DATA_HOME/world-race"
+          cd "$(cat active)"
+          file WorldRace.x86_64
+          timeout 150 ./WorldRace.x86_64 --headless --verbose --quit-after 60 -- --silent > "$RUNNER_TEMP/game.log" 2>&1 || { tail -50 "$RUNNER_TEMP/game.log"; exit 1; }
+          grep -F 'res://menu/menu.tscn' "$RUNNER_TEMP/game.log" | tail -2
+          if grep -E '^(SCRIPT |SHADER )?ERROR:' "$RUNNER_TEMP/game.log"; then exit 1; fi
+      - name: Check the graphical launcher and Vulkan startup on a virtual display
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install -y xvfb xauth python3-tk mesa-vulkan-drivers
+          xvfb-run -a /usr/bin/python3 -B tools/test_linux_ui.py
+          cd "$XDG_DATA_HOME/world-race"
+          cd "$(cat active)"
+          timeout 240 xvfb-run -a ./WorldRace.x86_64 --verbose --rendering-driver vulkan --audio-driver Dummy --windowed --resolution 800x450 --max-fps 30 --quit-after 15 -- --silent > "$RUNNER_TEMP/vulkan.log" 2>&1 || { tail -50 "$RUNNER_TEMP/vulkan.log"; exit 1; }
+          grep -E '^Vulkan|res://menu/menu.tscn' "$RUNNER_TEMP/vulkan.log" | tail -6
+          grep -q '^Vulkan' "$RUNNER_TEMP/vulkan.log"
+          if grep -E '^(SCRIPT |SHADER )?ERROR:' "$RUNNER_TEMP/vulkan.log"; then exit 1; fi
+      - name: Test repair with existing data and remove the test copy
+        run: |
+          python3 Build/WorldRaceLauncher-Linux.pyz repair > "$RUNNER_TEMP/repair.log"
+          if grep 'MiB' "$RUNNER_TEMP/repair.log"; then exit 1; fi
+          python3 Build/WorldRaceLauncher-Linux.pyz uninstall
+          test ! -f "$XDG_DATA_HOME/world-race/active"

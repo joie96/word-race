@@ -1,4 +1,4 @@
-"""Create signed Windows release files. Publishing to GitHub is a separate step."""
+"""Build signed Windows and Linux recipes using a shared pool of game blocks."""
 import argparse
 import base64
 import collections
@@ -11,9 +11,14 @@ import subprocess
 import tempfile
 import zlib
 
+from build_linux_launcher import bundle
+from pck_layout import Layout
+
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = "WorldRace.update"
 FILES = ("WorldRace.exe", "WorldRace.pck", "Licenses.txt")
+LINUX_FILES = ("WorldRace.x86_64", "WorldRace.pck", "Licenses.txt")
+LINUX_MANIFEST = "WorldRace-Linux.update"
 MIB = 1024**2
 # Find a repeatable boundary in the content. Insertions near the start of
 # a PCK should invalidate only the local blocks, not all subsequent data.
@@ -38,7 +43,8 @@ def compressed(block):
     return codec.compress(block) + codec.flush()
 
 
-def publish_data(source, output, notes, previous=None, workers=4):
+def publish_data(source, output, notes, previous=None, workers=4, *,
+                 linux=False, shared=None, layout=None):
     version = notes["version"]
     if not re.fullmatch(r"\d+\.\d+\.\d+", version):
         raise ValueError("Use a three-part numeric version")
@@ -49,24 +55,28 @@ def publish_data(source, output, notes, previous=None, workers=4):
             raise ValueError("Use one to three short patch notes per language")
     # Keep references to earlier release data. A patch includes new bytes
     # only. A brand new player can install straight from the newest recipe.
+    if shared and (not linux or shared["version"] != version):
+        raise ValueError("Share only the matching signed Windows release")
     old = {}
-    if previous:
-        for record in previous["files"]:
-            for piece in record["blocks"]:
-                old[piece["sha"]] = (previous["packages"][piece["pack"]], piece)
+    for baseline in (previous, shared):
+        if baseline:
+            for record in baseline["files"]:
+                for piece in record["blocks"]:
+                    old[piece["sha"]] = (baseline["packages"][piece["pack"]], piece)
+
+    # Legacy Windows launchers require numeric file names. Separate the streams
+    # without changing that contract. Linux packages use a distinct namespace.
     packages, records, seen, inherited = [], [], {}, {}
-    sequence, pack = 0, None
-    target = None
-    state = None
+    streams = {}
 
-    def close_package():
-        if target is not None and not target.closed:
-            target.close()
-            pack["sha"] = state.hexdigest()
-            print(f"{pack['name']}  {pack['size']/MIB:.1f} MiB", flush=True)
+    def close_package(kind):
+        index, target, state = streams.pop(kind)
+        target.close()
+        pack = packages[index]
+        pack["sha"] = state.hexdigest()
+        print(f"{pack['name']}  {pack['size']/MIB:.1f} MiB", flush=True)
 
-    def store(key, raw, encoded):
-        nonlocal pack, sequence, target, state
+    def store(key, raw, encoded, kind=False):
         if key in seen:
             return seen[key]
         if key in old:
@@ -75,18 +85,23 @@ def publish_data(source, output, notes, previous=None, workers=4):
                 inherited[origin["sha"]] = len(packages)
                 packages.append(origin)
             block = dict(block, pack=inherited[origin["sha"]])
+            block.pop("writes", None)
         else:
             data = encoded.result()
-            if pack is None or pack["size"] + len(data) > PACK_LIMIT:
-                close_package()
-                sequence += 1
-                name = f"WorldRace-{sequence:03}.bin"
+            if kind in streams and packages[streams[kind][0]]["size"] + len(data) > PACK_LIMIT:
+                close_package(kind)
+            if kind not in streams:
+                sequence = len(packages) - len(inherited) + 1
+                if sequence > 999:
+                    raise ValueError("Too many data packages")
+                prefix = "WorldRace-Linux" if linux else "WorldRace"
+                name = f"{prefix}-{sequence:03}.bin"
                 target = (output / name).open("xb")
-                state = hashlib.sha256()
-                pack = {"version": version, "name": name, "size": 0}
-                packages.append(pack)
-                pack["index"] = len(packages)-1
-            block = {"sha": key, "length": raw, "pack": pack["index"],
+                streams[kind] = len(packages), target, hashlib.sha256()
+                packages.append({"version": version, "name": name, "size": 0})
+            index, target, state = streams[kind]
+            pack = packages[index]
+            block = {"sha": key, "length": raw, "pack": index,
                      "offset": pack["size"], "size": len(data)}
             target.write(data)
             state.update(data)
@@ -97,15 +112,26 @@ def publish_data(source, output, notes, previous=None, workers=4):
     try:
         # Keep the queue bounded, even when packing a 7 GB game.
         with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
-            for name in FILES:
+            for name in (LINUX_FILES if linux else FILES):
                 blocks, sha, pending = [], hashlib.sha256(), collections.deque()
                 file = source / name
+                if linux and layout and name == "WorldRace.pck":
+                    blocks = list(layout.blocks(shared["files"][1], store, chunks, pool, compressed, output))
+                    with file.open("rb") as stream:
+                        sha = hashlib.file_digest(stream, "sha256")
+                    records.append({"name": name, "size": file.stat().st_size,
+                                    "sha": sha.hexdigest(), "blocks": blocks})
+                    continue
+                position = 0
                 with file.open("rb") as stream:
                     for part in chunks(stream):
                         sha.update(part)
                         key = hashlib.sha256(part).hexdigest()
                         job = None if key in old or key in seen else pool.submit(compressed, part)
-                        pending.append((key, len(part), job))
+                        common = bool(layout and not linux and (name == "Licenses.txt" or
+                                      (name == "WorldRace.pck" and layout.shared(position, len(part)))))
+                        position += len(part)
+                        pending.append((key, len(part), job, common))
                         if len(pending) >= workers + 2:
                             blocks.append(store(*pending.popleft()))
                 blocks.extend(store(*item) for item in pending)
@@ -115,11 +141,14 @@ def publish_data(source, output, notes, previous=None, workers=4):
                                 "sha": sha.hexdigest(), "blocks": blocks})
                 print(f"{name}  {len(blocks)} blocks", flush=True)
     finally:
-        close_package()
-    for package in packages:
-        package.pop("index", None)
-    return {"format": 1, "version": version, "en": notes["en"], "de": notes["de"],
-            "packages": packages, "files": records}
+        for kind in list(streams):
+            close_package(kind)
+    recipe = {"format": 1, "version": version, "en": notes["en"], "de": notes["de"],
+              "packages": packages, "files": records}
+    if linux:
+        recipe["format"] = 2
+        recipe["platform"] = "linux-x86_64"
+    return recipe
 
 
 def sign(*args):
@@ -127,33 +156,70 @@ def sign(*args):
                     *map(str, args)], check=True)
 
 
+def authenticated(path, names):
+    if not path:
+        return None
+    sign("-Verify", path.resolve())
+    data = json.loads(base64.b64decode(path.read_bytes().splitlines()[1], validate=True))
+    if data["format"] != (2 if names == LINUX_FILES else 1) or tuple(f["name"] for f in data["files"]) != names:
+        raise ValueError(f"Wrong release type: {path}")
+    return data
+
+
+def write_manifest(output, name, data):
+    with tempfile.TemporaryDirectory(dir=output) as temp:
+        recipe = Path(temp)/"release.json"
+        recipe.write_bytes(json.dumps(data, separators=(",", ":"), ensure_ascii=False).encode())
+        sign("-InputFile", recipe, "-OutputFile", output / name)
+    sign("-Verify", output / name)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=ROOT / "Build/WorldRace")
-    parser.add_argument("--previous", type=Path, help="verified .update from the previous release")
+    parser.add_argument("--previous", type=Path)
+    parser.add_argument("--linux-source", type=Path, help="include the native Linux export")
+    parser.add_argument("--previous-linux", type=Path)
+    parser.add_argument("--windows-manifest", type=Path, help="add Linux to an already signed Windows release")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--workers", type=int, choices=range(1, 9), default=4)
     args = parser.parse_args()
     notes = json.loads((ROOT / "Launcher/Notes.json").read_text(encoding="utf-8"))
     version = notes["version"]
-    expected = f'config/version="{version}"'
-    if expected not in (ROOT / "Game/project.godot").read_text(encoding="utf-8").splitlines():
+    if f'config/version="{version}"' not in (ROOT / "Game/project.godot").read_text(encoding="utf-8").splitlines():
         parser.error("Patch notes do not match the game version")
-    if not (args.source / FILES[2]).read_text(encoding="utf-8-sig").startswith("World Race "+version+" "):
-        parser.error("Rebuild before packaging a different version")
-    previous = None
-    if args.previous:
-        sign("-Verify", args.previous.resolve())
-        previous = json.loads(base64.b64decode(args.previous.read_bytes().splitlines()[1], validate=True))
-    output = (args.output or ROOT/"Build"/"Releases"/("v"+version)).resolve()
+    if (args.windows_manifest or args.previous_linux) and not args.linux_source:
+        parser.error("Specify --linux-source for a Linux release")
+    if args.windows_manifest and args.previous:
+        parser.error("Cannot both rebuild and reuse a Windows release")
+    for folder in (args.linux_source, None if args.windows_manifest else args.source):
+        if folder and not (folder / FILES[2]).read_text(encoding="utf-8-sig").startswith("World Race "+version+" "):
+            parser.error("Rebuild before packaging a different version")
+    previous = authenticated(args.previous, FILES)
+    previous_linux = authenticated(args.previous_linux, LINUX_FILES)
+    windows = authenticated(args.windows_manifest, FILES)
+    if windows and windows["version"] != version:
+        parser.error("The existing Windows release does not match the source version")
+    suffix = "-linux" if windows else ""
+    output = (args.output or ROOT/"Build"/"Releases"/("v"+version+suffix)).resolve()
     output.mkdir(parents=True, exist_ok=False)
-    manifest = publish_data(args.source, output, notes, previous, args.workers)
-    with tempfile.TemporaryDirectory(dir=output) as temp:
-        recipe = Path(temp)/"release.json"
-        recipe.write_bytes(json.dumps(manifest, separators=(",", ":"), ensure_ascii=False).encode())
-        sign("-InputFile", recipe, "-OutputFile", output / MANIFEST)
-    sign("-Verify", output / MANIFEST)
-    size = sum(p["size"] for p in manifest["packages"] if p["version"] == version)
+    layout = Layout(args.source/"WorldRace.pck", args.linux_source/"WorldRace.pck") if args.linux_source else None
+    if not windows:
+        windows = publish_data(args.source, output, notes, previous, args.workers, layout=layout)
+        write_manifest(output, MANIFEST, windows)
+    if args.linux_source:
+        linux = publish_data(args.linux_source, output, notes, previous_linux, args.workers,
+                             linux=True, shared=windows, layout=layout)
+        hashes = {b["sha"] for f in windows["files"] for b in f["blocks"]}
+        blocks = [b for f in linux["files"] for b in f["blocks"]]
+        common = sum(b["size"] for b in blocks if b["sha"] in hashes)
+        total = sum(b["size"] for b in blocks)
+        print(f"Shared payload: {common/MIB:.2f} of {total/MIB:.2f} MiB ({100*common/total:.2f}%)")
+        if common < .80 * total:
+            raise ValueError("Unexpected duplication. Check export order and asset settings before signing.")
+        write_manifest(output, LINUX_MANIFEST, linux)
+        bundle(output)
+    size = sum(p.stat().st_size for p in output.glob("*.bin"))
     print(f"v{version}: {size/MIB:.1f} MiB of new data. Review before publishing {output}")
 
 
