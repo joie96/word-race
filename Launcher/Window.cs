@@ -9,7 +9,7 @@ namespace WorldRace
 {
     internal sealed class ActionButton : Button
     {
-        public bool Strong;
+        public bool Strong, Accent;
         public bool TopBar;
         public bool More;
         public Image Symbol;
@@ -58,8 +58,9 @@ namespace WorldRace
             {
                 Point[] outline = { new Point(10, 0), new Point(w, 0), new Point(w - 10, h), new Point(0, h) };
                 using (var fill = new LinearGradientBrush(ClientRectangle,
-                    Enabled ? (hover ? Color.FromArgb(255, 242, 154) : Color.FromArgb(255, 221, 80)) : Window.Dim,
-                    Enabled ? Color.FromArgb(255, 175, 20) : Window.Dim, 90f))
+                    !Enabled ? Window.Dim : Accent ? (hover ? Color.White : Color.FromArgb(147, 240, 255)) :
+                        hover ? Color.FromArgb(255, 242, 154) : Color.FromArgb(255, 221, 80),
+                    !Enabled ? Window.Dim : Accent ? Color.FromArgb(41, 195, 234) : Color.FromArgb(255, 175, 20), 90f))
                     g.FillPolygon(fill, outline);
                 fg = Window.Night;
             }
@@ -114,7 +115,10 @@ namespace WorldRace
         internal static readonly Color Dim = Color.FromArgb(144, 172, 194);
         static readonly Color Aqua = Color.FromArgb(85, 219, 255);
         static readonly Color Yellow = Color.FromArgb(255, 202, 44);
-        ActionButton main, other, locale, refresh, manage, project;
+        ActionButton main, other, locale, refresh, manage, project, later, acceptLauncher;
+        LinkLabel version;
+        Font versionFont;
+        string launcherTitle, launcherQuestion;
         readonly Bitmap github = new Bitmap(Resources.Open("GitHub.png"));
         ContextMenuStrip openMenu;
         bool layoutHasMenu;
@@ -164,7 +168,17 @@ namespace WorldRace
             project = Add("", () => OpenLink(Resources.ProjectUrl), false, true);
             project.Symbol = github;
             project.AccessibleRole = AccessibleRole.Link;
-            locale = Add("", () => { german = !german; RefreshState(); }, false, true);
+            locale = Add("", ChangeLanguage, false, true);
+            later = Add("", PostponeLauncher);
+            acceptLauncher = Add("", ConfirmLauncher, true);
+            acceptLauncher.Accent = true;
+            version = new LinkLabel {
+                AutoSize = false, TextAlign = ContentAlignment.MiddleLeft, UseMnemonic = false,
+                ForeColor = Dim, BackColor = Night, LinkColor = Aqua, ActiveLinkColor = Color.White,
+                VisitedLinkColor = Aqua, LinkBehavior = LinkBehavior.HoverUnderline
+            };
+            version.LinkClicked += (s, e) => ReviewLauncher();
+            Controls.Add(version);
             FitWindow();
             KeyPreview = true;
             KeyDown += (s, e) =>
@@ -172,6 +186,7 @@ namespace WorldRace
                 if (e.KeyCode == Keys.Escape)
                 {
                     if (openMenu != null) openMenu.Close();
+                    else if (ShowLauncherOffer) PostponeLauncher();
                     else Close();
                     e.SuppressKeyPress = true;
                 }
@@ -188,7 +203,7 @@ namespace WorldRace
         protected override void OnResize(EventArgs e)
         {
             base.OnResize(e);
-            if (locale != null && !Disposing && WindowState != FormWindowState.Minimized)
+            if (version != null && !Disposing && WindowState != FormWindowState.Minimized)
                 FitWindow();
         }
 
@@ -204,6 +219,16 @@ namespace WorldRace
             refresh.Place(Area(825, 315, 40, 40), U(22));
             project.Place(Area(790, 14, 36, 34), U(14));
             locale.Place(Area(830, 14, 54, 34), U(14));
+            later.Place(Area(542, 247, 112, 42), U(15));
+            acceptLauncher.Place(Area(664, 247, 204, 42), U(15));
+            version.Bounds = Area(32, 457, 542, 29);
+            int px = Math.Max(10, U(13));
+            if (versionFont == null || versionFont.Size != px)
+            {
+                var old = versionFont;
+                version.Font = versionFont = new Font("Segoe UI", px, FontStyle.Regular, GraphicsUnit.Pixel);
+                if (old != null) old.Dispose();
+            }
             ResumeLayout(false);
             Invalidate();
         }
@@ -211,6 +236,32 @@ namespace WorldRace
         void Tip(Control c, string value)
         {
             if (c.AccessibleName != value) { tips.SetToolTip(c, value); c.AccessibleName = value; }
+        }
+
+        void RefreshLauncherOffer()
+        {
+            bool show = ShowLauncherOffer;
+            later.Visible = acceptLauncher.Visible = show;
+            later.Text = L("Later", "Später");
+            acceptLauncher.Text = L("Update now", "Aktualisieren");
+            acceptLauncher.Shield = show && Machine.Protected(self);
+            launcherTitle = show ? "Launcher " + stable.version +
+                L(" available", " verfügbar") : "";
+            launcherQuestion = show ? L("Download ", "") + FormatSize(stable.size) +
+                L(" and restart the launcher now?", " herunterladen und den Launcher neu starten?") : "";
+            acceptLauncher.AccessibleName = launcherTitle + ". " + launcherQuestion + " " + acceptLauncher.Text;
+            later.AccessibleName = L("Postpone launcher update", "Launcher-Update verschieben");
+
+            string current = "Launcher " + LauncherUpdate.Current;
+            string link = HasLauncherOffer && !show ? stable.version + L(" available", " verfügbar") : "";
+            string label = link.Length == 0 ? current : current + "    ·    " + link;
+            if (version.Text != label)
+            {
+                version.Text = label;
+                version.LinkArea = new LinkArea(label.Length - link.Length, link.Length);
+                version.TabStop = link.Length > 0;
+                version.AccessibleName = label;
+            }
         }
 
         void RefreshState()
@@ -278,11 +329,13 @@ namespace WorldRace
             }
             else if (installed != null && canPlay) status = L("Up to date", "Aktuell");
             else status = L("Ready", "Bereit");
+            RefreshLauncherOffer();
             Tip(main, main.Text);
             caption = (german ? "PATCHNOTIZEN" : "PATCH NOTES") + "   /   " + shown.version;
             main.AccessibleName = main.Text;
             main.Invalidate();
-            AccessibleDescription = caption + ". " + String.Join(" ", german ? shown.de : shown.en) + " " + status;
+            AccessibleDescription = version.Text + ". " + (ShowLauncherOffer ? launcherTitle + ". " + launcherQuestion + " " : "") +
+                caption + ". " + String.Join(" ", german ? shown.de : shown.en) + " " + status;
             Invalidate();
         }
 
@@ -297,7 +350,7 @@ namespace WorldRace
 
         protected override void OnPaint(PaintEventArgs e)
         {
-            if (locale == null || WindowState == FormWindowState.Minimized || ClientSize.Width < 30) return;
+            if (version == null || WindowState == FormWindowState.Minimized || ClientSize.Width < 30) return;
             Graphics g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.InterpolationMode = InterpolationMode.HighQualityBicubic;
@@ -310,8 +363,9 @@ namespace WorldRace
                     g.FillRectangle(shade, 0, 0, ClientSize.Width, Y(300));
             }
             g.DrawImage(art, Area(0, 0, 900, 300));
-            using (var fade = new LinearGradientBrush(Area(0, 250, 900, 51), Color.FromArgb(0, Night), Night, 90f))
-                g.FillRectangle(fade, Area(0, 250, 900, 50));
+            int fadeStart = ShowLauncherOffer ? 184 : 250;
+            using (var fade = new LinearGradientBrush(Area(0, fadeStart, 900, 51), Color.FromArgb(0, Night), Night, 90f))
+                g.FillRectangle(fade, Area(0, fadeStart, 900, 50));
             var shown = custom ? Resources.Bundled : latest ?? installed ?? Resources.Bundled;
             string[] lines = german ? shown.de : shown.en;
             using (var pen = new Pen(Color.FromArgb(36, 67, 93), Math.Max(1f, scale)))
@@ -334,6 +388,14 @@ namespace WorldRace
             }
             using (var fill = new SolidBrush(indicator)) g.FillEllipse(fill, Area(631, 332, 8, 8));
             Label(g, status, Area(649, 317, 176, 36), 15, Ink, true);
+            if (ShowLauncherOffer)
+            {
+                // In-window notification. Leave the game controls and patch notes available.
+                using (var fill = new SolidBrush(Night)) g.FillRectangle(fill, Area(0, 234, 900, 67));
+                using (var stripe = new SolidBrush(Aqua)) g.FillRectangle(stripe, Area(34, 247, 3, 42));
+                Label(g, launcherTitle, Area(52, 242, 478, 25), 17, Aqua, true);
+                Label(g, launcherQuestion, Area(52, 266, 478, 27), 14, Ink);
+            }
             if (busy)
             {
                 using (var fill = new SolidBrush(Color.FromArgb(34, 58, 84))) g.FillRectangle(fill, Area(628, 442, 229, 5));
@@ -352,6 +414,7 @@ namespace WorldRace
             {
                 life.Cancel();
                 if (openMenu != null) openMenu.Dispose();
+                if (versionFont != null) versionFont.Dispose();
                 github.Dispose();
                 art.Dispose();
                 tips.Dispose();

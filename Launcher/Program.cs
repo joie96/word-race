@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -13,7 +14,7 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("World Race")]
 [assembly: AssemblyDescription("World Race Launcher")]
 [assembly: AssemblyProduct("World Race")]
-[assembly: AssemblyVersion("1.0.5.0")]
+[assembly: AssemblyVersion("1.0.6.0")]
 
 namespace WorldRace
 {
@@ -173,11 +174,67 @@ namespace WorldRace
                 Release.Names.Take(2).Any(n => File.Exists(Path.Combine(path, n))) || Installation.Pending(path);
         }
 
-        string L(string en, string de) { return german ? de : en; }
-        static string FormatSize(long bytes)
+        // A launcher choice takes precedence over the game's initial default.
+        // This profile is writable for standard users, including shared installs.
+        internal static string LanguageFile
         {
-            return bytes >= 1073741824L ? (bytes / 1073741824.0).ToString("0.00") + " GiB" :
-                (bytes / 1048576.0).ToString("0.0") + " MiB";
+            get { return Path.Combine(WindowsInstall.Profile, "launcher-language.txt"); }
+        }
+
+        internal static bool German()
+        {
+            try
+            {
+                var file = new FileInfo(LanguageFile);
+                if (file.Exists && file.Length <= 16)
+                {
+                    string choice = File.ReadAllText(file.FullName).Trim();
+                    if (choice == "de" || choice == "en") return choice == "de";
+                }
+                string settings = Path.Combine(WindowsInstall.Profile, "world-race-options.cfg");
+                return File.Exists(settings) && !File.ReadLines(settings).Any(l => l.Trim() == "language=\"en\"");
+            }
+            catch (IOException) { return false; }
+            catch (UnauthorizedAccessException) { return false; }
+            catch (System.Security.SecurityException) { return false; }
+        }
+
+        void ChangeLanguage()
+        {
+            german = !german;
+            notice = null;
+            try
+            {
+                string path = LanguageFile;
+                Installation.CheckPath(WindowsInstall.Profile);
+                Directory.CreateDirectory(WindowsInstall.Profile);
+                Installation.CheckPath(path);
+                // Replace a complete preference so a restart never reads a partial file.
+                string temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+                try
+                {
+                    File.WriteAllText(temp, german ? "de" : "en");
+                    if (File.Exists(path)) File.Replace(temp, path, null);
+                    else File.Move(temp, path);
+                }
+                finally { if (File.Exists(temp)) File.Delete(temp); }
+            }
+            catch (Exception ex)
+            {
+                if (!(ex is IOException || ex is UnauthorizedAccessException || ex is System.Security.SecurityException)) throw;
+                notice = L("Language not saved", "Sprache nicht gespeichert");
+            }
+            RefreshState();
+        }
+
+        string L(string en, string de) { return german ? de : en; }
+        string FormatSize(long bytes)
+        {
+            var culture = german ? CultureInfo.GetCultureInfo("de-DE") : CultureInfo.InvariantCulture;
+            if (bytes >= 1073741824L) return (bytes / 1073741824.0).ToString("0.00", culture) + " GiB";
+            if (bytes >= 1048576L) return (bytes / 1048576.0).ToString("0.0", culture) + " MiB";
+            if (bytes >= 1024) return (bytes / 1024.0).ToString("0.0", culture) + " KiB";
+            return bytes.ToString(culture) + " B";
         }
 
         void Inspect()
@@ -230,6 +287,8 @@ namespace WorldRace
             if (!blocked) error = null;
             RefreshState();
             var token = life.Token;
+            // A recheck invalidates the previous offer until its signature is verified.
+            stable = null;
             var channel = (!custom && !skipSelf && !pending && !blocked)
                 ? Task.Run(() => LauncherUpdate.Latest(token)) : null;
             skipSelf = false;
@@ -246,12 +305,7 @@ namespace WorldRace
             catch (Exception ex) { error = ex.Message; }
             try
             {
-                if (channel != null)
-                {
-                    stable = await channel;
-                    if (!token.IsCancellationRequested && stable.Number > LauncherUpdate.Current)
-                        await UpdateLauncher(stable);
-                }
+                if (channel != null) stable = await channel;
             }
             catch (WebException) { /* Playing and game updates work independently. */ }
             catch (OperationCanceledException) { }
@@ -318,8 +372,39 @@ namespace WorldRace
             }
         }
 
-        async Task UpdateLauncher(LauncherUpdate update)
+        Version postponedLauncher;
+        bool HasLauncherOffer
         {
+            get
+            {
+                return !busy && !checking && !closing && !custom && !pending && !blocked &&
+                    stable != null && stable.Number > LauncherUpdate.Current;
+            }
+        }
+        bool ShowLauncherOffer { get { return HasLauncherOffer && stable.Number != postponedLauncher; } }
+
+        void PostponeLauncher()
+        {
+            if (!ShowLauncherOffer) return;
+            postponedLauncher = stable.Number;
+            RefreshState();
+        }
+
+        void ReviewLauncher()
+        {
+            if (!HasLauncherOffer) return;
+            postponedLauncher = null;
+            RefreshState();
+            later.Focus();
+        }
+
+        // Only the explicit confirmation button can start a binary download.
+        // Capture the exact signed offer displayed at the time of the click.
+        async void ConfirmLauncher()
+        {
+            if (!ShowLauncherOffer || !acceptLauncher.Visible || life.IsCancellationRequested) return;
+            var update = stable;
+            postponedLauncher = update.Number;
             BeginWork(Phase.Launcher);
             try
             {
@@ -350,7 +435,7 @@ namespace WorldRace
             catch (OperationCanceledException) { }
             catch (Exception)
             {
-                notice = L("Launcher update deferred", "Launcher-Update ausstehend");
+                notice = L("Update failed", "Update fehlgeschlagen");
             }
             finally { EndWork(); }
         }

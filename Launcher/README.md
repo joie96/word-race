@@ -4,10 +4,13 @@
 
 ![World Race launcher with Play, the three-dot menu, GitHub link and active language](../docs/screenshots/launcher.png)
 
-The title bar and window controls follow your Windows app theme. **EN** or
-**DE** shows the current language. Select it to switch languages. The
-[GitHub icon](https://brand.github.com/foundations/logo) beside it opens
-the [World Race project](https://github.com/joie96/world-race).
+The title bar and window controls follow your Windows app theme. Select
+**EN** or **DE** to switch languages. The button shows the active language.
+The launcher uses the game's language, if available, until you pick one.
+It saves your choice for your Windows account without changing the game.
+
+The [GitHub icon](https://brand.github.com/foundations/logo) next to the
+language button opens the [World Race project](https://github.com/joie96/world-race).
 
 ## Install and play
 
@@ -33,9 +36,14 @@ it in the new folder.
 
 ## Updates and offline play
 
-**Launcher updates** install automatically when you open the launcher.
-It checks the signed update information and the new file before restarting.
-If you decline a Windows prompt, you can keep playing and try again later.
+**Launcher updates** appear in a banner when you open the launcher. Check
+your installed launcher version in the bottom left. Select **Update now**
+to download the new version, verify it and restart the launcher. Select
+**Later** to keep playing. You can reopen the banner using the link next
+to the version number or wait until the next launch.
+
+Earlier launchers can install 1.0.6 automatically. Starting with 1.0.6,
+the launcher asks before downloading its next update.
 
 **Game updates** are optional. Select **Update to** followed by the version
 number to install an update, or **Play** to keep playing the current version.
@@ -69,10 +77,10 @@ Confirm the folder in the dialog. This removes the game, its launcher,
 both Start menu shortcuts and the Windows app entry. A shared installation
 is removed for everyone. Files you added yourself are left in place.
 
-Your **settings, saved games, unlocks and shader cache** are kept by default.
-To delete them permanently, check the box before confirming. This affects
-all World Race versions for your current Windows account. Other players'
-Windows profiles are left intact.
+Your **launcher language, game settings, saved games, unlocks and shader
+cache** are kept by default. To delete them permanently, check the box
+before confirming. This affects all World Race versions for your current
+Windows account. Other players' Windows profiles are left intact.
 
 ## Local builds
 

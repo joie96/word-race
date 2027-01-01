@@ -229,17 +229,6 @@ namespace WorldRace
     {
         bool removable, needsRegistration;
 
-        internal static bool German()
-        {
-            string settings = Path.Combine(WindowsInstall.Profile, "world-race-options.cfg");
-            try
-            {
-                return File.Exists(settings) && !File.ReadLines(settings).Any(l => l.Trim() == "language=\"en\"");
-            }
-            catch (IOException) { return false; }
-            catch (UnauthorizedAccessException) { return false; }
-        }
-
         // Control Panel and Settings launch this path directly, without the
         // main window, network access, or an automatic update before removal.
         internal static int FromWindows()

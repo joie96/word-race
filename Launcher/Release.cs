@@ -32,7 +32,7 @@ namespace WorldRace
         public static readonly string ProjectUrl = "https://github.com/" + Project;
         public static readonly string Releases = ProjectUrl + "/releases/";
         public static readonly string LauncherFeed =
-            "https://raw.githubusercontent.com/" + Project + "/main/Launcher/Stable.update";
+            "https://raw.githubusercontent.com/" + Project + "/main/Launcher/Available.update";
         public static readonly Release Bundled = Parse<Release>(Encoding.UTF8.GetBytes(Text("Notes.json")));
     }
 

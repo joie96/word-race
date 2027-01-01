@@ -57,9 +57,15 @@ namespace WorldRace
                 Release.Limit, 10000, token));
         }
 
+#if TEST
+        internal static Func<string, byte[]> Sample;
+#endif
         public static byte[] Download(string url, int limit, int timeout, CancellationToken token)
         {
             token.ThrowIfCancellationRequested();
+#if TEST
+            if (Sample != null) return Sample(url);
+#endif
             var request = Request(url, timeout);
             using (token.Register(request.Abort))
             using (var response = (HttpWebResponse)request.GetResponse())

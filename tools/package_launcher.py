@@ -13,7 +13,9 @@ from package_game import ROOT, sign
 
 BINARY = "WorldRaceLauncher.exe"
 TICKET = "WorldRaceLauncher.update"
-CHANNEL = ROOT / "Launcher/Stable.update"
+# Keep Stable.update pinned to 1.0.6. Older clients download that version
+# automatically, even if they first reconnect after subsequent releases.
+CHANNEL = ROOT / "Launcher/Available.update"
 PROJECT = (ROOT / "Launcher/Repository.txt").read_text(encoding="utf-8").strip()
 
 

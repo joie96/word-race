@@ -44,14 +44,98 @@ namespace WorldRace
             Console.WriteLine("{0} follows Windows app theme, {1} native DWM readbacks.", form.GetType().Name, successfulReads);
         }
 
-        public void CheckRealMenu(string target, Release update)
+        void CheckUpdateChoice(string where, byte[] game, byte[] available, byte[] current, byte[] earlier)
+        {
+            // Run the real checks with signed fixtures. No network or executable
+            // replacement is allowed on the private preview desktop.
+            byte[] channel = available;
+            var expected = LauncherUpdate.Verify(available);
+            int downloads = 0;
+            Transport.Sample = url =>
+            {
+                if (url == Resources.Releases + "latest/download/" + Release.Manifest) return game;
+                if (url == Resources.LauncherFeed) return channel;
+                if (url == expected.Url)
+                {
+                    Interlocked.Increment(ref downloads);
+                    throw new OperationCanceledException();
+                }
+                throw new IOException("Unexpected URL " + url);
+            };
+            try
+            {
+                Action check = () =>
+                {
+                    var task = Check();
+                    WaitFor(() => task.IsCompleted);
+                    task.GetAwaiter().GetResult();
+                };
+                foreach (var record in new[] { earlier, current, new byte[] { 1, 2 } })
+                {
+                    channel = record;
+                    check();
+                    if (ShowLauncherOffer || later.Visible || acceptLauncher.Visible || downloads != 0)
+                        throw new Exception("Stale, current or invalid metadata offered an update.");
+                }
+                channel = available;
+                check();
+                if (downloads != 0 || !acceptLauncher.Visible || !later.Visible || !main.Enabled ||
+                    !HasUpdate || !other.Visible || !launcherTitle.Contains(expected.version))
+                    throw new Exception("Expected two independent updates and no download.");
+                SaveClient(Path.Combine(where, "offer-en.png"));
+                CheckLayout();
+                locale.PerformClick();
+                if (!german || later.Text != "Später" || acceptLauncher.Text != "Aktualisieren")
+                    throw new Exception("Offer did not follow the selected language.");
+                SaveClient(Path.Combine(where, "offer-de.png"));
+                var start = Size;
+                Size = MinimumSize;
+                CheckLayout();
+                SaveClient(Path.Combine(where, "offer-minimum.png"));
+                Size = start;
+                later.PerformClick();
+                if (ShowLauncherOffer || acceptLauncher.Visible || !version.Text.Contains(expected.version) ||
+                    version.LinkArea.Length == 0 || !main.Enabled || !other.Enabled || downloads != 0)
+                    throw new Exception("Later must leave the launcher usable and the update available.");
+                SaveClient(Path.Combine(where, "postponed.png"));
+                check();
+                ConfirmLauncher();
+                if (downloads != 0 || ShowLauncherOffer)
+                    throw new Exception("A repeated check bypassed postponement.");
+                ((IButtonControl)version).PerformClick();
+                if (!ShowLauncherOffer || downloads != 0) throw new Exception("Review must ask again.");
+                acceptLauncher.PerformClick();
+                ConfirmLauncher();
+                WaitFor(() => !busy);
+                if (downloads != 1 || ShowLauncherOffer || !main.Enabled || version.LinkArea.Length == 0)
+                    throw new Exception("Expected one confirmed request and a retry after cancellation.");
+                channel = current;
+                check();
+                if (downloads != 1 || version.LinkArea.Length != 0 || ShowLauncherOffer)
+                    throw new Exception("A superseded notification remained active.");
+                Console.WriteLine("Signed update offer: no download on check, Later or review, one on approval, safe cancellation.");
+            }
+            finally { Transport.Sample = null; }
+        }
+
+        static void WaitFor(Func<bool> complete)
+        {
+            var timer = Stopwatch.StartNew();
+            while (!complete() && timer.ElapsedMilliseconds < 20000)
+            {
+                Application.DoEvents();
+                Thread.Sleep(10);
+            }
+            if (!complete()) throw new TimeoutException("Launcher did not finish in time.");
+        }
+
+        public void CheckRealMenu(string target, Release update, string where)
         {
             ShowInTaskbar = false;
             if (!Machine.Same(folder, target)) throw new Exception("The download missed a registered game.");
             german = false;
             latest = update;
             Inspect();
-            Show();
             if (OfferLocations || !canPlay || !HasUpdate || !manage.Visible)
                 throw new Exception("The registered copy must offer Play and maintenance.");
             var selection = folder;
@@ -60,16 +144,14 @@ namespace WorldRace
             var original = Release.ReadInstalled(target);
             manage.PerformClick();
             openMenu.Items["verify"].PerformClick();
-            var timer = Stopwatch.StartNew();
-            while (busy && timer.ElapsedMilliseconds < 20000)
-            {
-                Application.DoEvents();
-                Thread.Sleep(10);
-            }
+            WaitFor(() => !busy);
             if (busy || notice != "Files verified" || !HasUpdate || !Release.ReadInstalled(target).Same(original))
                 throw new Exception("Local verification applied the optional update.");
             Console.WriteLine("The menu verifies installed files offline without switching versions.");
-            Close();
+            string store = WindowsInstall.TestBase;
+            var next = File.ReadAllText(Path.Combine(store, "next.txt"));
+            CheckUpdateChoice(where, update.Signed, Tests.Ticket(store, next),
+                Tests.Ticket(store, LauncherUpdate.Current.ToString(3)), Tests.Ticket(store, "1.0.3"));
         }
 
         public void CheckOccupiedFolder(string fixture)
@@ -107,7 +189,15 @@ namespace WorldRace
                 throw new Exception("Missing GitHub shortcut beside the selected language.");
             foreach (bool de in new[] { false, true })
             {
+                string gameSettings = Path.Combine(WindowsInstall.Profile, "world-race-options.cfg");
+                Directory.CreateDirectory(WindowsInstall.Profile);
+                string initialSettings = de ? "language=\"en\"" : "language=\"de\"";
+                File.WriteAllText(gameSettings, initialSettings);
                 locale.PerformClick();
+                using (var reopened = new Window())
+                    if (reopened.german != de || reopened.locale.Text != (de ? "DE" : "EN") ||
+                        German() != de || File.ReadAllText(gameSettings) != initialSettings)
+                        throw new Exception("Launcher language was not kept independently of the game.");
                 if (german != de || locale.Text != (de ? "DE" : "EN"))
                     throw new Exception("Language button does not reflect the active language.");
                 using (var menu = LocationMenu())
@@ -130,6 +220,7 @@ namespace WorldRace
             RefreshState();
             if (!OfferLocations || manage.Visible || !other.Visible) throw new Exception("Missing setup after removal.");
             Console.WriteLine("Only uninstalled games offer folder selection. Downloads and installed copies share maintenance.");
+            Console.WriteLine("German and English survive reopening without modifying game options.");
         }
 
         void CheckMaintenance(bool expectsRegistration)
@@ -142,6 +233,21 @@ namespace WorldRace
                     (menu.Items["register"] != null) != expectsRegistration ||
                     menu.Items.OfType<ToolStripItem>().Any(item => item.Text == "Choose folder" || item.Text == "Ordner wählen"))
                     throw new Exception("Unexpected installation actions.");
+            }
+        }
+
+        void SaveClient(string file)
+        {
+            Refresh();
+            using (var buffer = new Bitmap(Width, Height))
+            {
+                DrawToBitmap(buffer, new Rectangle(0, 0, Width, Height));
+                // WM_PRINT can supply a legacy caption that is not the OS
+                // compositor's live frame. Publish the exact client area.
+                var topLeft = PointToScreen(Point.Empty);
+                using (var client = buffer.Clone(new Rectangle(topLeft.X - Left, topLeft.Y - Top,
+                    ClientSize.Width, ClientSize.Height), buffer.PixelFormat))
+                    client.Save(file, ImageFormat.Png);
             }
         }
 
@@ -176,17 +282,7 @@ namespace WorldRace
             RefreshState();
             ShowInTaskbar = false;
             Show();
-            Refresh();
-            using (var buffer = new Bitmap(Width, Height))
-            {
-                DrawToBitmap(buffer, new Rectangle(0, 0, Width, Height));
-                // WM_PRINT can supply a legacy caption that is not the OS
-                // compositor's live frame. Publish the exact client area.
-                var topLeft = PointToScreen(Point.Empty);
-                using (var client = buffer.Clone(new Rectangle(topLeft.X - Left, topLeft.Y - Top,
-                    ClientSize.Width, ClientSize.Height), buffer.PixelFormat))
-                    client.Save(file, ImageFormat.Png);
-            }
+            SaveClient(file);
             const int overlappedWindow = 0x00CF0000; // WS_OVERLAPPEDWINDOW
             if ((GetWindowStyle(Handle, -16) & overlappedWindow) != overlappedWindow ||
                 FormBorderStyle != FormBorderStyle.Sizable || !ControlBox || !MaximizeBox || !MinimizeBox)
@@ -247,15 +343,24 @@ namespace WorldRace
 
         void CheckLayout()
         {
-            var visible = new[] { main, other, locale, refresh, manage, project }.Where(c => c.Visible).ToArray();
+            if (!version.Text.StartsWith("Launcher " + LauncherUpdate.Current) ||
+                !ClientRectangle.Contains(version.Bounds) || !version.Visible || version.Top < Y(452))
+                throw new Exception("Launcher version missing or clipped.");
+            var visible = new[] { main, other, locale, refresh, manage, project, later, acceptLauncher }.Where(c => c.Visible).ToArray();
             foreach (var control in visible)
             {
+                if (!control.IsHandleCreated || control.InvokeRequired)
+                    throw new Exception("Missing UI thread handle for " + control.Text);
                 if (!ClientRectangle.Contains(control.Bounds) || control.Width <= 0 ||
                     TextRenderer.MeasureText(control.Text, control.Font).Width +
                         (control.Shield ? (int)control.Font.Size + 4 : 0) > control.Width)
                     throw new Exception("Clipped " + control.Text + " at " + control.Bounds + " within " + ClientRectangle);
-                if (visible.Any(otherControl => control != otherControl && control.Bounds.IntersectsWith(otherControl.Bounds)))
-                    throw new Exception("Overlapping controls at " + control.Bounds);
+                if (version.Bounds.IntersectsWith(control.Bounds) ||
+                    visible.Any(otherControl => control != otherControl && control.Bounds.IntersectsWith(otherControl.Bounds)))
+                    throw new Exception("Overlapping " + control.Text + " at " + control.Bounds +
+                        " with " + String.Join(", ", visible.Cast<Control>().Concat(new[] { version })
+                            .Where(c => c != control && control.Bounds.IntersectsWith(c.Bounds))
+                            .Select(c => c.Text + " " + c.Bounds)));
             }
             if (locale.Text != (german ? "DE" : "EN") || (manage.Visible && main.Right >= manage.Left))
                 throw new Exception("Language or maintenance layout error.");
@@ -322,7 +427,7 @@ namespace WorldRace
                 Digests.FileHash(Path.Combine(root, f.name), CancellationToken.None) == f.sha);
         }
 
-        static byte[] Ticket(string store, string version)
+        internal static byte[] Ticket(string store, string version)
         {
             return File.ReadAllBytes(Path.Combine(store, "launcher-" + version, "WorldRaceLauncher.update"));
         }
@@ -489,7 +594,15 @@ namespace WorldRace
             string profile = WindowsInstall.Profile;
             Directory.CreateDirectory(Path.Combine(profile, "Graphics26", "cache"));
             string option = Path.Combine(profile, "world-race-options.cfg");
+            Expect(!Window.German() && !File.Exists(Window.LanguageFile), "First launch needs no settings file");
+            File.WriteAllText(option, "language=\"de\"");
+            Expect(Window.German(), "German game supplies the launcher default");
+            File.WriteAllText(Window.LanguageFile, "unknown");
+            Expect(Window.German(), "Malformed launcher choice falls back to the game");
             File.WriteAllText(option, "language=\"en\"");
+            Expect(!Window.German(), "English game supplies the launcher default");
+            File.WriteAllText(Window.LanguageFile, "de");
+            Expect(Window.German(), "A saved preference overrides a later game language change");
             File.WriteAllText(Path.Combine(profile, "world-race-1.0.0.cfg"), "player");
             File.WriteAllText(Path.Combine(profile, "Graphics26", "cache", "data"), "world");
             string neighbor = Path.Combine(Path.GetDirectoryName(profile), "another game.cfg");
@@ -569,9 +682,11 @@ namespace WorldRace
                 !File.Exists(app.Launcher + ".wrprevious") && !File.Exists(part) &&
                 Installation.Names.All(n => !File.Exists(Path.Combine(root,n))),
                 "Remove registered game, launcher and interrupted download even with a damaged receipt");
+            Expect(Window.German(), "Default uninstall keeps launcher language");
             Expect(File.Exists(option) && File.ReadAllText(personal) == "unchanged" && File.Exists(stray),
                 "Keep settings by default and do not remove other files inside the install folder");
             Removal.Profile(true);
+            Expect(!Window.German() && !File.Exists(Window.LanguageFile), "Optional profile removal resets the launcher language");
             Expect(!Directory.Exists(profile) && File.ReadAllText(neighbor) == "keep",
                 "Opt-in clears this player's versions, options and caches only");
 
@@ -690,7 +805,7 @@ namespace WorldRace
             Console.WriteLine("Verified " + checks + " launcher checks, 0 failures");
         }
 
-        static void RegisteredPreview()
+        static void RegisteredPreview(string where)
         {
             var store = WindowsInstall.TestBase;
             var first = Release.ReadInstalled(Path.Combine(store, "1.0.0"));
@@ -702,7 +817,19 @@ namespace WorldRace
                 Setup(app.Root, first, new MockDownload { store = store }).Run();
                 File.Copy(ImagePath(store, LauncherUpdate.Current.ToString(3)), app.Launcher);
                 app.Register();
-                using (var probe = new Window()) probe.CheckRealMenu(app.Root, update);
+                // Async continuations must see the real WinForms message loop.
+                using (var probe = new Window { ShowInTaskbar = false })
+                {
+                    Exception failure = null;
+                    probe.Shown += delegate
+                    {
+                        try { probe.CheckRealMenu(app.Root, update, where); }
+                        catch (Exception ex) { failure = ex; }
+                        finally { probe.Close(); }
+                    };
+                    Application.Run(probe);
+                    if (failure != null) throw new Exception("Registered launcher preview failed.", failure);
+                }
             }
             finally { app.Unregister(); }
         }
@@ -792,6 +919,7 @@ namespace WorldRace
                         Expect(window.IsDisposed, "Closing the launcher releases the form");
                     }
                     Console.WriteLine("Launcher closed without an exception.");
+                    Control.CheckForIllegalCrossThreadCalls = true;
                     foreach (var de in new[] { false, true })
                     using (var confirm = new RemoveDialog(Path.Combine(args[1], "World Race"), de))
                     {
@@ -814,7 +942,7 @@ namespace WorldRace
                         Expect(confirm.DialogResult == DialogResult.Cancel, "Cancel is the safe default");
                         confirm.Close();
                     }
-                    RegisteredPreview();
+                    RegisteredPreview(args[1]);
                     foreach (var de in new[] { false, true }) DialogScaleTests(args[1], de);
                     if (args.Length == 3)
                         using (var probe = new Window()) probe.CheckOccupiedFolder(args[2]);
