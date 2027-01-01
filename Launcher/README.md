@@ -1,6 +1,6 @@
 # World Race launcher
 
-[**Download WorldRaceLauncher.exe for Windows x64**](https://github.com/joie96/world-race/releases/download/launcher-v1.0.5/WorldRaceLauncher.exe) · [Build from source](../docs/Build.md)
+[**Download WorldRaceLauncher.exe for Windows x64**](https://github.com/joie96/world-race/releases/download/launcher-v1.0.6/WorldRaceLauncher.exe) · [Build from source](../docs/Build.md)
 
 ![World Race launcher with Play, the three-dot menu, GitHub link and active language](../docs/screenshots/launcher.png)
 

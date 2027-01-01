@@ -4,13 +4,13 @@ An arcade racer for Windows with **37 cars, 56 tracks and nine cups**.
 Race solo or play with up to three friends on one screen. Use NitroX to
 reach upper routes, chain tricks in midair and unlock cars and body kits.
 
-[**Download the Windows launcher**](https://github.com/joie96/world-race/releases/download/launcher-v1.0.5/WorldRaceLauncher.exe) · [Build from source](#build-and-play) · [Screenshots](#screenshots) · [Artwork](Artwork/)
+[**Download the Windows launcher**](https://github.com/joie96/world-race/releases/download/launcher-v1.0.6/WorldRaceLauncher.exe) · [Build from source](#build-and-play) · [Screenshots](#screenshots) · [Artwork](Artwork/)
 
 [![The Reefline GT follows five rivals between giant turbines on the glass track at Nimbus Rise](docs/screenshots/nimbus-rise.webp)](docs/screenshots/nimbus-rise.webp)
 
 ## Play on Windows
 
-1. Download [WorldRaceLauncher.exe](https://github.com/joie96/world-race/releases/download/launcher-v1.0.5/WorldRaceLauncher.exe).
+1. Download [WorldRaceLauncher.exe](https://github.com/joie96/world-race/releases/download/launcher-v1.0.6/WorldRaceLauncher.exe).
    This is the only file you need to download yourself.
 2. Select **Install** for your account or use **Choose folder → All users ·
    Program Files** for a shared installation. The game downloads **5.17 GiB**.
