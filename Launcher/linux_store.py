@@ -18,7 +18,8 @@ import zlib
 
 MIB = 1024**2
 RECEIPT = "WorldRace-Linux.update"
-FILES = ("WorldRace.x86_64", "WorldRace.pck", "Licenses.txt")
+LEGACY_FILES = ("WorldRace.x86_64", "WorldRace.pck", "Licenses.txt")
+FILES = ("WorldRace.x86_64", *(f"WorldRace-Data-{n:02d}.pck" for n in range(1, 5)), "Licenses.txt")
 
 
 def resource(name):
@@ -52,13 +53,20 @@ def spans(file):
 
 
 def validate(data):
-    if (data["format"] != 2 or data["platform"] != "linux-x86_64" or
-            tuple(file["name"] for file in data["files"]) != FILES):
+    names = LEGACY_FILES if data["format"] == 2 else FILES
+    if (data["format"] not in (2, 3) or data["platform"] != "linux-x86_64" or
+            tuple(file["name"] for file in data["files"]) != names):
         raise ValueError("Not a World Race Linux x86-64 release")
     current = number(data["version"])
     packages = data["packages"]
+    if not 0 < len(packages) <= 1024:
+        raise ValueError("Invalid package count")
     for p in packages:
-        if (not re.fullmatch(r"WorldRace-(?:Linux-)?[0-9]{3}\.bin", p["name"]) or
+        if p.get("raw", False) is True:
+            allowed = data["format"] == 3 and p["name"] in FILES
+        else:
+            allowed = "raw" not in p and re.fullmatch(r"WorldRace-(?:Linux-)?[0-9]{3}\.bin", p["name"])
+        if (not allowed or
                 number(p["version"]) > current or not 0 < p["size"] < 2**31 or
                 not re.fullmatch("[a-f0-9]{64}", p["sha"])):
             raise ValueError("Invalid package")
@@ -71,6 +79,9 @@ def validate(data):
                     not 0 < b["size"] <= 17*MIB or not re.fullmatch("[a-f0-9]{64}", b["sha"]) or
                     not 0 <= b["offset"] <= packages[b["pack"]]["size"] - b["size"] or not writes):
                 raise ValueError("Invalid block")
+            if (data["format"] == 3 and "writes" in b or
+                    packages[b["pack"]].get("raw") and b["length"] != b["size"]):
+                raise ValueError("Invalid block layout")
             for src, dst, size in writes:
                 if not 0 < size <= b["length"] or not 0 <= src <= b["length"] - size:
                     raise ValueError("Invalid source range")
@@ -172,7 +183,12 @@ def transfer(package, blocks, receive, fetch):
                         data = stream.read(b["size"])
                         if len(data) != b["size"]:
                             raise OSError("Interrupted download")
-                        receive(b, unpack(b, data))
+                        if package.get("raw"):
+                            if hashlib.sha256(data).hexdigest() != b["sha"]:
+                                raise ValueError("Invalid game download")
+                            receive(b, data)
+                        else:
+                            receive(b, unpack(b, data))
                         index += 1
                         retries = 0
             except (OSError, http.client.HTTPException):
@@ -211,8 +227,9 @@ def atomic(path, data):
         tmp.replace(path)
 
 
-def remove_files(folder):
-    for name in (*FILES, RECEIPT):
+def remove_files(folder, data):
+    names = LEGACY_FILES if data["format"] == 2 else FILES
+    for name in (*names, RECEIPT):
         (folder/name).unlink(missing_ok=True)
     with contextlib.suppress(OSError):
         folder.rmdir()  # Leave any user-created files alone.
@@ -233,7 +250,8 @@ def install(home, envelope, report=print, fetch=remote):
         raise ValueError("Invalid installation path")
     stage.mkdir(exist_ok=True)
     journal = stage/"resume"
-    for filename in (*FILES, RECEIPT, "resume"):
+    names = LEGACY_FILES if data["format"] == 2 else FILES
+    for filename in (*names, RECEIPT, "resume"):
         if (stage/filename).is_symlink():
             raise ValueError("Unexpected link in working directory")
     # Verified previous files can supply matching ranges even when offsets moved.
@@ -317,17 +335,17 @@ def install(home, envelope, report=print, fetch=remote):
     atomic(stage/RECEIPT, envelope)
     if dest == old:
         # A repair can only replace files with the same signed hashes.
-        for name in FILES:
+        for name in names:
             (stage/name).replace(dest/name)
-        remove_files(stage)
+        remove_files(stage, data)
     elif dest.exists():
         if ((dest/RECEIPT).read_bytes() != envelope or
                 not all(checked(dest, f) for f in data["files"])):
             raise ValueError("Destination already in use")
-        remove_files(stage)
+        remove_files(stage, data)
     else:
         stage.rename(dest)
     atomic(home/"active", dest.name.encode("ascii"))
     if old and old != dest:
-        remove_files(old)
+        remove_files(old, previous)
     return dest

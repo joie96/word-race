@@ -1,20 +1,20 @@
-"""Offline release and installer tests. No network, external keys or game required."""
-from pathlib import Path
+"""Offline checks for playable packages, platform sharing and signed-update layouts."""
 import contextlib
 import copy
 import hashlib
 import io
-import json
+from pathlib import Path
 import random
+import shutil
 import struct
 import sys
 import tempfile
 import unittest
-import zlib
 from unittest.mock import patch
 
 import package_game as game
-from pck_layout import Layout
+import pck_layout
+
 sys.path.insert(0, str(game.ROOT/"Launcher"))
 import linux_store as client
 
@@ -42,36 +42,30 @@ class SharedTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
-        self.win, self.linux, self.home = (self.root/n for n in ("win", "linux", "user"))
+        self.home = self.root/"user"
         self.calls = []
         self.games = {}
         rng = random.Random(37)
-        data = [("a", rng.randbytes(550000)), ("b", rng.randbytes(3*MIB)), ("c", b"same"*502)]
-        for folder, runtime, content in (
-            (self.win, game.FILES[0], data+[("shader.d3d12.cache", b"W"*2*MIB)]),
-            (self.linux, game.LINUX_FILES[0], [data[2], ("cache", b"L"*104), data[1], data[0]])
-        ):
-            folder.mkdir()
-            (folder/runtime).write_bytes(runtime.encode()*300)
-            (folder/"Licenses.txt").write_bytes(b"license")
-            pck(folder/"WorldRace.pck", content)
-        self.win_release, self.release = self.package("1.0.0")
-        # Only the installer behavior is mocked at its authentication boundary.
-        # The public smoke test uses signed production manifests and OpenSSL.
+        self.source = self.root/"data"
+        self.source.mkdir()
+        for i, name in enumerate(game.FILES + (pck_layout.LINUX,)):
+            (self.source/name).write_bytes(rng.randbytes(3*MIB if i == 1 else 12000))
+        self.base = self.package("1.0.0")
+        # Isolate installer behavior. Separate tests check the actual signed releases.
         fake = patch.object(client, "verify", lambda raw: client.validate(self.games[raw]))
         fake.start()
         self.addCleanup(fake.stop)
 
-    def package(self, version, previous=None):
+    def package(self, version, previous=(None, None)):
         output = self.root/version
         output.mkdir()
         notes = dict(version=version, en=["Sample"], de=["Test"])
-        layout = Layout(self.win/"WorldRace.pck", self.linux/"WorldRace.pck")
-        with contextlib.redirect_stdout(io.StringIO()), patch.object(game, "MAX_CHUNK", MIB):
-            windows = game.publish_data(self.win, output, notes, self.win_release if previous else None,
-                                        layout=layout)
-            linux = game.publish_data(self.linux, output, notes, previous, linux=True,
-                                      shared=windows, layout=layout)
+        if previous[0] is None:
+            for src in self.source.iterdir():
+                shutil.copyfile(src, output/src.name)
+        with contextlib.redirect_stdout(io.StringIO()), patch.object(game, "MAX_CHUNK", MIB), \
+             patch.object(game, "write_manifest", lambda folder, name, data: (folder/name).write_text(version)):
+            windows, linux = game.write_pair(self.source, output, notes, *previous)
         self.games[version.encode()] = linux
         return windows, linux
 
@@ -82,122 +76,78 @@ class SharedTests(unittest.TestCase):
             stream.seek(start)
             yield stream
 
-    def install(self, version=b"1.0.0"):
-        folder = client.install(self.home, version, lambda _: None, self.fetch)
+    def install(self, version=b"1.0.0", home=None):
+        folder = client.install(home or self.home, version, lambda _: None, self.fetch)
         for name in game.LINUX_FILES:
-            self.assertEqual((self.linux/name).read_bytes(), (folder/name).read_bytes())
+            self.assertEqual((self.source/name).read_bytes(), (folder/name).read_bytes())
         return folder
 
-    def test_game_package_contains_only_game_files(self):
-        output = self.root/"joint"
-        version = json.loads((game.ROOT/"Launcher/Notes.json").read_text(encoding="utf-8"))["version"]
-        for target in (self.win, self.linux):
-            (target/"Licenses.txt").write_text(f"World Race {version} sample", encoding="utf-8")
-
-        def manifest(folder, name, data):
-            (folder/name).write_text(data["version"], encoding="ascii")
-
-        def native(plan, notices, platform, folder):
-            self.assertEqual(notices, (self.win/"Licenses.txt").read_bytes())
-            source, name = (self.win, game.FILES[0]) if platform == "Windows" else (self.linux, game.LINUX_FILES[0])
-            self.check_plan(plan, source, folder)
-            (folder/name).write_bytes(b"native sample")
-
-        args = ["package_game.py", "--source", str(self.win),
-                "--linux-source", str(self.linux), "--output", str(output)]
-        with patch.object(sys, "argv", args), patch.object(game, "write_manifest", manifest), \
-                patch.object(game.portable, "export", native), contextlib.redirect_stdout(io.StringIO()):
-            game.main()
-        files = {f.name for f in output.iterdir()}
-        required = {game.MANIFEST, game.LINUX_MANIFEST, "WorldRace.exe", "WorldRace.x86_64"}
-        self.assertTrue(required <= files)
-        self.assertTrue(any(f.endswith(".bin") for f in files))
-        for filename in files - required:
-            self.assertRegex(filename, r"^WorldRace-(?:Linux-)?[0-9]{3}\.bin$")
-
-    def check_plan(self, plan, source, folder):
-        data = bytearray(plan["size"])
-        for package in plan["packages"]:
-            with (folder/package["name"]).open("rb") as stream:
-                for block in package["blocks"]:
-                    stream.seek(block["offset"])
-                    encoded = stream.read(block["size"])
-                    self.assertEqual(hashlib.sha256(encoded).hexdigest(), block["encoded"])
-                    raw = zlib.decompress(b"\x78\x9c" + encoded + bytes.fromhex(block["adler"]))
-                    written = hashlib.sha256()
-                    for src, dst, size in block["writes"]:
-                        data[dst:dst+size] = raw[src:src+size]
-                        written.update(raw[src:src+size])
-                    self.assertEqual(written.hexdigest(), block["written"])
-        self.assertEqual(hashlib.sha256(data).hexdigest(), plan["sha"])
-        self.assertEqual(data, (source/"WorldRace.pck").read_bytes())
-
-    def test_portable_rejects_bad_inputs(self):
-        folder = self.root/"1.0.0"
-        bad = copy.deepcopy(self.release)
-        bad["files"][1]["blocks"][0]["writes"][0][1] += 1
-        with self.assertRaises(ValueError):
-            game.portable.collect(bad, [folder])
-        bad = copy.deepcopy(self.release)
-        for package in bad["packages"]:
-            package["name"] = "../wrong.bin"
-        with self.assertRaises(ValueError):
-            game.portable.collect(bad, [folder])
-
-    def test_matching_export_filters(self):
-        presets = (game.ROOT/"Game/export_presets.cfg").read_text(encoding="utf-8").splitlines()
-        for key in ("include_filter=", "exclude_filter="):
-            rules = [line for line in presets if line.startswith(key)]
-            self.assertEqual(len(rules), 2)
-            self.assertEqual(rules[0], rules[1])
-
-    def test_scatter_and_cold_install(self):
-        shared = {p["sha"] for p in self.win_release["packages"]} & {p["sha"] for p in self.release["packages"]}
-        self.assertTrue(shared)
-        self.assertLess(sum(p.stat().st_size for p in (self.root/"1.0.0").glob("*Linux*.bin")), 20000)
+    def test_direct_and_managed_have_identical_contents(self):
+        self.assertEqual({f.name for f in (self.root/"1.0.0").iterdir()},
+                         {*game.FILES, pck_layout.LINUX, game.MANIFEST, game.LINUX_MANIFEST})
+        self.assertEqual(self.base[0]["packages"][1:], self.base[1]["packages"][1:])
         self.install()
-        self.assertTrue(any("Linux" not in name for name, *_ in self.calls))
-        self.assertTrue(any("Linux" in name for name, *_ in self.calls))
-
-    def test_repair_and_patch(self):
-        folder = self.install()
+        self.assertCountEqual([c[0] for c in self.calls], game.LINUX_FILES)
         self.calls.clear()
         self.install()
-        self.assertEqual(self.calls, [])
-        (folder/game.LINUX_FILES[0]).write_bytes(b"damaged")
+        self.assertFalse(self.calls)
+
+    def test_delta_chains_and_fresh_install(self):
         self.install()
-        self.assertTrue(self.calls and all("Linux" in name for name, *_ in self.calls))
-        (self.linux/game.LINUX_FILES[0]).write_bytes(b"new engine")
-        self.package("1.0.1", self.release)
-        self.calls.clear()
-        self.install(b"1.0.1")
-        self.assertTrue(self.calls and all("Linux" in name for name, *_ in self.calls))
+        previous = self.base
+        for seq, name in enumerate((pck_layout.PACKS[0], pck_layout.LINUX), 1):
+            version = f"1.0.{seq}"
+            with (self.source/name).open("r+b") as output:
+                output.seek(650)
+                output.write(b"changed")
+            previous = self.package(version, previous)
+            files = list((self.root/version).iterdir())
+            self.assertTrue(all(f.suffix in (".bin", ".update") for f in files))
+            self.assertTrue(any(f.suffix == ".bin" for f in files))
+            self.calls.clear()
+            self.install(version.encode())
+            self.assertTrue(self.calls)
+            self.assertTrue(all(name.endswith(".bin") for name, _, _ in self.calls))
+            self.assertLess(sum(end-start for _, start, end in self.calls), 2*MIB)
+            self.install(version.encode(), self.root/("fresh-"+version))
         with self.assertRaises(ValueError):
-            self.install()
+            self.install(b"1.0.0")
 
-    def test_invalid_span_or_path(self):
-        for bad in ("overlap", "source", "name", "folder", "version"):
-            data = copy.deepcopy(self.release)
-            piece = data["files"][1]["blocks"][0]
-            if bad == "overlap":
-                piece["writes"].append(piece["writes"][0])
-            elif bad == "source":
-                piece["writes"][0][0] = -1
-            elif bad == "name":
-                data["packages"][0]["name"] = "../bad.bin"
-            elif bad == "folder":
-                data["files"][0]["name"] = "../bad"
-            else:
-                data["packages"][0]["version"] = "9.0.0"
-            with self.assertRaises(ValueError):
-                client.validate(data)
+    def test_repair(self):
+        directory = self.install()
+        (directory/pck_layout.PACKS[1]).write_bytes(b"bad")
+        self.calls.clear()
+        self.install()
+        self.assertEqual([x[0] for x in self.calls], [pck_layout.PACKS[1]])
 
-    def test_resume_and_reject_corruption(self):
-        calls = []
+    def test_legacy_linux_scatter_and_upgrade(self):
+        legacy = self.root/"0.9.9"
+        legacy.mkdir()
+        data = bytearray()
+        files = []
+        for name in client.LEGACY_FILES:
+            block = name.encode()
+            compressed = game.compressed(block)
+            content = block[1:]+block[:1] if name.endswith(".pck") else block
+            part = dict(length=len(block), size=len(compressed), offset=len(data), pack=0,
+                        sha=hashlib.sha256(block).hexdigest())
+            if content != block:
+                part["writes"] = [[1, 0, len(block)-1], [0, len(block)-1, 1]]
+            files.append(dict(name=name, size=len(content), sha=hashlib.sha256(content).hexdigest(), blocks=[part]))
+            data.extend(compressed)
+        (legacy/"WorldRace-001.bin").write_bytes(data)
+        meta = dict(name="WorldRace-001.bin", size=len(data), version="0.9.9", sha=hashlib.sha256(data).hexdigest())
+        self.games[b"old"] = dict(format=2, platform="linux-x86_64", version="0.9.9", files=files, packages=[meta])
+        old = client.install(self.home, b"old", lambda _: None, self.fetch)
+        self.assertEqual((old/"WorldRace.pck").read_bytes(), b"orldRace.pckW")
+        (old/"player").write_bytes(b"kept")
+        self.install()
+        self.assertEqual([p.name for p in old.iterdir()], ["player"])
+
+    def test_resume_and_reject_corrupt_download(self):
         @contextlib.contextmanager
         def fail(package, start, end):
-            calls.append(package["name"])
-            if len(calls) > 1:
+            if self.calls:
                 raise ValueError("Disconnect")
             with self.fetch(package, start, end) as src:
                 yield src
@@ -206,25 +156,67 @@ class SharedTests(unittest.TestCase):
         self.assertIsNone(client.installed(self.home)[0])
         self.calls.clear()
         self.install()
-        self.assertNotIn(calls[0], [name for name, *_ in self.calls])
-        block = self.release["files"][0]["blocks"][0]
+        self.assertNotIn(pck_layout.LINUX, [name for name, *_ in self.calls])
+        with (self.root/"1.0.0"/pck_layout.PACKS[1]).open("r+b") as f:
+            f.write(b"corrupted")
         with self.assertRaises(ValueError):
-            client.unpack(block, game.compressed(b"untrusted"))
+            self.install(home=self.root/"damaged")
+        with self.assertRaises(ValueError):
+            client.unpack(self.base[1]["files"][0]["blocks"][0], game.compressed(b"untrusted"))
 
-    def test_legacy_windows_manifest(self):
-        output = self.root/"old"
-        output.mkdir()
-        recipe = game.publish_data(self.win, output, {"version":"1.0.0","en":["Test"],"de":["Test"]})
-        self.assertEqual(recipe["format"], 1)
-        self.assertTrue(all("Linux" not in p["name"] for p in recipe["packages"]))
-        for file in recipe["files"]:
-            assembled = bytearray()
-            for block in file["blocks"]:
-                p = recipe["packages"][block["pack"]]
-                with (output/p["name"]).open("rb") as source:
-                    source.seek(block["offset"])
-                    assembled.extend(client.unpack(block, source.read(block["size"])))
-            self.assertEqual(assembled, (self.win/file["name"]).read_bytes())
+    def test_reject_invalid_recipes(self):
+        for bad in ("layout", "size", "name", "folder", "version", "platform", "raw"):
+            data = copy.deepcopy(self.base[1])
+            piece = data["files"][1]["blocks"][0]
+            if bad == "layout":
+                piece["writes"] = [[0, 0, 2]]
+            elif bad == "size":
+                piece["size"] -= 1
+            elif bad == "name":
+                data["packages"][0]["name"] = "../wrong.bin"
+            elif bad == "folder":
+                data["files"][0]["name"] = "../wrong"
+            elif bad == "version":
+                data["packages"][0]["version"] = "9.0.0"
+            elif bad == "platform":
+                data["platform"] = "windows-x86_64"
+            else:
+                data["packages"][0]["raw"] = False
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                client.validate(data)
+
+    def test_split_exports(self):
+        common = [(f"assets/map_{i}.road", bytes([i])*10000) for i in range(32)]
+        out, win, linux = (self.root/s for s in ("out", "win", "linux"))
+        out.mkdir()
+        for folder, runtime, header in [(win, pck_layout.WINDOWS, b"MZ"), (linux, pck_layout.LINUX, b"\x7fELF\x02\x01")]:
+            folder.mkdir()
+            (folder/runtime).write_bytes(header)
+            (folder/"Licenses.txt").write_text("Sample")
+            entries = common + [("core/start.tscn.remap", b"main"), ("assets/different", header)]
+            pck(folder/"WorldRace.pck", entries if folder == win else reversed(entries))
+        with contextlib.redirect_stdout(io.StringIO()):
+            pck_layout.build(win, linux, out)
+        union = {}
+        for name in pck_layout.PACKS:
+            entries = pck_layout.directory(out/name)
+            self.assertFalse(entries.keys() & union.keys())
+            union.update(entries)
+        self.assertEqual(union.keys(), dict(common).keys())
+        for runtime in [pck_layout.WINDOWS, pck_layout.LINUX]:
+            data = (out/runtime).read_bytes()
+            self.assertTrue(data.endswith(b"GDPC"))
+            self.assertIn(b"core/start.tscn.remap", data)
+            self.assertIn(b"assets/different", data)
+            self.assertIn(b"shared_packs.json", data)
+            self.assertNotIn(b"assets/map_1.road", data)
+
+    def test_matching_export_filters(self):
+        presets = (game.ROOT/"Game/export_presets.cfg").read_text(encoding="utf-8").splitlines()
+        for key in ("include_filter=", "exclude_filter="):
+            rules = [line for line in presets if line.startswith(key)]
+            self.assertEqual(len(rules), 2)
+            self.assertEqual(rules[0], rules[1])
 
 
 if __name__ == "__main__":

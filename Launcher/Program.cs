@@ -14,7 +14,7 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("World Race")]
 [assembly: AssemblyDescription("World Race Launcher")]
 [assembly: AssemblyProduct("World Race")]
-[assembly: AssemblyVersion("1.0.8.0")]
+[assembly: AssemblyVersion("1.0.9.0")]
 
 namespace WorldRace
 {
@@ -180,7 +180,8 @@ namespace WorldRace
         static bool LocalFiles(string path)
         {
             return File.Exists(Path.Combine(path, Release.Manifest)) ||
-                Release.Names.Take(2).Any(n => File.Exists(Path.Combine(path, n))) || Installation.Pending(path);
+                Release.LegacyNames.Concat(Release.Names).Any(n =>
+                    n != "Licenses.txt" && File.Exists(Path.Combine(path, n))) || Installation.Pending(path);
         }
 
         // A launcher choice takes precedence over the game's initial default.
@@ -260,8 +261,13 @@ namespace WorldRace
                     Installation.Recover(folder);
                     installed = Release.ReadInstalled(folder);
                     custom = installed == null && LocalFiles(folder);
-                    canPlay = Release.Names.Take(2).All(n => File.Exists(Path.Combine(folder, n))) &&
-                        (custom || (installed != null && installed.files.Take(2).All(f => new FileInfo(Path.Combine(folder, f.name)).Length == f.size)));
+                    canPlay = installed == null
+                        ? custom && new[] { Release.LegacyNames, Release.Names }.Any(names =>
+                            names.Where(n => n != "Licenses.txt").All(n => File.Exists(Path.Combine(folder, n))))
+                        : installed.files.Where(f => f.name != "Licenses.txt").All(f => {
+                            var file = new FileInfo(Path.Combine(folder, f.name));
+                            return file.Exists && file.Length == f.size;
+                        });
                     if (custom && (!canPlay || !Machine.Same(folder, self)))
                         throw new IOException(L("Choose an empty installation folder.", "Wähle einen leeren Installationsordner."));
                     if (latest != null) amount = new Installer(folder, installed, latest, null, life.Token, null).Estimate;

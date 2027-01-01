@@ -1,14 +1,16 @@
 # World Race on Linux
 
-[Download the Linux game](https://github.com/joie96/world-race/releases/latest/download/WorldRace.x86_64) · [Download the Linux launcher](https://github.com/joie96/world-race/releases/download/launcher-v1.0.8/WorldRaceLauncher-Linux.pyz) · [Build from source](#build-from-source) · [Windows guide](../Launcher/README.md)
+[Download the Linux game](#play-directly) · [Download the Linux launcher](https://github.com/joie96/world-race/releases/download/launcher-v1.0.9/WorldRaceLauncher-Linux.pyz) · [Build from source](#build-from-source) · [Windows guide](../Launcher/README.md)
 
 ## Play directly
 
-Download [**WorldRace.x86_64**](https://github.com/joie96/world-race/releases/latest/download/WorldRace.x86_64)
-to a writable folder with **7 GiB** of free space. This is a native Linux x86-64
-game for desktops with Vulkan. No Python, Wine or system installation is needed.
+Download [**WorldRace.x86_64**](https://github.com/joie96/world-race/releases/download/v3.8.0/WorldRace.x86_64)
+and [**all four shared .pck files**](../README.md#play-directly) from the same
+full game version. Save them together, keeping their original names. Allow
+**8 GiB** of free space. You need a Linux x86-64 desktop with Vulkan.
+The native game runs offline without Python, Wine or a system installation.
 
-Right-click the file and allow execution in **Properties → Permissions**.
+Right-click the executable and allow execution in **Properties → Permissions**.
 Open it from your file manager, or run these commands from its folder.
 
 ```sh
@@ -16,11 +18,10 @@ chmod +x WorldRace.x86_64
 ./WorldRace.x86_64
 ```
 
-Run `chmod` once per download. Select **Download** in
-the game to fetch its data. After verification, the main menu opens. On later
-starts the game uses the local data, even offline. Keep the executable beside
-its `WorldRace-<version>-Linux` folder. Use a separate directory for each
-version if you want to keep more than one.
+Run `chmod` once per download. If the file still will not start, check that
+the filesystem allows execution. The game reads the four local packs and
+opens the main menu. If a file is missing or belongs to a different version,
+download that file again from the [full game](https://github.com/joie96/world-race/releases/tag/v3.8.0).
 
 ## Play with the Linux launcher
 
@@ -36,9 +37,9 @@ On Ubuntu 24.04, you can install those dependencies with
    python3 WorldRaceLauncher-Linux.pyz
    ```
 
-3. Choose **Install**, then **Play**. The first download is about **4.74 GiB**.
-   Allow **7 GiB** of free space for the first installation and **13 GiB** during
-   updates or repairs. If interrupted, start the installation again to resume.
+3. Choose **Install**, then **Play**. The first download is about **6.08 GiB**.
+   Allow **8 GiB** of free space for setup. Keep another **7 GiB** available
+   for updates or repairs. If interrupted, start the installation again to resume.
 
 Keep the launcher to play, check for updates and manage the installation. You can
 switch between **EN** and **DE** independently of the game. The launcher checks
@@ -51,6 +52,7 @@ any `.bin` files yourself, install Godot or use Wine.
 
 ## Updates
 
+For World Race 3.8.0, update the launcher to **1.0.9** or later first.
 The launcher checks for game and launcher updates separately. You can play
 your existing game without installing either update.
 

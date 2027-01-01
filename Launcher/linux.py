@@ -39,7 +39,7 @@ def uninstall(home):
     path, data = installed(home)
     if path:
         (home/"active").unlink()
-        remove_files(path)
+        remove_files(path, data)
     return "Game removed. Player settings and saves kept."
 
 

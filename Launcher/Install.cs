@@ -16,7 +16,8 @@ namespace WorldRace
     {
         public const string Work = ".wr-update";
         public const string Journal = "pending";
-        public static readonly string[] Names = Release.Names.Concat(new[] { Release.Manifest }).ToArray();
+        public static readonly string[] Names = Release.Names.Concat(Release.LegacyNames)
+            .Concat(new[] { Release.Manifest }).Distinct().ToArray();
 
         public static void CheckPath(string path)
         {
@@ -91,13 +92,16 @@ namespace WorldRace
             File.Delete(journal);
         }
 
-        public static void Commit(string root, List<string> files)
+        public static void Commit(string root, List<string> files, string retired = null)
         {
             string work = Path.Combine(root, Work);
             string journal = Path.Combine(work, Journal);
             string temp = journal + ".tmp";
             CheckLocation(root);
             CheckPath(temp);
+            if (retired != null && (retired != "WorldRace.pck" || files.Contains(retired)))
+                throw new InvalidDataException("Invalid retired game file.");
+            if (retired != null && File.Exists(Path.Combine(root, retired))) files.Add(retired);
             if (File.Exists(journal) || files.Count == 0 || files.Any(n => !Names.Contains(n)))
                 throw new InvalidDataException("Update is not ready.");
             File.Delete(temp);
@@ -110,7 +114,8 @@ namespace WorldRace
                 {
                     var current = Path.Combine(root, name);
                     var staged = Path.Combine(work, name + ".new");
-                    if (File.Exists(current)) File.Replace(staged, current, Path.Combine(work, name + ".bak"));
+                    if (name == retired) File.Move(current, Path.Combine(work, name + ".bak"));
+                    else if (File.Exists(current)) File.Replace(staged, current, Path.Combine(work, name + ".bak"));
                     else File.Move(staged, current);
                 }
                 File.Delete(journal);
@@ -200,11 +205,22 @@ namespace WorldRace
             downloaded.Add(id);
         }
 
+        // An intact full-release package already is the requested file. Move it
+        // after verification instead of reserving a second copy of every PCK.
+        int DirectPackage(GameFile file)
+        {
+            var id = file.blocks[0].pack;
+            var p = next.packages[id];
+            return p.raw && p.name == file.name && p.size == file.size && p.sha == file.sha ? id : -1;
+        }
+
         void CheckSpace()
         {
             var drive = new DriveInfo(Path.GetPathRoot(root));
-            long needed = next.files.Where(f => !identical.Contains(f.name)).Sum(f => f.size) + 32*1024*1024;
-            foreach (int i in Required())
+            var required = new HashSet<int>(Required());
+            long needed = next.files.Where(f => !identical.Contains(f.name) && !required.Contains(DirectPackage(f)))
+                                    .Sum(f => f.size) + 32*1024*1024;
+            foreach (int i in required)
             {
                 var file = new FileInfo(Archive(i));
                 needed += next.packages[i].size - (file.Exists ? Math.Min(file.Length, next.packages[i].size) : 0L);
@@ -248,11 +264,15 @@ namespace WorldRace
                     input.Position = block.offset;
                     if (!ReadExactly(input, encoded)) throw new EndOfStreamException();
                 }
-                using (var input = new MemoryStream(encoded, false))
-                using (var inflate = new DeflateStream(input, CompressionMode.Decompress))
+                if (next.packages[block.pack].raw) buffer = encoded;
+                else
                 {
-                    if (!ReadExactly(inflate, buffer) || inflate.ReadByte() != -1)
-                        throw new InvalidDataException("Invalid block length.");
+                    using (var input = new MemoryStream(encoded, false))
+                    using (var inflate = new DeflateStream(input, CompressionMode.Decompress))
+                    {
+                        if (!ReadExactly(inflate, buffer) || inflate.ReadByte() != -1)
+                            throw new InvalidDataException("Invalid block length.");
+                    }
                 }
                 if (Digests.Hex(sha.ComputeHash(buffer)) != block.sha)
                     throw new InvalidDataException("Block hash mismatch.");
@@ -263,6 +283,7 @@ namespace WorldRace
         void Stage()
         {
             var changed = new List<string>();
+            var ready = new Dictionary<string, int>();
             long written = 0;
             long total = next.files.Where(f => !identical.Contains(f.name)).Sum(f => f.size);
             foreach (var file in next.files)
@@ -270,6 +291,15 @@ namespace WorldRace
                 if (identical.Contains(file.name)) continue;
                 var staged = Path.Combine(work, file.name + ".new");
                 File.Delete(staged);
+                int id = DirectPackage(file);
+                if (downloaded.Contains(id))
+                {
+                    ready.Add(staged, id);
+                    changed.Add(file.name);
+                    written += file.size;
+                    progress(Phase.Assemble, written, total);
+                    continue;
+                }
                 using (var stream = new FileStream(staged, FileMode.CreateNew, FileAccess.Write, FileShare.None))
                 using (var sha = SHA256.Create())
                 {
@@ -296,7 +326,12 @@ namespace WorldRace
             token.ThrowIfCancellationRequested();
             progress(Phase.Switch, 1, 1);
             if (previous == null) WindowsInstall.RequireAvailable(root);
-            Installation.Commit(root, changed);
+            // Keep downloaded packages resumable until the last moment. No block
+            // reader will need these archives once the other files are staged.
+            foreach (var item in ready) File.Move(Archive(item.Value), item.Key);
+            string retired = previous != null && previous.format == 1 && next.format == 3
+                ? "WorldRace.pck" : null;
+            Installation.Commit(root, changed, retired);
             Installation.Cleanup(root);
         }
 
@@ -307,7 +342,7 @@ namespace WorldRace
             Directory.CreateDirectory(root);
             Installation.Recover(root);
             var onDisk = Release.ReadInstalled(root);
-            if ((onDisk == null && (previous != null || Release.Names.Any(n => File.Exists(Path.Combine(root, n))))) ||
+            if ((onDisk == null && (previous != null || Installation.Names.Any(n => File.Exists(Path.Combine(root, n))))) ||
                 (onDisk != null && (!onDisk.Same(previous) || (!next.IsNewer(onDisk) && !next.Same(onDisk)))))
                 throw new IOException("Local files have changed or belong to an unmanaged installation.");
             Directory.CreateDirectory(work);
@@ -316,7 +351,8 @@ namespace WorldRace
                 progress(Phase.Verify, i, next.files.Length);
                 var file = next.files[i];
                 string installed = Path.Combine(root, file.name);
-                if (previous != null && file.sha == previous.files[i].sha && File.Exists(installed) &&
+                if (previous != null && previous.files.Any(f => f.name == file.name && f.sha == file.sha) &&
+                    File.Exists(installed) &&
                     new FileInfo(installed).Length == file.size && Digests.FileHash(installed, token) == file.sha)
                     identical.Add(file.name);
             }

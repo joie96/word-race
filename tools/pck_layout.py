@@ -1,15 +1,23 @@
-"""Map Godot 4.8 PCK resources to existing download blocks without rewriting the pack."""
-import bisect
+"""Split verified external Godot exports into two native games and four shared packs."""
 import hashlib
+import json
+import shutil
 import struct
-import tempfile
+import zlib
+
+WINDOWS = "WorldRace.exe"
+LINUX = "WorldRace.x86_64"
+PACKS = tuple(f"WorldRace-Data-{n:02d}.pck" for n in range(1, 5))
+INDEX = "shared_packs.json"
+HEADER = 112
+LIMIT = 2**31
 
 
 def directory(path):
     """Only plain external GDPC v4 packs are supported. Refuse unknown layouts."""
     with path.open("rb") as stream:
         magic, version, major, minor, patch, flags, base, index = struct.unpack("<4s5IQQ", stream.read(40))
-        if (magic, version, flags) != (b"GDPC", 4, 2) or not 40 <= base <= index < path.stat().st_size:
+        if (magic, version, flags) != (b"GDPC", 4, 2) or not HEADER <= base <= index < path.stat().st_size:
             raise ValueError(f"Unsupported Godot pack: {path}")
         stream.seek(index)
         count, = struct.unpack("<I", stream.read(4))
@@ -28,90 +36,109 @@ def directory(path):
         return records
 
 
-def equal_bytes(src, dst, size):
+def partition(windows, linux, win, lin):
+    """Keep scripts, project settings, remaps, shader caches and OS differences native."""
+    parts = [[] for _ in PACKS]
+    with windows.open("rb") as src, linux.open("rb") as dst:
+        for name, (start, size, fingerprint) in sorted(win.items(), key=lambda row: row[1][0]):
+            if not name.startswith(("assets/", ".godot/imported/")) or "WorldRace." in name:
+                continue
+            other = lin.get(name)
+            if not other or other[1:] != (size, fingerprint):
+                continue
+            # Verify actual bytes, including resources with a blank export fingerprint.
+            src.seek(start)
+            dst.seek(other[0])
+            while size:
+                n = min(size, 1024**2)
+                a, b = src.read(n), dst.read(n)
+                if len(a) != n or a != b:
+                    raise ValueError(f"Conflicting common resource: {name}")
+                size -= n
+            # The bucket must not change when an unrelated texture is edited.
+            key = zlib.crc32(("World Race\n" + name).encode("utf-8"))
+            parts[key % len(parts)].append(name)
+    return parts
+
+
+def _copy_range(src, dst, start, size):
+    src.seek(start)
     while size:
-        take = min(size, 1024**2)
-        if src.read(take) != dst.read(take):
-            return False
-        size -= take
-    return True
+        block = src.read(min(size, 1024**2))
+        if not block:
+            raise ValueError("Truncated source PCK")
+        dst.write(block)
+        size -= len(block)
 
 
-class Layout:
-    """Map unchanged resources by name and content, regardless of export order."""
+def write_pack(target, source, entries, names, runtime=None, companions=None):
+    """Write GDPC v4 with relative offsets, plus Godot's embedded footer for the game."""
+    with source.open("rb") as src, target.open("xb") as dst:
+        if runtime:
+            with runtime.open("rb") as executable:
+                shutil.copyfileobj(executable, dst, 1024**2)
+            dst.write(bytes(-dst.tell() % 8))
+        start = dst.tell()
+        hdr = bytearray(src.read(HEADER))
+        struct.pack_into("<Q", hdr, 24, HEADER)
+        dst.write(hdr)
+        table = {}
+        for name in sorted(names):
+            pos, size, fingerprint = entries[name]
+            table[name] = (dst.tell() - start - HEADER, size, fingerprint)
+            _copy_range(src, dst, pos, size)
+            dst.write(bytes(-dst.tell() % 16))
+        if companions is not None:
+            data = json.dumps(companions, separators=(",", ":"), sort_keys=True).encode()
+            # Match the resource fingerprint field of Godot's GDPC directory.
+            table[INDEX] = (dst.tell() - start - HEADER, len(data), hashlib.md5(data, usedforsecurity=False).digest())
+            dst.write(data)
+            dst.write(bytes(-dst.tell() % 16))
+        index = dst.tell() - start
+        directory_bytes = bytearray(struct.pack("<I", len(table)))
+        for key in sorted(table):
+            raw = key.encode()
+            raw += bytes(-len(raw) % 4)
+            directory_bytes += struct.pack("<I", len(raw)) + raw + struct.pack("<QQ16sI", *table[key], 0)
+        dst.write(directory_bytes)
+        if runtime:
+            dst.write(struct.pack("<Q4s", dst.tell() - start, b"GDPC"))
+        size = dst.tell()
+        if size >= LIMIT:
+            raise ValueError(f"{target.name} exceeds the GitHub asset limit")
+        dst.seek(start + 32)
+        dst.write(struct.pack("<Q", index))
+    if runtime:
+        target.chmod(0o755)
+    print(f"{target.name}: {size:,} bytes, {len(table)} resources", flush=True)
+    return {"size_bytes": size, "index": index, "sha256": hashlib.sha256(directory_bytes).hexdigest()}
 
-    def __init__(self, windows, linux):
-        original, target = directory(windows), directory(linux)
-        self.windows, self.linux = windows, linux
-        self.matches = []
-        self.gaps = []
-        cursor = literal = 0
-        with windows.open("rb") as src, linux.open("rb") as dst:
-            for name in sorted(target, key=lambda n: target[n][0]):
-                start, size, fingerprint = target[name]
-                old = original.get(name)
-                if not size or not old or old[1:] != (size, fingerprint):
-                    continue
-                src.seek(old[0])
-                dst.seek(start)
-                if not equal_bytes(src, dst, size):
-                    continue
-                if start < cursor:
-                    raise ValueError("Overlapping PCK resources")
-                if cursor < start:
-                    self.gaps.append((literal, cursor, start - cursor))
-                    literal += start - cursor
-                self.matches.append((old[0], start, size))
-                cursor = start + size
-            self.gaps.append((literal, cursor, linux.stat().st_size - cursor))
-        self.matches.sort()
-        self.ends = [start + length for start, _, length in self.matches]
 
-    def shared(self, offset, length):
-        i = bisect.bisect_right(self.ends, offset)
-        return i < len(self.matches) and self.matches[i][0] < offset + length
-
-    @staticmethod
-    def scatter(blocks, ranges):
-        """For each compressed block, record source offset, target offset, byte count."""
-        index, end = 0, 0
-        for block in blocks:
-            start, end = end, end + block["length"]
-            writes = []
-            while index < len(ranges):
-                src, dst, size = ranges[index]
-                if src >= end:
-                    break
-                left, right = max(src, start), min(src + size, end)
-                if right > left:
-                    writes.append([left - start, dst + left - src, right - left])
-                if src + size > end:
-                    break
-                index += 1
-            if writes:
-                yield block, writes
-        if index != len(ranges):
-            raise ValueError("Incomplete block coverage")
-
-    def blocks(self, windows_record, store, chunks, pool, compress, output):
-        with self.windows.open("rb") as src:
-            if hashlib.file_digest(src, "sha256").hexdigest() != windows_record["sha"]:
-                raise ValueError("The reference PCK does not match the signed Windows release")
-        for piece, writes in self.scatter(windows_record["blocks"], self.matches):
-            yield dict(store(piece["sha"], piece["length"], None), writes=writes)
-        # Only platform-specific resources, small alignment gaps, the header
-        # and directory need new storage. Preserve every byte of the native PCK.
-        with tempfile.TemporaryFile(dir=output) as literals, self.linux.open("rb") as src:
-            for _, offset, size in self.gaps:
-                src.seek(offset)
-                while size:
-                    chunk = src.read(min(size, 1024**2))
-                    if not chunk:
-                        raise ValueError("Truncated Linux PCK")
-                    literals.write(chunk)
-                    size -= len(chunk)
-            literals.seek(0)
-            pieces = (store(hashlib.sha256(part).hexdigest(), len(part), pool.submit(compress, part))
-                      for part in chunks(literals))
-            for piece, writes in self.scatter(pieces, self.gaps):
-                yield dict(piece, writes=writes)
+def build(windows, linux, dest):
+    """Create the exact runnable files used for both direct and managed installations."""
+    notices = windows / "Licenses.txt"
+    if notices.read_bytes() != (linux / notices.name).read_bytes():
+        raise ValueError("The two platforms must have the same license notices")
+    sources = [folder / "WorldRace.pck" for folder in (windows, linux)]
+    win, lin = maps = [directory(p) for p in sources]
+    for folder, runtime, header, entries in ((windows, WINDOWS, b"MZ", win),
+                                             (linux, LINUX, b"\x7fELF\x02\x01", lin)):
+        with (folder / runtime).open("rb") as image:
+            if not image.read(64).startswith(header):
+                raise ValueError(f"Wrong native game binary: {runtime}")
+        if INDEX in entries or "core/start.tscn.remap" not in entries:
+            raise ValueError(f"Rebuild {runtime} with the local pack entry scene")
+    parts = partition(*sources, win, lin)
+    common = set().union(*parts)
+    if not all(parts) or sum(win[n][1] for n in common) < 0.8 * min(p.stat().st_size for p in sources):
+        raise ValueError("Unexpected duplication. Check both exports before signing.")
+    companions = []
+    for output, names in zip(PACKS, parts, strict=True):
+        info = write_pack(dest/output, sources[0], win, names)
+        actual = directory(dest/output)
+        if actual.keys() != set(names) or any(actual[n][1:] != win[n][1:] for n in names):
+            raise ValueError(f"Invalid common PCK: {output}")
+        companions.append(info)
+    for src, entries, exe in zip(sources, maps, [WINDOWS, LINUX], strict=True):
+        write_pack(dest/exe, src, entries, entries.keys() - common, src.parent/exe, companions)
+    shutil.copyfile(notices, dest/notices.name)

@@ -791,6 +791,19 @@ namespace WorldRace
             var server = new MockDownload { store = store };
             var first = Release.ReadInstalled(Path.Combine(store, "1.0.0"));
             var second = Release.ReadInstalled(Path.Combine(store, "1.0.1"));
+            var legacy = Release.ReadInstalled(Path.Combine(store, "0.9.9"));
+            var transition = Path.Combine(store, "previous game");
+            Setup(transition, legacy, server).Run();
+            var oldPack = Path.Combine(transition, "WorldRace.pck");
+            File.WriteAllText(Path.Combine(transition, "player.txt"), "keep");
+            using (File.OpenRead(oldPack))
+                ExpectFailure(() => Setup(transition, first, server).Run(), "Locked legacy PCK interrupts promotion");
+            Expect(Matches(transition, legacy) && !File.Exists(Path.Combine(transition, Release.Names[1])),
+                "Restore the complete legacy installation on a failed format change");
+            Setup(transition, first, server).Run();
+            Expect(Matches(transition, first) && !File.Exists(oldPack) &&
+                   File.ReadAllText(Path.Combine(transition, "player.txt")) == "keep",
+                "Switch from the old single PCK to four verified packs without leaving stale data");
             var broken = first.Signed.ToArray();
             broken[60] = (byte)(broken[60] == 'M' ? 'B' : 'M');
             ExpectFailure(() => Release.Verify(broken), "Reject a changed manifest signature");
@@ -822,7 +835,7 @@ namespace WorldRace
             File.WriteAllText(engine, "interrupted");
             Installation.Recover(root);
             Expect(Matches(root, second), "Recover on next start after an interrupted transaction");
-            using (var corrupt = File.OpenWrite(Path.Combine(root, "WorldRace.pck"))) corrupt.WriteByte(221);
+            using (var corrupt = File.OpenWrite(Path.Combine(root, Release.Names[1]))) corrupt.WriteByte(221);
             Expect(!Matches(root, second), "Detect damage to local data");
             Setup(root, second, server).Run();
             Expect(Matches(root, second), "Repair corrupted data");

@@ -1,7 +1,7 @@
 # Build World Race on Windows
 
 To play without compiling, [download the game directly](../README.md#play-directly)
-or [download the launcher](https://github.com/joie96/world-race/releases/download/launcher-v1.0.8/WorldRaceLauncher.exe)
+or [download the launcher](https://github.com/joie96/world-race/releases/download/launcher-v1.0.9/WorldRaceLauncher.exe)
 and follow the [installation guide](../Launcher/README.md).
 
 ## Requirements
@@ -42,14 +42,15 @@ needed. No GitHub account is required.
 
 The first import can take more than 30 minutes. The default build precompiles
 DirectX 12 shaders on a temporary hidden Windows desktop. Wait until the
-console shows `Windows folder ready`, then run the launcher.
+console shows `Windows folder ready`, then run the game.
 
 ```powershell
-.\Build\WorldRace\WorldRaceLauncher.exe
+.\Build\WorldRace\WorldRace.exe
 ```
 
-Keep the launcher, `WorldRace.exe`, `WorldRace.pck` and `Licenses.txt` together.
-The launcher identifies this copy as **Local build** and lets you play offline.
+Keep `WorldRace.exe`, `WorldRace.pck` and `Licenses.txt` together. A local build
+uses one data file and runs offline. The four files from the full download
+are only needed with its matching executable.
 
 ## Rebuild your copy
 

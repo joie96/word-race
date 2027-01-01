@@ -2,7 +2,7 @@
 
 [Looking for the Linux launcher?](../docs/Linux.md)
 
-[**Download WorldRaceLauncher.exe for Windows x64**](https://github.com/joie96/world-race/releases/download/launcher-v1.0.8/WorldRaceLauncher.exe) · [Build from source](../docs/Build.md)
+[**Download WorldRaceLauncher.exe for Windows x64**](https://github.com/joie96/world-race/releases/download/launcher-v1.0.9/WorldRaceLauncher.exe) · [Build from source](../docs/Build.md)
 
 ![World Race launcher with Play, the three-dot menu, GitHub link and active language](../docs/screenshots/launcher.png)
 
@@ -17,8 +17,8 @@ language button opens the [World Race project](https://github.com/joie96/world-r
 ## Install and play
 
 1. Open `WorldRaceLauncher.exe`. Select **Choose folder** to change the destination.
-2. Select **Install** and confirm the location. The game downloads **5.17 GiB**.
-   Allow **13 GiB** of free space during setup. If your connection drops,
+2. Select **Install** and confirm the location. The game downloads **6.77 GiB**.
+   Allow **8 GiB** of free space during setup. If your connection drops,
    select **Install** again to resume.
 3. Select **Play**. You can now delete the original download.
    Keep the launcher in the game folder.
@@ -53,7 +53,10 @@ size appear above it. Select **Update** to install it, or **… → Play** to
 run your current version. The launcher reuses unchanged files. After the
 update or when you are offline, **Play** is the main button again.
 
-**Have an earlier installation?** Open the launcher in the game folder.
+**Upgrading from 3.7.x?** Open the launcher in the game folder.
+Update the launcher to **1.0.9** or later before installing the game update.
+The first upgrade replaces the previous single data file with four local
+packs. Allow **8 GiB** of additional free space during that change.
 If it cannot update itself, close it and replace just `WorldRaceLauncher.exe`
 with the download above. Keep `WorldRace.update` and your game files.
 If **Add to Windows…** appears in the **…** menu, select it to register the
@@ -89,6 +92,6 @@ Windows account. Other players' Windows profiles are left intact.
 
 ## Local builds
 
-A copy built from source shows **Local build**. It stays in your build
-folder and has no Windows installation entry. Follow the
+A source build runs directly from its build folder without an installation
+entry in Windows. If you also put the launcher there, it shows **Local build**. Follow the
 [rebuild instructions](../docs/Build.md#rebuild-your-copy) to update it.

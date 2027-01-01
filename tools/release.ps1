@@ -343,8 +343,7 @@ try {
     $noticeArgs = @('--script','res://tests/notices.gd')
     if ($StageTour) { $noticeArgs += @('--','--stage-tour') }
     Invoke-WorldRaceGodot 'notices' $noticeArgs
-    & (Join-Path $PSScriptRoot 'build_launcher.ps1') -Target $target
-    $files = 'WorldRaceLauncher.exe','WorldRace.exe','WorldRace.pck','Licenses.txt' | ForEach-Object {Join-Path $target $_}
+    $files = 'WorldRace.exe','WorldRace.pck','Licenses.txt' | ForEach-Object {Join-Path $target $_}
     foreach ($file in $files) {
         if (!(Test-Path -LiteralPath $file -PathType Leaf) -or (Get-Item -LiteralPath $file).Length -eq 0) { throw "Missing or empty file $file" }
     }

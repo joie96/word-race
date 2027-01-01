@@ -1,13 +1,13 @@
 {
-  "version": "3.7.1",
+  "version": "3.8.0",
   "en": [
-    "Restored the original names of 41 special cup tracks.",
-    "Kept all cup names and the new names of the 15 classics.",
-    "Track layouts and cup lineups are unchanged."
+    "Start the game offline with four local data packs.",
+    "Windows and Linux use the same tracks, cars and music.",
+    "Keep the four packs beside the game for your system."
   ],
   "de": [
-    "Alle 41 Spezialstrecken tragen wieder ihre bisherigen Namen.",
-    "Die Cupnamen und die neuen Namen der 15 Klassiker bleiben erhalten.",
-    "Streckenverläufe und Cup-Besetzungen bleiben gleich."
+    "Das Spiel startet offline mit vier lokalen Datenpaketen.",
+    "Windows und Linux teilen sich Strecken, Autos und Musik.",
+    "Lege alle vier Pakete neben die Startdatei deines Systems."
   ]
 }

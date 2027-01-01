@@ -1,4 +1,4 @@
-World Race 3.7.1 – credits and licenses
+World Race 3.8.0 – credits and licenses
 
 Sound effects and music
 ElevenLabs Sound Effects v2 – engines, gear shifts, tires, NitroX, rings, impacts, confirmations and menu sounds

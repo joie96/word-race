@@ -43,6 +43,7 @@ namespace WorldRace
         [DataMember] public string name;
         [DataMember] public string sha;
         [DataMember] public long size;
+        [DataMember] public bool raw;
         public string Url { get { return Resources.Releases + "download/v" + version + "/" + name; } }
     }
 
@@ -70,9 +71,14 @@ namespace WorldRace
     {
         public const string Manifest = "WorldRace.update";
         public const string Launcher = "WorldRaceLauncher.exe";
-        public static readonly string[] Names = { "WorldRace.exe", "WorldRace.pck", "Licenses.txt" };
+        public static readonly string[] LegacyNames = { "WorldRace.exe", "WorldRace.pck", "Licenses.txt" };
+        public static readonly string[] Names = {
+            "WorldRace.exe", "WorldRace-Data-01.pck", "WorldRace-Data-02.pck",
+            "WorldRace-Data-03.pck", "WorldRace-Data-04.pck", "Licenses.txt"
+        };
         public const int Limit = 4 * 1024 * 1024;
         [DataMember] public int format;
+        [DataMember] public string platform;
         [DataMember] public string version;
         [DataMember] public string[] en;
         [DataMember] public string[] de;
@@ -99,20 +105,24 @@ namespace WorldRace
         public void Validate()
         {
             var current = Number(version);
-            Require(format == 1 && packages != null && packages.Length > 0 && packages.Length <= 1024);
+            var expected = format == 1 ? LegacyNames : Names;
+            Require((format == 1 || (format == 3 && platform == "windows-x86_64")) &&
+                    packages != null && packages.Length > 0 && packages.Length <= 1024);
             foreach (var list in new[] { en, de })
                 Require(list != null && list.Length > 0 && list.Length <= 3 &&
                     list.All(s => !String.IsNullOrWhiteSpace(s) && s.Length <= 75 && !s.Any(Char.IsControl)));
             foreach (var p in packages)
             {
                 Require(p != null && Number(p.version) <= current && p.size > 0 && p.size < 2147483648L &&
-                    Hash(p.sha) && p.name != null && Regex.IsMatch(p.name, @"\AWorldRace-[0-9]{3}\.bin\z"));
+                    Hash(p.sha) && p.name != null && (p.raw
+                        ? format == 3 && Names.Contains(p.name)
+                        : Regex.IsMatch(p.name, @"\AWorldRace-[0-9]{3}\.bin\z")));
             }
-            Require(files != null && files.Length == Names.Length);
+            Require(files != null && files.Length == expected.Length);
             for (int i = 0; i < files.Length; i++)
             {
                 var file = files[i];
-                Require(file != null && file.name == Names[i] && Hash(file.sha) &&
+                Require(file != null && file.name == expected[i] && Hash(file.sha) &&
                         file.size > 0 && file.size <= 64L * 1024 * 1024 * 1024 && file.blocks != null);
                 long total = 0;
                 foreach (var b in file.blocks)
@@ -120,7 +130,8 @@ namespace WorldRace
                     Require(b != null && b.pack >= 0 && b.pack < packages.Length && Hash(b.sha));
                     Require(b.length > 0 && b.length <= 16 * 1024 * 1024 &&
                         b.size > 0 && b.size <= 17 * 1024 * 1024 && b.offset >= 0 &&
-                        b.offset <= packages[b.pack].size - b.size);
+                        b.offset <= packages[b.pack].size - b.size &&
+                        (!packages[b.pack].raw || b.length == b.size));
                     total += b.length;
                 }
                 Require(total == file.size);

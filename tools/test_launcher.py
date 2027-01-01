@@ -1,5 +1,7 @@
 """Test the Windows launcher with disposable keys and local synthetic release files."""
 import argparse
+import hashlib
+import shutil
 import ctypes
 import os
 from pathlib import Path
@@ -83,22 +85,46 @@ def test(where=None):
                           'System.IO.File.WriteAllText("started.txt", System.Environment.CurrentDirectory); '
                           '} }', encoding="ascii")
         command(COMPILER, "/nologo", "/target:winexe", "/out:" + str(base / "WorldRace.exe"), sample)
-        (base/"WorldRace.pck").write_bytes(b"OO" + rng.randbytes(25*1024**2))
+        for i, name in enumerate(game.pck_layout.PACKS):
+            (base/name).write_bytes(b"OO" + rng.randbytes((25 if i == 0 else 1)*1024**2))
         (base/"Licenses.txt").write_bytes(b"sample text")
         notes = json.loads((ROOT/"Launcher/Notes.json").read_text(encoding="utf-8"))
+        # A small signed pre-split installation exercises upgrade and rollback.
+        version = "0.9.9"
+        old = root/version
+        old.mkdir()
+        package = bytearray()
+        files = []
+        for name in ("WorldRace.exe", "WorldRace.pck", "Licenses.txt"):
+            data = ("legacy " + name).encode()
+            encoded = game.compressed(data)
+            sha = hashlib.sha256(data).hexdigest()
+            block = dict(sha=sha, length=len(data), pack=0, size=len(encoded), offset=len(package))
+            package += encoded
+            files.append(dict(name=name, size=len(data), sha=sha, blocks=[block]))
+        (old/"WorldRace-001.bin").write_bytes(package)
+        receipt = dict(notes, version=version, format=1, files=files, packages=[
+            dict(name="WorldRace-001.bin", size=len(package), sha=hashlib.sha256(package).hexdigest(), version=version)])
+        recipe = root/"legacy.json"
+        recipe.write_text(json.dumps(receipt), encoding="utf-8")
+        script("sign_release.ps1", "-InputFile", recipe, "-OutputFile", old/game.MANIFEST, *key)
         previous = None
         for version in ("1.0.0", "1.0.1"):
             if previous:
                 (base/"Licenses.txt").write_bytes(b"updated notes")
-                with (base/"WorldRace.pck").open("r+b") as pck:
+                with (base/game.pck_layout.PACKS[0]).open("r+b") as pck:
                     pck.seek(64000)
                     pck.write(b"changed the handling")
             output = root/version
             output.mkdir()
+            if previous is None:
+                for name in game.FILES:
+                    shutil.copyfile(base/name, output/name)
             previous = game.publish_data(base, output, {**notes, "version": version}, previous)
             recipe = root / "recipe.json"
             recipe.write_text(json.dumps(previous), encoding="utf-8")
             script("sign_release.ps1", "-InputFile", recipe, "-OutputFile", output/game.MANIFEST, *key)
+        assert all(p.suffix in (".bin", ".update") for p in (root/"1.0.1").iterdir())
         launcher_samples(root, key)
         command(runner, "cycle", root)
         if where:
