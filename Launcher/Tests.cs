@@ -51,9 +51,14 @@ namespace WorldRace
             byte[] channel = available;
             var expected = LauncherUpdate.Verify(available);
             int downloads = 0;
+            bool gameOffline = false;
             Transport.Sample = url =>
             {
-                if (url == Resources.Releases + "latest/download/" + Release.Manifest) return game;
+                if (url == Resources.Releases + "latest/download/" + Release.Manifest)
+                {
+                    if (gameOffline) throw new System.Net.WebException("Offline test");
+                    return game;
+                }
                 if (url == Resources.LauncherFeed) return channel;
                 if (url == expected.Url)
                 {
@@ -80,7 +85,7 @@ namespace WorldRace
                 channel = available;
                 check();
                 if (downloads != 0 || !acceptLauncher.Visible || !later.Visible || !main.Enabled ||
-                    !HasUpdate || !other.Visible || !launcherTitle.Contains(expected.version))
+                    !OfferGameUpdate || other.Visible || main.Text != "UPDATE" || !launcherTitle.Contains(expected.version))
                     throw new Exception("Expected two independent updates and no download.");
                 SaveClient(Path.Combine(where, "offer-en.png"));
                 CheckLayout();
@@ -95,7 +100,7 @@ namespace WorldRace
                 Size = start;
                 later.PerformClick();
                 if (ShowLauncherOffer || acceptLauncher.Visible || !version.Text.Contains(expected.version) ||
-                    version.LinkArea.Length == 0 || !main.Enabled || !other.Enabled || downloads != 0)
+                    version.LinkArea.Length == 0 || !main.Enabled || !manage.Enabled || other.Visible || downloads != 0)
                     throw new Exception("Later must leave the launcher usable and the update available.");
                 SaveClient(Path.Combine(where, "postponed.png"));
                 check();
@@ -113,6 +118,15 @@ namespace WorldRace
                 check();
                 if (downloads != 1 || version.LinkArea.Length != 0 || ShowLauncherOffer)
                     throw new Exception("A superseded notification remained active.");
+                gameOffline = true;
+                check();
+                if (OfferGameUpdate || !main.Enabled || main.Text != "SPIELEN" || other.Visible)
+                    throw new Exception("Stale game metadata must not replace Play while offline.");
+                CheckMaintenance(false);
+                gameOffline = false;
+                check();
+                if (!OfferGameUpdate || main.Text != "UPDATE" || other.Visible)
+                    throw new Exception("Reconnecting did not restore the main Update action.");
                 Console.WriteLine("Signed update offer: no download on check, Later or review, one on approval, safe cancellation.");
             }
             finally { Transport.Sample = null; }
@@ -136,8 +150,9 @@ namespace WorldRace
             german = false;
             latest = update;
             Inspect();
-            if (OfferLocations || !canPlay || !HasUpdate || !manage.Visible)
-                throw new Exception("The registered copy must offer Play and maintenance.");
+            if (OfferLocations || !OfferGameUpdate || !manage.Visible || other.Visible || main.Text != "UPDATE")
+                throw new Exception("The registered copy must offer Update with Play in the menu.");
+            CheckMaintenance(false);
             var selection = folder;
             SelectLocation(WindowsInstall.UserFolder());
             if (!Machine.Same(folder, selection)) throw new Exception("Changed an active installation path.");
@@ -152,6 +167,31 @@ namespace WorldRace
             var next = File.ReadAllText(Path.Combine(store, "next.txt"));
             CheckUpdateChoice(where, update.Signed, Tests.Ticket(store, next),
                 Tests.Ticket(store, LauncherUpdate.Current.ToString(3)), Tests.Ticket(store, "1.0.3"));
+            CheckMaintenance(false);
+            manage.PerformClick();
+            openMenu.Items["play"].PerformClick();
+            string marker = Path.Combine(target, "started.txt");
+            WaitFor(() => File.Exists(marker) && !Removal.Playing());
+            if (!IsDisposed || !Machine.Same(File.ReadAllText(marker), target) || !Release.ReadInstalled(target).Same(original))
+                throw new Exception("Play must open the installed version without applying the pending update.");
+            Console.WriteLine("Play in the three-dot menu launched the previous game unchanged.");
+        }
+
+        public void CheckGamePatch(Release update, ITransport server)
+        {
+            gameTransport = server;
+            latest = update;
+            Inspect();
+            if (!OfferGameUpdate || main.Text != "UPDATE" || !main.Enabled || other.Visible ||
+                !status.Contains(update.version) || !status.Contains(FormatSize(amount)))
+                throw new Exception("The main game update action is missing.");
+            main.PerformClick();
+            WaitFor(() => !busy);
+            if (!installed.Same(update) || !canPlay || OfferGameUpdate || other.Visible ||
+                main.Text != (german ? "SPIELEN" : "PLAY") || !main.Enabled)
+                throw new Exception("A successful update did not restore Play.");
+            CheckMaintenance(false);
+            Console.WriteLine("The primary button installed only the game update and returned to Play.");
         }
 
         public void CheckOccupiedFolder(string fixture)
@@ -227,6 +267,11 @@ namespace WorldRace
         {
             using (var menu = MaintenanceMenu())
             {
+                var play = menu.Items["play"];
+                if ((play != null) != OfferGameUpdate || (play != null &&
+                    (menu.Items[0] != play || play.Text != (german ? "Spielen" : "Play") ||
+                    !play.ToolTipText.Contains(installed.version))))
+                    throw new Exception("Play must be first in the menu only while the main action is Update.");
                 if (menu.Items["verify"] == null || menu.Items["repair"] == null ||
                     menu.Items["uninstall"] == null || menu.Items["folder"].ToolTipText != folder ||
                     menu.Items["verify"].Text != (german ? "Spieldateien prüfen" : "Verify game files") ||
@@ -294,8 +339,8 @@ namespace WorldRace
             if (managed)
             {
                 CheckMaintenance(state == "update");
-                if (main.Text != (german ? "SPIELEN" : "PLAY") || other.Visible != (state == "update"))
-                    throw new Exception("Play must remain available, including offline and with an update.");
+                if (main.Text != (state == "update" ? "UPDATE" : german ? "SPIELEN" : "PLAY") || other.Visible)
+                    throw new Exception("Game updates belong on the main button, otherwise show Play.");
                 manage.PerformClick();
                 Application.DoEvents();
                 if (openMenu == null || !openMenu.Visible) throw new Exception("Manage button did not open its menu.");
@@ -817,21 +862,29 @@ namespace WorldRace
                 Setup(app.Root, first, new MockDownload { store = store }).Run();
                 File.Copy(ImagePath(store, LauncherUpdate.Current.ToString(3)), app.Launcher);
                 app.Register();
-                // Async continuations must see the real WinForms message loop.
-                using (var probe = new Window { ShowInTaskbar = false })
-                {
-                    Exception failure = null;
-                    probe.Shown += delegate
-                    {
-                        try { probe.CheckRealMenu(app.Root, update, where); }
-                        catch (Exception ex) { failure = ex; }
-                        finally { probe.Close(); }
-                    };
-                    Application.Run(probe);
-                    if (failure != null) throw new Exception("Registered launcher preview failed.", failure);
-                }
+                RunPreview(probe => probe.CheckRealMenu(app.Root, update, where));
+                var server = new MockDownload { store = store };
+                RunPreview(probe => probe.CheckGamePatch(update, server));
+                Expect(server.fetched > 0 && Matches(app.Root, update), "The primary action applies the signed game patch");
             }
             finally { app.Unregister(); }
+        }
+
+        static void RunPreview(Action<Window> test)
+        {
+            // Async continuations must see the real WinForms message loop.
+            using (var probe = new Window { ShowInTaskbar = false })
+            {
+                Exception failure = null;
+                probe.Shown += delegate
+                {
+                    try { test(probe); }
+                    catch (Exception ex) { failure = ex; }
+                    finally { if (!probe.IsDisposed) probe.Close(); }
+                };
+                Application.Run(probe);
+                if (failure != null) throw new Exception("Registered launcher preview failed.", failure);
+            }
         }
 
         static void CheckDialogLayout(RemoveDialog form)

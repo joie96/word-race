@@ -14,7 +14,7 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("World Race")]
 [assembly: AssemblyDescription("World Race Launcher")]
 [assembly: AssemblyProduct("World Race")]
-[assembly: AssemblyVersion("1.0.6.0")]
+[assembly: AssemblyVersion("1.0.7.0")]
 
 namespace WorldRace
 {
@@ -102,6 +102,15 @@ namespace WorldRace
         Phase phase;
         long done, total, amount;
         bool HasUpdate { get { return installed != null && latest != null && latest.IsNewer(installed); } }
+        // The caption, primary action and menu must agree, even during a recheck.
+        bool OfferGameUpdate
+        {
+            get
+            {
+                return canPlay && !custom && !busy && !checking && !offline && !pending &&
+                    !blocked && !closing && error == null && HasUpdate;
+            }
+        }
         bool Managed { get { return installed != null || pending || removable; } }
         bool OfferLocations { get { return !custom && !Managed; } }
 
@@ -543,6 +552,14 @@ namespace WorldRace
         ContextMenuStrip MaintenanceMenu()
         {
             var menu = new ContextMenuStrip { ShowImageMargin = false, ShowItemToolTips = true };
+            if (OfferGameUpdate)
+            {
+                var play = menu.Items.Add(L("Play", "Spielen"), null, (s, e) => StartGame());
+                play.Name = "play";
+                play.ToolTipText = L("Play version " + installed.version + " without updating",
+                    "Version " + installed.version + " ohne Update spielen");
+                menu.Items.Add(new ToolStripSeparator());
+            }
             var browse = menu.Items.Add(L("Open installation folder", "Installationsordner öffnen"),
                 null, (s, e) => OpenFolder());
             browse.ToolTipText = folder;
@@ -609,7 +626,7 @@ namespace WorldRace
         {
             if (busy) { if (phase != Phase.Switch) operation.Cancel(); return; }
             if (blocked) { Alert(error); return; }
-            if (pending) { await Apply(); return; }
+            if (pending || OfferGameUpdate) { await Apply(); return; }
             if (canPlay) { StartGame(); return; }
             if (installed != null) { Repair(true); return; }
             if (latest == null) { await Check(); return; }
@@ -627,12 +644,11 @@ namespace WorldRace
             if (Managed && Directory.Exists(folder)) OpenLink(folder);
         }
 
-        async void Secondary()
+        void Secondary()
         {
             if (busy || checking || closing) return;
-            if (OfferLocations) { ChooseLocation(); return; }
-            if (custom) { OpenLink(Resources.Releases + "latest"); return; }
-            if (HasUpdate) await Apply();
+            if (OfferLocations) ChooseLocation();
+            else if (custom) OpenLink(Resources.Releases + "latest");
         }
 
         async void VerifyGame()
@@ -698,6 +714,8 @@ namespace WorldRace
             app.Register();
         }
 
+        ITransport gameTransport = new Transport();
+
         void InstallGame(Release desired, CancellationToken token, Progress report)
         {
             string target = Path.Combine(folder, Release.Launcher);
@@ -721,7 +739,7 @@ namespace WorldRace
             }
             else
             {
-                new Installer(folder, installed, desired, new Transport(), token, report).Run();
+                new Installer(folder, installed, desired, gameTransport, token, report).Run();
                 if (WindowsInstall.Supported(folder)) RegisterUser(token);
                 else if (!File.Exists(target)) File.Copy(launcherPath, target, false);
             }

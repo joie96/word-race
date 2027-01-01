@@ -13,6 +13,7 @@ import package_launcher as launcher
 
 ROOT = game.ROOT
 BUILD = ROOT/'Build'
+COMPILER = Path(os.environ['WINDIR'])/'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
 
 
 def command(*args):
@@ -50,7 +51,6 @@ def launcher_samples(root, key):
     parts[-1] = str(int(parts[-1]) + 1)
     newer = ".".join(parts)
     (root / "next.txt").write_text(newer, encoding="ascii")
-    compiler = Path(os.environ["WINDIR"])/"Microsoft.NET/Framework64/v4.0.30319/csc.exe"
     for number in ("1.0.2", "1.0.3", current, newer):
         output = root / ("launcher-" + number)
         output.mkdir()
@@ -58,7 +58,7 @@ def launcher_samples(root, key):
         source.write_text(f'[assembly:System.Reflection.AssemblyVersion("{number}.0")]\n'
                           'class Image { public static void Main() {} }', encoding="ascii")
         exe = output / launcher.BINARY
-        command(compiler, "/nologo", "/target:winexe", f"/out:{exe}", source)
+        command(COMPILER, "/nologo", "/target:winexe", f"/out:{exe}", source)
         data = launcher.record(exe, number)
         recipe = output / "record.json"
         recipe.write_bytes(json.dumps(data, separators=(",", ":")).encode())
@@ -77,7 +77,12 @@ def test(where=None):
         base = root/"input"
         base.mkdir()
         rng = random.Random(61)
-        (base/"WorldRace.exe").write_bytes(b"fixture only")
+        # A windowless stand-in records the working directory used by Play.
+        sample = root / "test_game.cs"
+        sample.write_text('class TestGame { static void Main() { '
+                          'System.IO.File.WriteAllText("started.txt", System.Environment.CurrentDirectory); '
+                          '} }', encoding="ascii")
+        command(COMPILER, "/nologo", "/target:winexe", "/out:" + str(base / "WorldRace.exe"), sample)
         (base/"WorldRace.pck").write_bytes(b"OO" + rng.randbytes(25*1024**2))
         (base/"Licenses.txt").write_bytes(b"sample text")
         notes = json.loads((ROOT/"Launcher/Notes.json").read_text(encoding="utf-8"))

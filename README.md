@@ -25,10 +25,12 @@ The launcher checks for updates when you open it. From launcher 1.0.6
 onward, you choose when to update the launcher and the game separately.
 World Race runs on Windows x64 with .NET Framework 4.8.
 
-Select **…** next to **Play** to open the game folder, verify files, repair
-the installation or uninstall World Race. To change the installation folder,
-uninstall the game first. You can also remove it from **Settings → Apps →
-Installed apps**. Your profile is kept unless you choose to delete it.
+When the main button says **Update**, choose **… → Play** to start your
+installed game without updating. Use the same menu to open the game folder,
+verify files, repair the installation or uninstall World Race.
+To change the installation folder, uninstall the game first. You can also
+remove it from **Settings → Apps → Installed apps**. Your profile is kept
+unless you choose to delete it.
 
 [Launcher preview, installation, updates and removal](Launcher/README.md)
 

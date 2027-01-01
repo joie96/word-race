@@ -45,9 +45,11 @@ to the version number or wait until the next launch.
 Earlier launchers can install 1.0.6 automatically. Starting with 1.0.6,
 the launcher asks before downloading its next update.
 
-**Game updates** are optional. Select **Update to** followed by the version
-number to install an update, or **Play** to keep playing the current version.
-The launcher reuses unchanged data and you can play offline after installation.
+**Game updates** are optional. When an update is available, the yellow
+**Play** button changes to **Update**. The new game version and download
+size appear above it. Select **Update** to install it, or **… → Play** to
+run your current version. The launcher reuses unchanged files. After the
+update or when you are offline, **Play** is the main button again.
 
 **Have an earlier installation?** Open the launcher in the game folder.
 If it cannot update itself, close it and replace just `WorldRaceLauncher.exe`
@@ -58,10 +60,11 @@ Windows approval.
 
 ## Manage your installation
 
-Select **…** next to **Play**. You can also press **Alt + Down**.
+Select **…** beside the yellow button or press **Alt + Down**.
 
 | Action | What it does |
 | --- | --- |
+| **Play** | Starts your installed game without updating. This menu option appears when the main button says **Update**. |
 | **Open installation folder** | Opens the game folder in File Explorer. Hover over the menu item to see its path. |
 | **Verify game files** | Checks your installed files offline. If any are damaged or missing, you can choose to repair them. |
 | **Repair installation…** | Restores missing or damaged files for your installed version and fixes missing Start menu entries. Close the game first and connect to the internet for downloads. |

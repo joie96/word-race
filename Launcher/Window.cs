@@ -273,7 +273,9 @@ namespace WorldRace
             Tip(locale, L("English · Switch to German", "Deutsch · Auf Englisch wechseln"));
             Tip(project, L("World Race on GitHub", "World Race auf GitHub"));
             Tip(refresh, L("Check for updates", "Nach Updates suchen"));
-            Tip(manage, L("Manage installation", "Installation verwalten"));
+            bool gameUpdate = OfferGameUpdate;
+            Tip(manage, gameUpdate ? L("Play without updating or manage installation", "Ohne Update spielen oder Installation verwalten") :
+                L("Manage installation", "Installation verwalten"));
             refresh.Enabled = !checking && !busy;
             bool showMenu = Managed && !busy && !custom;
             if (showMenu != layoutHasMenu)
@@ -286,17 +288,14 @@ namespace WorldRace
             main.Enabled = busy ? phase != Phase.Switch && operation != null && !operation.IsCancellationRequested :
                 canPlay || !checking;
             bool sourceUpdate = custom && latest != null && latest.IsNewer(Resources.Bundled);
-            bool gameUpdate = !custom && HasUpdate && canPlay;
-            other.Visible = !busy && (OfferLocations || gameUpdate || sourceUpdate);
+            other.Visible = !busy && (OfferLocations || sourceUpdate);
             other.Enabled = !checking && !busy;
             other.Text = OfferLocations ? L("Choose folder", "Ordner wählen") :
-                sourceUpdate ? L("View release", "Release öffnen") :
-                gameUpdate ? L("Update to ", "Update auf ") + latest.version : "";
-            other.Shield = gameUpdate && Machine.Protected(folder);
+                sourceUpdate ? L("View release", "Release öffnen") : "";
             Tip(other, OfferLocations ? folder : other.Text);
-            main.Shield = !busy && !blocked && !canPlay && Machine.Protected(folder) &&
+            main.Shield = !busy && !blocked && (!canPlay || gameUpdate) && Machine.Protected(folder) &&
                 (pending || installed != null || latest != null);
-            main.Text = blocked ? "DETAILS" : canPlay ? L("PLAY", "SPIELEN") :
+            main.Text = blocked ? "DETAILS" : gameUpdate ? "UPDATE" : canPlay ? L("PLAY", "SPIELEN") :
                 pending || installed != null ? L("REPAIR", "REPARIEREN") :
                 latest != null ? L("INSTALL", "INSTALLIEREN") :
                 checking ? L("CHECKING", "PRÜFEN") : L("RETRY", "ERNEUT PRÜFEN");
@@ -322,17 +321,17 @@ namespace WorldRace
             else if (offline) { status = L("Offline", "Offline"); indicator = Dim; }
             else if (custom) status = latest != null && latest.IsNewer(Resources.Bundled) ?
                 L("New release  ", "Neue Version  ") + latest.version : L("Local build", "Lokaler Build");
-            else if (latest != null && (installed == null || HasUpdate))
+            else if (latest != null && (installed == null || gameUpdate))
             {
                 indicator = Yellow;
-                status = (installed == null ? "Download  " : "Update  ") + FormatSize(amount);
+                status = (gameUpdate ? "v" + latest.version + "  ·  " : "Download  ") + FormatSize(amount);
             }
             else if (installed != null && canPlay) status = L("Up to date", "Aktuell");
             else status = L("Ready", "Bereit");
             RefreshLauncherOffer();
-            Tip(main, main.Text);
+            Tip(main, gameUpdate ? L("Update World Race to " + latest.version,
+                "World Race auf " + latest.version + " aktualisieren") : main.Text);
             caption = (german ? "PATCHNOTIZEN" : "PATCH NOTES") + "   /   " + shown.version;
-            main.AccessibleName = main.Text;
             main.Invalidate();
             AccessibleDescription = version.Text + ". " + (ShowLauncherOffer ? launcherTitle + ". " + launcherQuestion + " " : "") +
                 caption + ". " + String.Join(" ", german ? shown.de : shown.en) + " " + status;
