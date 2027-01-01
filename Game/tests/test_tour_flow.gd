@@ -212,7 +212,7 @@ func run() -> void:
 	press(3,JOY_BUTTON_Y)
 	expect(menu.page=="Select Cup" and menu.cursor==4,"guest cannot launch qualifier")
 	press(7,JOY_BUTTON_Y)
-	expect(menu.page=="Track" and menu.series_id==7 and menu.course.id==63,"host shortcut to Roaring Falls")
+	expect(menu.page=="Track" and menu.series_id==7 and menu.course.id==63,"host shortcut to Thunder Falls")
 	press(7,JOY_BUTTON_B)
 	expect(menu.page=="Select Cup" and menu.cursor==4,"return to Magma Rising")
 	for down in [true,false]:

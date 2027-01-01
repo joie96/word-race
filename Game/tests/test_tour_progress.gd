@@ -69,7 +69,7 @@ func thresholds() -> void:
 	finish_cup(1,6,7)
 	verify(6,40)
 	expect(Profile.tour_result(63,[human(2)]).is_empty(),"second misses the win")
-	expect(Profile.tour_result(63,[human(1)])==PackedStringArray([Tour.CUPS[4]]),"Roaring Falls win")
+	expect(Profile.tour_result(63,[human(1)])==PackedStringArray([Tour.CUPS[4]]),"Thunder Falls win")
 	verify(7,46)
 	expect(Profile.tour_result(44,[human(1,240.)]).is_empty(),"race time does not equal a trial")
 	Profile.mode=Profile.TRIAL
@@ -114,7 +114,7 @@ func shortcuts() -> void:
 	for id in [1,2]:Profile.tour_result(id,[human(5)])
 	var view:=Profile.tour_progress()
 	expect(not view.can_enter(2) and not view.can_enter(6),"two cups still locked")
-	expect(not Profile.can_attempt(15),"Deep Freeze inaccessible")
+	expect(not Profile.can_attempt(15),"Absolute Zero inaccessible")
 	expect(Profile.tour_result(19,[human(1)])==PackedStringArray([Tour.CUPS[2],Tour.CUPS[6]]),"two distinct cups from a single finish")
 	expect(Profile.can_attempt(15) and Profile.tour_progress().can_enter(6),"two new venues")
 	expect(Profile.tour_result(19,[human(1)]).is_empty(),"no repeat reward")

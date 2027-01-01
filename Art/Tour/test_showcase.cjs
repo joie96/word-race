@@ -22,7 +22,7 @@ const ctx={document,window,history,location}
 vm.runInNewContext(source+'\nthis.cases=frames',ctx)
 const tests=ctx.cases
 assert.equal(new Set(tests.map(x=>x.cup)).size,8)
-assert.equal(nodes.title.textContent,'Razor Shoals')
+assert.equal(nodes.title.textContent,'Razor Reef')
 assert.equal(nodes.list.children.length,tests.length)
 assert.equal(nodes.choose.children.length,tests.length)
 const press=(key,shiftKey=false)=>document.listeners.keydown({target:document,key,shiftKey,preventDefault(){}})

@@ -143,7 +143,7 @@ def ledge_height(mesh, name, pose, x, z):
 
 
 def shelves(arches, palms, seed):
-    """Vegetation below palms on the high ledges overlooking Nile Skyline."""
+    """Vegetation below palms on the high ledges overlooking Nile High."""
     if not palms:
         return []
     mesh = MeshTable()
@@ -268,7 +268,7 @@ class Shore:
         occupied = np.zeros(len(x),dtype=bool)
         first = 0
         # Near the water reeds can stand several metres high, particularly
-        # on Nile Skyline. A gap between stems leaves the lower fronds in view.
+        # on Nile High. A gap between stems leaves the lower fronds in view.
         for reed in (True,False):
             if reed:
                 sizes = rng.uniform(3.35,5.25,x.shape) + np.clip(lee,-.7,.74)*1.21

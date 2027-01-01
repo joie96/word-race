@@ -39,7 +39,7 @@ def jump_pairs(key,info,frames):
         if edges[a[-1]]['after']!=edges[b[0]]['before']:continue
         bridge=edges[edges[a[-1]]['after'][0]]
         assert 80.<bridge['length']<141.,bridge
-        # Borealis Bay puts the free jump first. Three pairs have two
+        # Aurora City puts the free jump first. Three pairs have two
         # independent locks. The six remaining pairs have a free second lip.
         twice=key in {"w05","c09","v10"}
         assert (a[0] in gates)==(key!="e07"),(key,a,gates)

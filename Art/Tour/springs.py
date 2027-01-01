@@ -6,7 +6,7 @@ from math import sin, cos, pi
 import numpy as np
 
 # name -> station, offset across road, half-width, half-length, bearing change,
-# highest water level, landward spur. The fork at Monolith Mile
+# highest water level, landward spur. The fork at Obelisk Alley
 # wraps around the inlet. The remaining pools stand below the three jumps.
 PLAN={
     # Three polar courses open onto frozen bays on the approach to ice.

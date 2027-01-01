@@ -12,7 +12,7 @@ func _initialize() -> void:
 	file.store_line("")
 	file.store_line("Sound effects and music")
 	file.store_line("ElevenLabs Sound Effects v2 – engines, gear shifts, tires, NitroX, rings, impacts, confirmations and menu sounds")
-	file.store_line("ElevenLabs Sound Effects v2 – three dinosaur calls and a jaw snap for Verdant Delta, Roaring Falls and Raptor Rush")
+	file.store_line("ElevenLabs Sound Effects v2 – three dinosaur calls and a jaw snap for Jade Delta, Thunder Falls and Jungle Rush")
 	file.store_line("These recordings were selected, edited and mixed for the game.")
 	file.store_line("")
 	file.store_line("Audio generated through Higgsfield and edited for World Race")

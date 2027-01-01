@@ -19,7 +19,7 @@ EXITS = {
     'j09': [(12, 506., -1.60)],
     'j10': [(4, 996., 1.35), (23, 340., 0.)],
     'o06': [(0, 1262., -.4), (6, 560., 1.55)],
-    'o07': [(19, 885., 1.35)],   # Halo Circuit, inside exit opposite the outside cone
+    'o07': [(19, 885., 1.35)],   # Outer Ring, inside exit opposite the outside cone
     'o08': [(23, 297., 1.20)],
     'o10': [(6, 334., 0.), (16, 844.014, 0.)],
     'v03': [(9, 276., 0.)],
@@ -113,7 +113,7 @@ def place(rb, graph, pads):
             # In a dip, help the car climb out instead of accelerating
             # downhill straight into the braking zone.
             # Leave 53 m before the top transition: cars already lift
-            # off the surface there at full speed on Cyclone Row.
+            # off the surface there at full speed on Hurricane Alley.
             exit_s = apex+arc
             limit = b-53.
             first = space(exit_s+39., exit_s+36., min(exit_s+55., limit-63.), rings)

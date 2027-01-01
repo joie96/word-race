@@ -10,17 +10,17 @@ w05|3169|9|solo|16|Cumulus-Cut-4.jpg|The next lane climbs behind Traffic Control
 w05|3293|11|solo|16|Cumulus-Cut-5.jpg|Out of Traffic Control and under the rising arch
 w05|4926|16|solo|16|Cumulus-Cut-6.jpg|From the cargo pier into the storm clouds
 w05|1573|31|race|16|Cumulus-Cut-Fire-Wheel.jpg|The fire wheel on the right opens the first half ramp. The main lane stays open on the left.
-w06|2071|4|solo|16|Stormline.jpg|Under the elevated track above the clouds
-w06|2523|5|solo|16|Stormline-2.jpg|Flying over the bend between the towers
-w06|5382|24|solo|16|Stormline-3.jpg|The alternate route runs through the freight yard
-w06|5659|12|solo|16|Stormline-4.jpg|The upper lane crosses the glass weather station
+w06|2071|4|solo|16|Storm Front.jpg|Under the elevated track above the clouds
+w06|2523|5|solo|16|Storm Front-2.jpg|Flying over the bend between the towers
+w06|5382|24|solo|16|Storm Front-3.jpg|The alternate route runs through the freight yard
+w06|5659|12|solo|16|Storm Front-4.jpg|The upper lane crosses the glass weather station
 w08|2250|6|solo|16|Cyclone-Row.jpg|The next banked turn crosses overhead by the lightning rod
 w08|4653|18|solo|16|Cyclone-Row-2.jpg|Past the turbine toward the ramp in the storm terminal
 w08|6492|25|solo|16|Cyclone-Row-3.jpg|The lane to the plasma arc swings above the bend
-w09|1113|6|solo|16|Freefall.jpg|From the acceleration lane under the elevated track
-w09|2112|26|solo|16|Freefall-2.jpg|Jumping over the lower curve
-w09|4761|30|solo|16|Freefall-3.jpg|Under the second track through the loading bridge
-w09|6263|19|solo|16|Freefall-4.jpg|Along the glass road toward the cloud bank
+w09|1113|6|solo|16|Terminal Velocity.jpg|From the acceleration lane under the elevated track
+w09|2112|26|solo|16|Terminal Velocity-2.jpg|Jumping over the lower curve
+w09|4761|30|solo|16|Terminal Velocity-3.jpg|Under the second track through the loading bridge
+w09|6263|19|solo|16|Terminal Velocity-4.jpg|Along the glass road toward the cloud bank
 w10|2986|12|solo|16|Ember-Skyline.jpg|The road disappears into the storm beyond the boost pad
 w10|3493|14|solo|16|Ember-Skyline-2.jpg|The high station opens onto the city
 w10|5793|18|solo|16|Ember-Skyline-3.jpg|Rising through the clouds above the return lane
@@ -64,10 +64,10 @@ e04|1615|3|solo|16|Outpost-Zero-2.jpg|Back into the valley from the first vertic
 e04|2704|7|solo|16|Outpost-Zero-3.jpg|At the apex of the second hairpin
 e04|4173|13|solo|16|Outpost-Zero-4.jpg|The return lane hangs over the bend between ice walls
 e04|4384|13|solo|16|Outpost-Zero-Ice.jpg|The return lane follows the ice under a rock arch
-e05|1804|7|solo|16|Floe Splitter.jpg|Through the blue ice cave by the ice window
-e05|2514|7|solo|16|Floe Splitter-2.jpg|In the shadow of the overpass
-e05|2784|8|solo|16|Floe Splitter-3.jpg|View of the frozen lake from the jump
-e05|5081|16|solo|16|Floe Splitter-4.jpg|The frozen pier
+e05|1804|7|solo|16|Icebreaker.jpg|Through the blue ice cave by the ice window
+e05|2514|7|solo|16|Icebreaker-2.jpg|In the shadow of the overpass
+e05|2784|8|solo|16|Icebreaker-3.jpg|View of the frozen lake from the jump
+e05|5081|16|solo|16|Icebreaker-4.jpg|The frozen pier
 e06|711|4|solo|16|Twin-Summit-Valley.jpg|Rings lead around the ice on the right
 e06|824|4|solo|16|Twin-Summit.jpg|The next hairpin hangs high above the ice
 e06|1967|4|solo|16|Twin-Summit-2.jpg|The paths split inside the summit station
@@ -116,7 +116,7 @@ j04|4098|10|solo|16|Crown-Chase-2.jpg|Under the hanging gardens toward the next 
 j04|4292|12|solo|16|Crown-Chase-3.jpg|Jumping from the edge of the forest onto the valley road
 j04|4808|17|solo|16|Crown-Chase-6.jpg|The lower track winds between aerial roots
 j04|4937|11|solo|16|Crown-Chase-5.jpg|The sunlit path runs through the treetops
-j04|5227|17|solo|16|Crown-Chase-4.jpg|Out of the shade of Fern Hollow and into the light
+j04|5227|17|solo|16|Crown-Chase-4.jpg|Out of the shade of Hidden Hollow and into the light
 j04|3239|10|solo|16|Crown-Chase-7.jpg|Inside the loop the lower route appears upside down on the left
 j04|3653|10|solo|16|Crown-Chase-8.jpg|The turn below the loop cuts through the spray
 j06|480|0|solo|16|Canopy-Clash.jpg|The upper bend sweeps across the clearing
@@ -163,9 +163,9 @@ v05|2512|6|solo|16|Molten-Mill.jpg|The other path skirts the magma chamber
 v05|2714|6|solo|16|Molten-Mill-2.jpg|In the steam below the high bend
 v05|2822|5|solo|16|Molten-Mill-3.jpg|Gears at the edge of the rolling mill
 v05|3349|6|solo|16|Molten-Mill-4.jpg|From the magma chamber onto the open ridge
-v06|1927|7|solo|16|Razorback.jpg|Out of the rock tunnel and under the bridge
-v06|3397|10|solo|16|Razorback-2.jpg|Past the machinery in the inclined lift
-v06|3810|10|solo|16|Razorback-3.jpg|Between the hairpin and the upper road
+v06|1927|7|solo|16|Knife Edge.jpg|Out of the rock tunnel and under the bridge
+v06|3397|10|solo|16|Knife Edge-2.jpg|Past the machinery in the inclined lift
+v06|3810|10|solo|16|Knife Edge-3.jpg|Between the hairpin and the upper road
 v07|1577|25|solo|16|Cinder-Coil.jpg|The upper lane in the lava basin
 v07|5099|24|solo|16|Cinder-Coil-2.jpg|Spirals between lava towers
 v10|3366|8|solo|16|Mount-Havoc.jpg|Over the approach before the next volcano

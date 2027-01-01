@@ -114,7 +114,7 @@ func run() -> void:
 	menu.preview(true)
 	menu.advance(.35)
 	var original: AudioStream=menu.decks[menu.index].stream
-	expect(original.resource_path==Playlist.ROOT+"cups/ss04.ogg","listen to Nile Skyline")
+	expect(original.resource_path==Playlist.ROOT+"cups/ss04.ogg","listen to Nile High")
 	Profile.settings.track_song=7
 	menu.preview(true)
 	menu.advance(.35)

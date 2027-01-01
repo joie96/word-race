@@ -27,9 +27,9 @@ A fresh profile starts with Highway 35, Sky to Sea and Sun Chaser. Each remainin
 | Cup | Requirement |
 | --- | --- |
 | Polar Rush | Finish three different tracks. |
-| Magma Rising | Win on Roaring Falls. |
-| Core Breaker | Finish the Deep Freeze Time Trial in 7:45 or less. |
-| Gravity Shift | Finish in the top three on Cumulus Cut. |
+| Magma Rising | Win on Thunder Falls. |
+| Core Breaker | Finish the Absolute Zero Time Trial in 7:45 or less. |
+| Gravity Shift | Finish in the top three on Cloud Crossing. |
 | Wild Voltage | Complete Sky to Sea. |
 | Final Orbit | Finish in the top three overall in Core Breaker. |
 
@@ -110,9 +110,9 @@ For the first build, point [laps.py](laps.py) at a second measurements directory
 
 [test_laps.cjs](test_laps.cjs) tests the generated page's measurements, map bounds and controls without opening a browser. Refresh the atlas afterward with `--roads --reuse-photos`.
 
-**Ramp approaches.** The first descent in Redstone Rush transitions into the ramp over 175 m. In Raptor Rush, the first bend ends 60 m before the lip and the later double ramp begins on the climb. Its transition carries the car through the last bend. Run `test_tour_drive.gd -- --test --silent --approaches` on the regular line, then add `--early-line` for early alignment. The test flags unintended loss of contact within the last 85 m before each of the three jumps for all 37 cars. It leaves other crests and jump physics alone.
+**Ramp approaches.** The first descent in Red Rock Run transitions into the ramp over 175 m. In Jungle Rush, the first bend ends 60 m before the lip and the later double ramp begins on the climb. Its transition carries the car through the last bend. Run `test_tour_drive.gd -- --test --silent --approaches` on the regular line, then add `--early-line` for early alignment. The test flags unintended loss of contact within the last 85 m before each of the three jumps for all 37 cars. It leaves other crests and jump physics alone.
 
-**Landings.** `test_landings.gd` drives the opening jumps of Kraken Coil, Pressure Point and Mount Havoc and the double ramp of Solar Veil. Each car and track has one run with the pilot's chosen NitroX use and one with no boost input. Both start on the grid with steering assist off and continue for 1.88 seconds after the last landing. The test checks 296 approaches and 370 landings for missed jumps and rail contact.
+**Landings.** `test_landings.gd` drives the opening jumps of Neptune's Knot, Crush Depth and Mount Mayhem and the double ramp of Solar Eclipse. Each car and track has one run with the pilot's chosen NitroX use and one with no boost input. Both start on the grid with steering assist off and continue for 1.88 seconds after the last landing. The test checks 296 approaches and 370 landings for missed jumps and rail contact.
 
 ### Driving camera and branches
 
@@ -120,13 +120,13 @@ The 194 individual 4K JPEGs live in `Build/Scenes-3.3.0`. [views.txt](views.txt)
 
 [moments.txt](moments.txt) selects two driver views per new track. Press **1** or **2** to switch between them and the arrows to browse. At the eight long forks the atlas checks whether the two camera locations actually correspond to the left and right exits. A deep link identifies the track, selected line and one-based photo number. Zero selects the cover.
 
-The local `films.json` records chapters, chosen branches and shared race progress in tenths of a second. MP4 files under `Scenes-3.3.0` are optional. The atlas offers video playback or a two-route comparison when the files exist at build time. On Kraken Coil, switching between harbor and deep sea seeks the matching point in the other video. The map link follows the current playback position in the 3D view.
+The local `films.json` records chapters, chosen branches and shared race progress in tenths of a second. MP4 files under `Scenes-3.3.0` are optional. The atlas offers video playback or a two-route comparison when the files exist at build time. On Neptune's Knot, switching between harbor and deep sea seeks the matching point in the other video. The map link follows the current playback position in the 3D view.
 
 ### Record atlas videos
 
-[drive_reel.gd](../../Game/tests/drive_reel.gd) drives from the start for 19 short clips. The two Cumulus Cut runs marked `race` use Quick Race with opponents on the first difficulty. One activates both fire wheels and the other stays on the main road. The remaining 17 use Time Trial. Recording starts at the specified location. FFmpeg and FFprobe process 60 video frames per second from 120 physics steps, without sound or menus.
+[drive_reel.gd](../../Game/tests/drive_reel.gd) drives from the start for 19 short clips. The two Cloud Crossing runs marked `race` use Quick Race with opponents on the first difficulty. One activates both fire wheels and the other stays on the main road. The remaining 17 use Time Trial. Recording starts at the specified location. FFmpeg and FFprobe process 60 video frames per second from 120 physics steps, without sound or menus.
 
-The `capture` field in `films.json` gives the car number, pilot's route choice, start and end in race meters and any ramps to boost on. The two Borealis Bay lines end in `frozen,9` and `ridge,9`. One crosses the icy center of the bend and the other changes sides. Both cross the last puddle. The measured effect exceeds 2% for roughly five seconds on the center line and one second on the alternate line. Switching views preserves road position.
+The `capture` field in `films.json` gives the car number, pilot's route choice, start and end in race meters and any ramps to boost on. The two Aurora City lines end in `frozen,9` and `ridge,9`. One crosses the icy center of the bend and the other changes sides. Both cross the last puddle. The measured effect exceeds 2% for roughly five seconds on the center line and one second on the alternate line. Switching views preserves road position.
 
 `ice` stores ice effect in percent and absolute slip angle in degrees per frame, directly from the driving model. Atlas route numbers enumerate every reachable combination of exits and landings and may differ from the pilot's route number.
 
@@ -186,9 +186,9 @@ python -B -X utf8 Art/Tour/test_progression.py
 
 ## Crossings and separate routes
 
-All 41 new courses have at least one overpass where a single lap uses both levels. The jump on Quartz Gorge is one example. Select the upper or lower pass in the atlas to move the marker. The arrows beside **3D** rotate the map. After the track code, the address stores the route, view, one-based crossing number and level. This works even when branch lengths differ.
+All 41 new courses have at least one overpass where a single lap uses both levels. The jump on Crystal Cut is one example. Select the upper or lower pass in the atlas to move the marker. The arrows beside **3D** rotate the map. After the track code, the address stores the route, view, one-based crossing number and level. This works even when branch lengths differ.
 
-[interlace.txt](interlace.txt) defines control points in local road coordinates. [interlace.py](interlace.py) shapes curves before the final survey, keeping entry and exit positions and tangents fixed. [tandem.py](tandem.py) adds a second independent takeoff to ten tracks. The merge and next fork are 88–136 m apart. Cumulus Cut, Phase Jump and Mount Havoc require a separate fire wheel for each takeoff. The other seven leave one ramp open.
+[interlace.txt](interlace.txt) defines control points in local road coordinates. [interlace.py](interlace.py) shapes curves before the final survey, keeping entry and exit positions and tangents fixed. [tandem.py](tandem.py) adds a second independent takeoff to ten tracks. The merge and next fork are 88–136 m apart. Cloud Crossing, Phase Shift and Mount Mayhem require a separate fire wheel for each takeoff. The other seven leave one ramp open.
 
 [crossovers.txt](crossovers.txt) and [crossovers.py](crossovers.py) define crossing exits at twelve forks. A branch switches sides in the world. The physical positions of the approaches still determine entry choice.
 
@@ -215,7 +215,7 @@ python -B -X utf8 Art/Tour/test_weaving.py --districts Build/Review320/footprint
 
 [The 80 designs](routes.txt) specify the route, elevations, features in driving order and a race tip. A row starting with `@` begins a design group. Each course has two lines. The first gives the Highway 35 environment, design length in meters, name, key features and tip. The second defines the closed control polygon. A point's optional third value is elevation level and defaults to zero.
 
-For example, **Cumulus Cut** uses `s13 B33 l59 b68 s85+46`. The capital B marks a gated fork. Two separate half ramps follow at that location in the built course. The left wall and next fork are in the second half of the lap. Numbers are target percentages. A suffix such as `+54` requests a straight approach for the last 54 m before a ramp. It leaves the flight path and steering assist unchanged. The builder preserves feature order while finding suitable curvature and space. The finished atlas shows measured meters along the main line.
+For example, **Cloud Crossing** uses `s13 B33 l59 b68 s85+46`. The capital B marks a gated fork. Two separate half ramps follow at that location in the built course. The left wall and next fork are in the second half of the lap. Numbers are target percentages. A suffix such as `+54` requests a straight approach for the last 54 m before a ramp. It leaves the flight path and steering assist unchanged. The builder preserves feature order while finding suitable curvature and space. The finished atlas shows measured meters along the main line.
 
 | Code | Maneuver |
 | --- | --- |
@@ -236,12 +236,12 @@ The original study and [track_study.py](track_study.py) distinguish side ramps, 
 
 - [split_ramps.py](split_ramps.py) defines the outside path, gate, flight length and landing height. The continuous and takeoff lanes start in the same plane. A catch surface joins the early and long landings. The red wall covers only the jumping side.
 - [steep.py](steep.py) builds vertical hairpins and steep passages. The road surface faces sideways during the hairpin, so the driver must steer. Longer inverted stretches and flat passages replace some short rolls from the first draft.
-- [causeways.py](causeways.py) adds the inverted fork on Tidal Spin, six middle lanes with independent connections and road narrowings. [ribbon.py](ribbon.py) limits ordinary banking outside intentional steep turns to about 11°.
+- [causeways.py](causeways.py) adds the inverted fork on Tidal Twist, six middle lanes with independent connections and road narrowings. [ribbon.py](ribbon.py) limits ordinary banking outside intentional steep turns to about 11°.
 - [pressure.py](pressure.py) sets elevations before a fork. The branches can run at different depths and a flight path can cross the surface twice.
 
 ### Ice and tire grip
 
-[glaciers.py](glaciers.py) distributes 48 puddles over twelve sections of Quartz Gorge, Outpost Zero, Twin Summit, Borealis Bay and Deep Freeze. On the last three tracks the edges join across the full width at seven low spots. `CROSSINGS` defines longitudinal position, half-length, slope and curvature. The dry line disappears briefly. Each exit leaves space for grip recovery before the next patch.
+[glaciers.py](glaciers.py) distributes 48 puddles over twelve sections of Crystal Cut, Ice Station 7, Split Peak, Aurora City and Absolute Zero. On the last three tracks the edges join across the full width at seven low spots. `CROSSINGS` defines longitudinal position, half-length, slope and curvature. The dry line disappears briefly. Each exit leaves space for grip recovery before the next patch.
 
 Shapes use local road coordinates. Each entry in `tour.frost.links` stores the edge, start, end and first row in the distance texture. The R8 value encodes distance to the ice edge. The same compressed table feeds [road rendering](../../Game/world/road_mesh.gd) and [tire queries](../../Game/race/course.gd), keeping grip effects on the right road even in stacked bends.
 
@@ -249,7 +249,7 @@ Shapes use local road coordinates. Each entry in `tour.frost.links` stores the e
 
 [test_glacier.gd](../../Game/tests/test_glacier.gd) compares steering input, lateral speed, braking, drive force and grip recovery across all 37 cars. [test_ice.py](test_ice.py) checks outlines and optionally writes a test line for [test_ice_line.gd](../../Game/tests/test_ice_line.gd). Only the tests and atlas need this file. For each edge, `line` contains control points and `crossing` the acceptable window. The game samples the distance texture separately for each tire.
 
-For the twelve road plans, [atlas.py](atlas.py) reads the same R8 table. It samples 50% effect crossings at half-meter intervals. Positive lateral values are to the driver's right and below the map centerline. [test_atlas.cjs](test_atlas.cjs) reads the field independently from the road files and compares every section. It also checks direct navigation through forks such as the Twin Summit grotto. The last link number is a percentage of the section. The Borealis Bay video overlays the actual line on the map. Both recordings use shared progress to switch views.
+For the twelve road plans, [atlas.py](atlas.py) reads the same R8 table. It samples 50% effect crossings at half-meter intervals. Positive lateral values are to the driver's right and below the map centerline. [test_atlas.cjs](test_atlas.cjs) reads the field independently from the road files and compares every section. It also checks direct navigation through forks such as the Split Peak grotto. The last link number is a percentage of the section. The Aurora City video overlays the actual line on the map. Both recordings use shared progress to switch views.
 
 ```powershell
 $probe = Join-Path (Get-Location) 'Build/Review320/ice-paths.json'
@@ -274,11 +274,11 @@ godot_console --headless --path Game --script res://tests/test_ice_line.gd -- --
 
 [pressure.py](pressure.py) defines water entry and exit. [hulls.py](hulls.py) builds continuous shells around driving and flying paths. Parallel branches share a chamber at both ends. Cables follow both centerlines. Cross braces follow the outer profile. At seams with different angles, the builder locates each brace on the continuous glass. Steel panels and portholes stay clear of seams. [test_pressure.py](test_pressure.py) checks brace continuity and clear viewing windows for marine animals.
 
-Each of the five new underwater tracks has one encounter. Tidal Spin retains the full kraken. On Kraken Coil, [pelagic.gd](../../Game/world/pelagic.gd) draws four moving arms with suction cups outside the tube.
+Each of the five new underwater tracks has one encounter. Tidal Twist retains the full kraken. On Neptune's Knot, [pelagic.gd](../../Game/world/pelagic.gd) draws four moving arms with suction cups outside the tube.
 
 [encounters.csv](../Environment/encounters.csv) lists sources for the humpback whale, kraken, volcano and tyrannosaur. [specimens.csv](../Environment/specimens.csv) covers peaks and sandstone arches. [pelagics.py](../Environment/pelagics.py), [caldera.py](../Environment/caldera.py) and [tyrant.py](../Environment/tyrant.py) prepare models for Godot.
 
-[springs.py](springs.py) shapes the banks of three oases and two ice lakes. [calderas.py](calderas.py) fits volcanic cones to the ground. [arches.py](arches.py) places rock arches in Copper Gorge and Redstone Rush. [flora.py](flora.py) distributes jungle plants. [systems.gd](../../Game/race/systems.gd) gives each space sector distinct planets, moons and rings.
+[springs.py](springs.py) shapes the banks of three oases and two ice lakes. [calderas.py](calderas.py) fits volcanic cones to the ground. [arches.py](arches.py) places rock arches in Copper Canyon and Red Rock Run. [flora.py](flora.py) distributes jungle plants. [systems.gd](../../Game/race/systems.gd) gives each space sector distinct planets, moons and rings.
 
 The earlier local environment comparison is `Build/Environments-2.9.1.html`.
 
@@ -301,11 +301,11 @@ Each file stores geometry and zones for weather shelter, light tint and acoustic
 
 ### Oasis shores and vegetation
 
-On Nile Skyline, Monolith Mile and Sentinel Vale, [wetland.py](wetland.py) measures water level over both terrain meshes. A second run with `--check` rebuilds every file in memory, compares bytes and verifies clearance from all branches.
+On Nile High, Obelisk Alley and Guardian Valley, [wetland.py](wetland.py) measures water level over both terrain meshes. A second run with `--check` rebuilds every file in memory, compares bytes and verifies clearance from all branches.
 
 - `tufts.shore` contains seven shapes derived from complete Poly Haven grass models. The [manifest](../Environment/wetland.csv) also covers grass color, normal and material maps.
 - Each basin has a separate `.shore` file for vegetation at both levels. The four map channels store plant density, moisture, proximity to palms and ground darkening. Shore, water and ground shadows share coordinates.
-- Grass clumps sit on individual ground triangles. Above Nile Skyline the exporter samples the top of each placed rock. Reeds form groups in shallow bays. Lily pads follow the same triangles as the waves. Each viewport controls vegetation detail independently.
+- Grass clumps sit on individual ground triangles. Above Nile High the exporter samples the top of each placed rock. Reeds form groups in shallow bays. Lily pads follow the same triangles as the waves. Each viewport controls vegetation detail independently.
 - The fourth basin, `s05`, belongs to a reserve track. The full local workshop also checks it. The Windows build distributes only the three active basins.
 
 Rebuild oases after changing `.scape`, palms or shore rocks. The [model import guide](../README.md) supports separate exports of the two tevy models with `common-reed water-lily-pads`.
@@ -327,7 +327,7 @@ python -B Art/Environment/watershed.py
 python -B Art/Environment/watershed.py --check
 ```
 
-Append a track key, such as `s04` for Nile Skyline, to update one world. Checks cover elevation checksum, sample spacing, mask range and occluder position. The Windows export omits terrain files for inactive reserve courses.
+Append a track key, such as `s04` for Nile High, to update one world. Checks cover elevation checksum, sample spacing, mask range and occluder position. The Windows export omits terrain files for inactive reserve courses.
 
 [leaf_levels.gd](../../Game/world/leaf_levels.gd) draws both geometries in a narrow transition band between detailed and simpler models. Complementary pixel masks depend on the local camera. Peaks keep their silhouettes within the selected level. [test_form_levels.gd](../../Game/tests/test_form_levels.gd) checks model boundaries. [test_lod.py](../Environment/test_lod.py) compares rendered views from a stationary camera.
 
@@ -398,7 +398,7 @@ The first command replaces an existing atlas with the planning view. Skip it for
 python -B -X utf8 Art/Tour/atlas.py
 ```
 
-The following pass builds the 41 active additions. Without explicit keys, `compile_tour.py` follows the current calendar. To change one track, replace `@keys` with a code such as `w05` in `compile_tour.py` and `scenes.py`. Blender accepts it after `--strict`. Lighting and camera tests take the corresponding numeric ID, such as 19 for Cumulus Cut.
+The following pass builds the 41 active additions. Without explicit keys, `compile_tour.py` follows the current calendar. To change one track, replace `@keys` with a code such as `w05` in `compile_tour.py` and `scenes.py`. Blender accepts it after `--strict`. Lighting and camera tests take the corresponding numeric ID, such as 19 for Cloud Crossing.
 
 ```powershell
 New-Item -ItemType Directory -Force -Path Build/Review320
@@ -546,7 +546,7 @@ godot_console --headless --path Game --script res://tests/test_rival_pace.gd -- 
 
 `test_side_lanes.gd` starts on the grid with assist off, drives to each side ramp and collects the fire wheel for any closed entrance. It first slows before the lip and then repeats the approach with NitroX. The test checks the actual landing and difference in jump lengths. The default cars are Reefline GT, Ton Breaker and Kitehawk. Use `--fleet` for all 37 cars and `--trace` for takeoff values.
 
-The two `test_tour_drive.gd --fleet` passes compare all 37 cars over three laps on Pressure Point and Orbit Break. With `--early-line` the driver releases NitroX earlier, brakes when necessary and aligns to center. Boost remains available at the lip. Assist stays off. The output uses `off deck` for missed landings. `MISS` rows give track, car, lap, flight path, lane offset, lateral speed, takeoff speed and lateral offset at the end of flight.
+The two `test_tour_drive.gd --fleet` passes compare all 37 cars over three laps on Crush Depth and Orbit Break. With `--early-line` the driver releases NitroX earlier, brakes when necessary and aligns to center. Boost remains available at the lip. Assist stays off. The output uses `off deck` for missed landings. `MISS` rows give track, car, lap, flight path, lane offset, lateral speed, takeoff speed and lateral offset at the end of flight.
 
 `test_sessions.gd` sends regular keyboard events. `--tour --hard-only` drives 56 tracks against five Hard opponents. `--stops` logs red gate states on approach.
 

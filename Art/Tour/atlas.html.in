@@ -559,7 +559,7 @@ function drawIce(){
  iceMarker(along*metres)
 }
 // Preserve the other forks where possible when looking up a frozen
-// patch which is on a different road, e.g. below the Twin Summit gondolas.
+// patch which is on a different road, e.g. below the Split Peak gondolas.
 function showPatch(index,percent=50){
  const g=route.graph,plan=g?.pools?.[index-1]
  if(!plan)return

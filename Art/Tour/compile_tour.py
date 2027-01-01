@@ -124,7 +124,7 @@ def stations(rb,g):
             first=min(92. if any(other.wall for other in e.before) else 62.,e.length-43.)
         # The red wall is another 60-80 m beyond the fork. Leave time to
         # turn away, and never put a wheel on the widening fork itself.
-        # Borealis Bay's short bridge follows a reverse curve. Allow both
+        # Aurora City's short bridge follows a reverse curve. Allow both
         # lines to settle after landing on the faster, outside approach.
         late_entry=r.key=='e07' and len(e.before)>1 and e.length<130.
         if late_entry:first=e.length-31.
@@ -247,7 +247,7 @@ def stations(rb,g):
                     # to cross five metres and then unwind just before the lip.
                     # Retain the outside-line reward on a longer approach.
                     lane*=smooth(115.,212.,e.length-s)
-                # In Pressure Point the field at the tunnel mouth feeds a fast
+                # In Crush Depth the field at the tunnel mouth feeds a fast
                 # downhill ramp. Leave a line that can unwind before the lip.
                 if r.key=='u10' and e.id==1:lane=2.5
                 put(pads,e,s,lane)
@@ -341,7 +341,7 @@ def stations(rb,g):
         _high,_low,apron,tail=rb.halves[lip]
         lane=g.links[apron]
         put(pads,lane,lane.length*.55,0.)
-        # After the drop on Spiral Pair both paths can catch a strip
+        # After the drop on Double Helix both paths can catch a strip
         # on the bottom of the dip, safely beyond the airborne section.
         if r.key=='o09':put(pads,g.links[tail],58.,-1.6)
     turn_pads.place(rb,g,pads)

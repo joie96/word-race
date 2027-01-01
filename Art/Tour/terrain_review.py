@@ -26,15 +26,15 @@ SCENES = [
      "The cliff beyond the arrows alternates between icy ledges, snow, and bare rock. Bright inclusions vary in size."),
     ("clng", "Volt Vault", "Canyon at night", "0-16-2595@11",
      "Beams on the right wall reveal the rock layers. Cracks taper off at different heights."),
-    ("c02", "Copper Gorge", "Red sandstone", "86-16-1433@4",
+    ("c02", "Copper Canyon", "Red sandstone", "86-16-1433@4",
      "Lighter rock layers break up along the sides of the cutting, particularly on the right wall."),
     ("vj1", "Wildwood", "Below the canopy", "14-16-3095@19",
      "Look right of the gate from the crest to see larger moss patches on the hillside. The lab view removes canopy shadows for comparison."),
-    ("u03", "Crest Rider", "Above the water", "27-16-2800@17",
+    ("u03", "Surf's Up", "Above the water", "27-16-2800@17",
      "Long wave crests separate into smaller groups on the left of the bridge. Moving waves cast shifting bands of light on the water."),
     ("sc2", "Abyss Run", "View through the tube", "7-16-955@0",
      "The seafloor passes under the glass shortly after the dive. Pale sand patches lie between the rocks. The changes here are subtler than at the coast."),
-    ("v07", "Cinder Coil", "Glowing crust", "81-16-1908@5",
+    ("v07", "Lava Coil", "Glowing crust", "81-16-1908@5",
      "Hot fissures alternate with cooled plates of different sizes on the right of the steep climb. The cracks follow the rock around the edges."),
 ]
 

@@ -140,7 +140,7 @@ func cups() -> void:
 	grid.begin(P.cars,P.paints,0)
 	expect(find(Tasks.cup_setup(grid,0),Tasks.CUP,6)!=null,"named race from the selected calendar")
 	P.track = 19
-	expect(find(Tasks.intro(),Tasks.CUP,6)!=null,"Cumulus Cut in a cup")
+	expect(find(Tasks.intro(),Tasks.CUP,6)!=null,"Cloud Crossing in a cup")
 	P.mode = P.TRIAL
 	expect(find(Tasks.intro(),Tasks.CUP,6)==null,"cannot secure a podium in a time trial")
 	P.TourProgress.stamp(P.records,19,3)

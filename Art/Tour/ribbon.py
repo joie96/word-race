@@ -130,7 +130,7 @@ class Ribbon:
                 base=e.lip_y-10.0
                 t0=np.clip((d-a+40)/40.,0,1)
                 lip=base+10*t0*t0
-                # Take the dip before Redstone Rush's first ramp into the braking zone.
+                # Take the dip before Red Rock Run's first ramp into the braking zone.
                 # Match both the incoming grade and the slope at the foot.
                 # All other ramps keep their original height profile.
                 transition=FIRST_RAMP_GRADE.get(self.route.key) if not e.index else None

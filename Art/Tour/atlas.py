@@ -12,7 +12,7 @@ ZONES={
     'eclipse':'Solar eclipse','embers':'Flying sparks','falls':'Spray','fog':'Fog bank',
     'hunt':'T. rex jump','induction':'Magnetic field','lagoon':'Lagoon','magma':'Lava rain',
     'night':'Night forest','oasis':'Oasis','plasma':'Plasma clouds','rays':'Sunbeams',
-    'rift':'Black hole','sand':'Dustwall','shoal':'Glowing reef','snow':'Blizzard',
+    'rift':'Black hole','sand':'Sandstorm','shoal':'Glowing reef','snow':'Blizzard',
     'squall':'Rain front','sunbreak':'Break in the clouds','tempest':'Storm front','thermal':'Hot springs',
     'twin':'Twin suns','vortex':'Dust whirlwind','wisps':'Cloud veil'
 }

@@ -1,4 +1,4 @@
-"""Natural sandstone spans on Copper Gorge and Redstone Rush.
+"""Natural sandstone spans on Copper Canyon and Red Rock Run.
 Use the CC0 opening as a fixed-size constraint. Move the terrain and retire
 individual background props at the footing. Never bend a lane to meet it.
 """

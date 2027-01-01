@@ -1,8 +1,8 @@
-World Race 3.7.0 – credits and licenses
+World Race 3.7.1 – credits and licenses
 
 Sound effects and music
 ElevenLabs Sound Effects v2 – engines, gear shifts, tires, NitroX, rings, impacts, confirmations and menu sounds
-ElevenLabs Sound Effects v2 – three dinosaur calls and a jaw snap for Verdant Delta, Roaring Falls and Raptor Rush
+ElevenLabs Sound Effects v2 – three dinosaur calls and a jaw snap for Jade Delta, Thunder Falls and Jungle Rush
 These recordings were selected, edited and mixed for the game.
 
 Audio generated through Higgsfield and edited for World Race

@@ -1,13 +1,13 @@
 {
-  "version": "3.7.0",
+  "version": "3.7.1",
   "en": [
-    "Meet five teams, 37 cars and a new driver lineup.",
-    "Explore 56 renamed tracks across nine cups.",
-    "Start World Race from the Windows Start menu."
+    "Restored the original names of 41 special cup tracks.",
+    "Kept all cup names and the new names of the 15 classics.",
+    "Track layouts and cup lineups are unchanged."
   ],
   "de": [
-    "Entdecke fünf Teams, 37 Autos und das neue Fahrerfeld.",
-    "Fahre auf 56 neu benannten Strecken in neun Cups.",
-    "Starte World Race über das Windows-Startmenü."
+    "Alle 41 Spezialstrecken tragen wieder ihre bisherigen Namen.",
+    "Die Cupnamen und die neuen Namen der 15 Klassiker bleiben erhalten.",
+    "Streckenverläufe und Cup-Besetzungen bleiben gleich."
   ]
 }

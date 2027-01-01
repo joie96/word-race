@@ -229,7 +229,7 @@ The first two tests cover car tuning, sources, spatial sound, musical loops, men
 | `--bench 1 --cues --time 12` | Three car contacts, one guardrail hit, single and chained rings and countdown. |
 | `--track 14 --time 112` | Music looping during a long race. |
 | `--intro` | Keep the track preview active. |
-| `--tour --track 48 --time 108` | Nile Skyline, written separately to `Build/Review320/Mixes`. |
+| `--tour --track 48 --time 108` | Nile High, written separately to `Build/Review320/Mixes`. |
 | `--menu --time 10` | Menu navigation and two garage revs. |
 | `--bench 1 --engine-only --time 9` | Idle, exhaust, manifold and intake alone. |
 

@@ -58,15 +58,15 @@ setup, optional tests and troubleshooting.
 
 ## Screenshots
 
-Select a screenshot to see it at full size. Sentinel Vale was captured in 4K.
+Select a screenshot to see it at full size. Guardian Valley was captured in 4K.
 
-| Sentinel Vale | Kraken Coil |
+| Guardian Valley | Neptune's Knot |
 | :---: | :---: |
-| [<img src="docs/screenshots/sentinel-vale.webp" alt="A black and orange coupe follows the pack toward a climb between desert monuments in Sentinel Vale" width="800">](docs/screenshots/sentinel-vale.webp) | [<img src="docs/screenshots/kraken-coil.webp" alt="Giant tentacles wrap around the glass tunnel beneath the sea" width="800">](docs/screenshots/kraken-coil.webp) |
+| [<img src="docs/screenshots/guardian-valley.webp" alt="A black and orange coupe follows the pack toward a climb between desert monuments in Guardian Valley" width="800">](docs/screenshots/guardian-valley.webp) | [<img src="docs/screenshots/neptunes-knot.webp" alt="Giant tentacles wrap around the glass tunnel beneath the sea" width="800">](docs/screenshots/neptunes-knot.webp) |
 
-| Binary Blaze | Cinder Coil |
+| Twin Suns | Lava Coil |
 | :---: | :---: |
-| [![Cars race up a blue and yellow track in front of a turquoise planet](docs/screenshots/binary-blaze.webp)](docs/screenshots/binary-blaze.webp) | [![The pack turns left beneath a wall ride inside a volcanic canyon, with the race map and NitroX gauge visible](docs/screenshots/cinder-coil.webp)](docs/screenshots/cinder-coil.webp) |
+| [![Cars race up a blue and yellow track in front of a turquoise planet](docs/screenshots/twin-suns.webp)](docs/screenshots/twin-suns.webp) | [![The pack turns left beneath a wall ride inside a volcanic canyon, with the race map and NitroX gauge visible](docs/screenshots/lava-coil.webp)](docs/screenshots/lava-coil.webp) |
 
 | Garage | Four-player split-screen |
 | :---: | :---: |

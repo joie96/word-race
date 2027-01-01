@@ -90,9 +90,9 @@ func instructions() -> void:
 					expect(note.contains("3 laps")==(job.kind==League.RUN and laps!=3) and note.contains(League.KINDS[job.kind]),"event setup "+note)
 	Profile.settings.laps=3
 	Profile.mode=Profile.QUICK
-	expect(Profile.license_note(2)=="Win on the Vine Whiplash track in the Forty Below (Tidebreak) on Hard and land 3 combos in a row.","Double Barrel in English")
+	expect(Profile.license_note(2)=="Win on the Twisted Vines track in the Forty Below (Tidebreak) on Hard and land 3 combos in a row.","Double Barrel in English")
 	Profile.Lang.set_language("de")
-	expect(Profile.license_note(2)=="Gewinne auf der Strecke Vine Whiplash mit dem Auto Forty Below (Tidebreak) auf „Schwer“ und lande 3 Kombos in Folge.","Double Barrel")
+	expect(Profile.license_note(2)=="Gewinne auf der Strecke Twisted Vines mit dem Auto Forty Below (Tidebreak) auf „Schwer“ und lande 3 Kombos in Folge.","Double Barrel")
 	for prize in League.TASKS:
 		verify_panel(Profile.license_note(prize),366.)
 	Profile.Lang.set_language("en")

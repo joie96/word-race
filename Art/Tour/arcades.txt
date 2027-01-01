@@ -112,7 +112,7 @@ s09 7 200 337 mesa sky d8664e Ember Ridge
 s09 14 976 1149 wadi right ffb039 Shaft of Light
 s09 17 -44 68 sun right ffcb4b Star Chamber
 s09 17 403 654 tomb none 68e7ff Dark Chamber
-s09 19 247 512 mesa left ffc878 Dustwall Gallery
+s09 19 247 512 mesa left ffc878 Sandstorm Gallery
 s10 0 338 599 wadi right e99358 Sphinx Road
 s10 5 -118 126 tomb none ffb145 Cursed Gateway
 s10 6+5 288 545 sun both 56ffe7 Throne Room
@@ -130,7 +130,7 @@ j04 6 -95 105 gorge left 7cfeba Valley of Giants
 j04 10 683 809 roots both fbaf66 Canopy Walk
 j04 11 -86 69 ruins sky a2ffc5 Hanging Gardens
 j04 17 263 556 roots none 57e8c6 Aerial Roots
-j04 17 622 774 gorge left 72dfb3 Fern Hollow
+j04 17 622 774 gorge left 72dfb3 Hidden Hollow
 j06 0 368 463 gorge right feb358 Rock Window
 j06 3 -112 101 sanctuary left ffc150 Sunrise Sanctuary
 j06 4+3 292 547 roots both 54ffb7 The Hanging Forest
@@ -261,7 +261,7 @@ c09 17 -103 71 mesa right ffaf6b First Gorge
 c09 35 -77 62 mine none ef8043 Ignition Chamber
 c09 23 688 793 wadi both ff925e Dust Cloud
 c09 29 603 752 coil both 41dfff Absorber
-c10 0 779 986 mesa right e79362 Halo Circuit
+c10 0 779 986 mesa right e79362 Outer Ring
 c10 4 1036 1176 mine left f9a347 Feed Line
 c10 5 -118 123 reactor none fb7629 Core Airlock
 c10 6+5 353 629 coil both 5cdcff Twin Coils

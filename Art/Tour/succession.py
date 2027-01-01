@@ -51,7 +51,7 @@ def deck(a,b):
 
 def uphill_bend(rows,grade):
     # Regrade the run-in without touching its plan or the take-off pose.
-    # A flat foot after the climb in Raptor Rush used to unload the front
+    # A flat foot after the climb in Jungle Rush used to unload the front
     # wheels just as the car needed lateral grip at the second apex.
     arc=arclength(rows[:,[0,2]])
     t=arc/arc[-1]

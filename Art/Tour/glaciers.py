@@ -33,13 +33,13 @@ POOLS = {
     # Two quicker entries on the sheltered, inside return.
     ('e03',11):[(39,55,.15,.48,-.13),(96,40,.35,.34,.19),
                 (157,62,.13,.43,-.16),(202,27,-.09,.24,.11)],
-    # Outpost Zero. Catch either line on the long acceleration out of
+    # Ice Station 7. Catch either line on the long acceleration out of
     # the rail tunnel. The exit of the second cliff stays dry.
     ('e04',2):[(47,63,-.13,.46,.19),(121,59,.37,.37,-.14),
                (185,55,-.24,.5,-.17),(256,69,-.38,.42,.19),(292,22,-.29,.21,-.12)],
     ('e04',13):[(38,55,-.28,.39,-.27),(106,62,-.28,.41,.35),
                  (171,42,.35,.36,.19),(211,40,.46,.31,-.17)],
-    # On Twin Summit the east route runs under a dripping ceiling.
+    # On Split Peak the east route runs under a dripping ceiling.
     ('e06',4):[(42,59,.23,.49,.18),(99,32,.39,.33,-.25),
                (149,46,-.36,.40,-.22),(195,23,-.37,.30,.11)],
     ('e06',6):[(49,68,.24,.46,-.19),(118,51,.34,.39,.13),
@@ -47,7 +47,7 @@ POOLS = {
                (322,57,-.19,.54,.23),(367,27,.21,.33,-.2)],
     ('e06',13):[(36,50,.39,.37,-.24),(88,44,.16,.50,-.31),
                 (144,55,.07,.45,.25)],
-    # Elevated gutters drain to the same side of each turn in Borealis Bay.
+    # Elevated gutters drain to the same side of each turn in Aurora City.
     ('e07',9):[(41,54,-.22,.47,.19),(93,40,-.32,.48,-.17),
                (148,56,.19,.50,.24),(208,44,.25,.47,-.28)],
     ('e07',23):[(50,71,-.34,.47,-.27),(121,50,-.24,.50,.19),

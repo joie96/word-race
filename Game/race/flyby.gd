@@ -377,16 +377,16 @@ func record(camera: Camera3D,index: int,phase: float) -> void:
 	match index:
 		CORNER:
 			# Start beyond the wheel at the crest of Magma Switch. Pass
-			# the blocks in Sentinel Vale, Cumulus Cut and Spiral Pair on the left.
+			# the blocks in Guardian Valley, Cloud Crossing and Double Helix on the left.
 			d+=lerpf(-26. if course_ref.track_id==10 else -58.,55.,u)
 			offset=side*lerpf(.54,-.27,u)
 			if course_ref.track_id==51:offset-=.45*smoothstep(.22,.74,u)
 			if course_ref.track_id in [19,73]:offset-=.34*smoothstep(.35,.8,u)
 			# Pass to the right of the inside block on the station turn.
 			if course_ref.track_id==44:offset+=.39*smoothstep(.4,.83,u)
-			# Stay on the open side of the final warning block in Raptor Rush.
+			# Stay on the open side of the final warning block in Jungle Rush.
 			if course_ref.track_id==64:offset+=.43*smoothstep(.43,.88,u)
-			# Clear the inside of Cinder Coil before looking into its exit.
+			# Clear the inside of Lava Coil before looking into its exit.
 			if course_ref.track_id==81:offset+=.23*smoothstep(.07,.4,u)*(1.-smoothstep(.48,.93,u))
 			eye=lerpf(3.35,1.88,u)
 			look=lerpf(51.,36.,u)
@@ -415,7 +415,7 @@ func record(camera: Camera3D,index: int,phase: float) -> void:
 			# The crest on Polar Towers hides the road if the reverse
 			# move extends as far as the following steep descent.
 			var stop := -14. if course_ref.track_id==13 else -58.
-			# Finish the reverse move before the cones at Pressure Point.
+			# Finish the reverse move before the cones at Crush Depth.
 			if course_ref.track_id==34: stop=-46.
 			d+=lerpf(46.,stop,u)
 			offset=side*lerpf(-.53,.61,u)
@@ -425,8 +425,8 @@ func record(camera: Camera3D,index: int,phase: float) -> void:
 			focus=1.3
 			camera.fov=lerpf(62.,52.,u)
 		HIGH:
-			# Rise on the open side of the arch in Solar Veil
-			# and the overhead branch in Verdant Delta.
+			# Rise on the open side of the arch in Solar Eclipse
+			# and the overhead branch in Jade Delta.
 			d+=lerpf(-16. if course_ref.track_id in [53,57] else -43.,42.,u)
 			offset=side*lerpf(.56,-.52,u)
 			eye=lerpf(11.9,5.6,u)*roof
