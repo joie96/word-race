@@ -11,7 +11,6 @@ import subprocess
 import tempfile
 import zlib
 
-from build_linux_launcher import bundle
 from pck_layout import Layout
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -218,7 +217,6 @@ def main():
         if common < .80 * total:
             raise ValueError("Unexpected duplication. Check export order and asset settings before signing.")
         write_manifest(output, LINUX_MANIFEST, linux)
-        bundle(output)
     size = sum(p.stat().st_size for p in output.glob("*.bin"))
     print(f"v{version}: {size/MIB:.1f} MiB of new data. Review before publishing {output}")
 

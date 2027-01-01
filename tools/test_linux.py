@@ -4,6 +4,7 @@ import contextlib
 import copy
 import hashlib
 import io
+import json
 import random
 import struct
 import sys
@@ -85,6 +86,25 @@ class SharedTests(unittest.TestCase):
         for name in game.LINUX_FILES:
             self.assertEqual((self.linux/name).read_bytes(), (folder/name).read_bytes())
         return folder
+
+    def test_game_package_contains_only_game_files(self):
+        output = self.root/"joint"
+        version = json.loads((game.ROOT/"Launcher/Notes.json").read_text(encoding="utf-8"))["version"]
+        for target in (self.win, self.linux):
+            (target/"Licenses.txt").write_text(f"World Race {version} sample", encoding="utf-8")
+
+        def manifest(folder, name, data):
+            (folder/name).write_text(data["version"], encoding="ascii")
+        args = ["package_game.py", "--source", str(self.win),
+                "--linux-source", str(self.linux), "--output", str(output)]
+        with patch.object(sys, "argv", args), patch.object(game, "write_manifest", manifest), \
+                contextlib.redirect_stdout(io.StringIO()):
+            game.main()
+        files = {f.name for f in output.iterdir()}
+        self.assertTrue({game.MANIFEST, game.LINUX_MANIFEST} <= files)
+        self.assertTrue(any(f.endswith(".bin") for f in files))
+        for filename in files - {game.MANIFEST, game.LINUX_MANIFEST}:
+            self.assertRegex(filename, r"^WorldRace-(?:Linux-)?[0-9]{3}\.bin$")
 
     def test_matching_export_filters(self):
         presets = (game.ROOT/"Game/export_presets.cfg").read_text(encoding="utf-8").splitlines()

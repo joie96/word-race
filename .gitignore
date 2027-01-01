@@ -73,6 +73,7 @@ WorldRace-*.bin
 *.pdb
 *.msi
 *.zip
+*.pyz
 *.7z
 *.rar
 *.tpz

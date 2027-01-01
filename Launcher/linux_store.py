@@ -28,7 +28,8 @@ def resource(name):
     return Path(__file__).with_name(name).read_bytes()
 
 
-BASE = "https://github.com/" + resource("Repository.txt").decode("ascii").strip() + "/releases/"
+PROJECT = resource("Repository.txt").decode("ascii").strip()
+BASE = "https://github.com/" + PROJECT + "/releases/"
 
 
 def number(value):
@@ -84,8 +85,8 @@ def validate(data):
     return data
 
 
-def verify(envelope):
-    if len(envelope) > 4*MIB:
+def authenticate(envelope, limit):
+    if len(envelope) > limit:
         raise ValueError("Oversized update")
     sig, payload = [base64.b64decode(line, validate=True) for line in envelope.splitlines()]
     with tempfile.TemporaryDirectory() as temp:
@@ -96,7 +97,11 @@ def verify(envelope):
                                  "-signature", str(signature)], input=payload, capture_output=True)
         if result.returncode:
             raise ValueError("Invalid World Race signature")
-    return validate(json.loads(payload))
+    return json.loads(payload)
+
+
+def verify(envelope):
+    return validate(authenticate(envelope, 4*MIB))
 
 
 def latest():

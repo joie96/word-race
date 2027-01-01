@@ -1,6 +1,6 @@
 # World Race on Linux
 
-[Download the Linux launcher](https://github.com/joie96/world-race/releases/download/v3.7.1/WorldRaceLauncher-Linux.pyz) · [Build from source](#build-from-source) · [Windows guide](../Launcher/README.md)
+[Download the Linux launcher](https://github.com/joie96/world-race/releases/download/launcher-v1.0.8/WorldRaceLauncher-Linux.pyz) · [Build from source](#build-from-source) · [Windows guide](../Launcher/README.md)
 
 ## Play the native game
 
@@ -9,7 +9,7 @@ drivers. The launcher needs Python 3.11 or newer, OpenSSL and Tk for its window.
 On Ubuntu 24.04, you can install those dependencies with
 `sudo apt install python3 python3-tk openssl`. Run the launcher as your normal user.
 
-1. Save **WorldRaceLauncher-Linux.pyz** somewhere you want to keep it.
+1. Save **WorldRaceLauncher-Linux.pyz** in a writable folder in your home directory.
 2. Open a terminal in that folder and run the following command.
 
    ```sh
@@ -22,13 +22,28 @@ On Ubuntu 24.04, you can install those dependencies with
 
 Keep the launcher to play, check for updates and manage the installation. You can
 switch between **EN** and **DE** independently of the game. The launcher checks
-for updates at startup. When the main button says **Update**, choose **… → Play**
-to play your installed version instead. The same menu lets you check the files,
-repair your current version or remove the game while keeping your saves.
+for updates at startup. Use **…** to check the files, repair your current
+version or remove the game while keeping your saves.
 
 The launcher automatically retrieves the required parts of the shared game
 packages and the small Linux-specific download. You do not need to download
 any `.bin` files yourself, install Godot or use Wine.
+
+## Updates
+
+The launcher checks for game and launcher updates separately. You can play
+your existing game without installing either update.
+
+Use **Update** to install a new game version or **… → Play** to skip it for now.
+
+To update the launcher, choose **Update and restart** in the banner. The
+launcher verifies the download and performs a test start before replacing
+its current file. Choose **Later** to dismiss the banner. Use **↻** to check
+again.
+
+If you have the first Linux launcher (1.0.0), close it and replace the old
+`.pyz` with the current download once. Your installed game, saves and settings
+stay in place. Starting with 1.0.8 the launcher can update itself.
 
 ## Command line
 
@@ -36,6 +51,8 @@ These commands work without Tk. The game itself needs a graphical desktop.
 
 | Command | Action |
 | --- | --- |
+| `python3 WorldRaceLauncher-Linux.pyz --version` | Show the launcher version. |
+| `python3 WorldRaceLauncher-Linux.pyz update-launcher` | Check for a launcher update and ask before installing it. |
 | `python3 WorldRaceLauncher-Linux.pyz check` | Read the latest signed game version. |
 | `python3 WorldRaceLauncher-Linux.pyz install` | Install or update the game. |
 | `python3 WorldRaceLauncher-Linux.pyz play` | Start the installed version, including offline. |
@@ -45,8 +62,7 @@ These commands work without Tk. The game itself needs a graphical desktop.
 
 By default, the launcher stores game files in `~/.local/share/world-race`.
 It honors `XDG_DATA_HOME`. Game saves and settings are separate, normally in
-`~/.local/share/godot/app_userdata/World Race`. To replace the launcher itself,
-download the current `.pyz` and replace your old copy.
+`~/.local/share/godot/app_userdata/World Race`.
 
 ## Build from source
 

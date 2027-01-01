@@ -4,13 +4,13 @@ An arcade racer for Windows and Linux with **37 cars, 56 tracks and nine cups**.
 Race solo or play with up to three friends on one screen. Use NitroX to
 reach upper routes, chain tricks in midair and unlock cars and body kits.
 
-[**Download the Windows launcher**](https://github.com/joie96/world-race/releases/download/launcher-v1.0.7/WorldRaceLauncher.exe) · [**Download the Linux launcher**](https://github.com/joie96/world-race/releases/download/v3.7.1/WorldRaceLauncher-Linux.pyz) · [Build from source](#build-and-play) · [Screenshots](#screenshots) · [Artwork](Artwork/)
+[**Download the Windows launcher**](https://github.com/joie96/world-race/releases/download/launcher-v1.0.8/WorldRaceLauncher.exe) · [**Download the Linux launcher**](https://github.com/joie96/world-race/releases/download/launcher-v1.0.8/WorldRaceLauncher-Linux.pyz) · [Build from source](#build-and-play) · [Screenshots](#screenshots) · [Artwork](Artwork/)
 
 [![The Reefline GT follows five rivals between giant turbines on the glass track at Nimbus Rise](docs/screenshots/nimbus-rise.webp)](docs/screenshots/nimbus-rise.webp)
 
 ## Play on Windows
 
-1. Download [WorldRaceLauncher.exe](https://github.com/joie96/world-race/releases/download/launcher-v1.0.7/WorldRaceLauncher.exe).
+1. Download [WorldRaceLauncher.exe](https://github.com/joie96/world-race/releases/download/launcher-v1.0.8/WorldRaceLauncher.exe).
    This is the only file you need to download yourself.
 2. Select **Install** for your account or use **Choose folder → All users ·
    Program Files** for a shared installation. The game downloads **5.17 GiB**.
@@ -36,7 +36,7 @@ unless you choose to delete it.
 
 ## Play on Linux
 
-Download [WorldRaceLauncher-Linux.pyz](https://github.com/joie96/world-race/releases/download/v3.7.1/WorldRaceLauncher-Linux.pyz)
+Download [WorldRaceLauncher-Linux.pyz](https://github.com/joie96/world-race/releases/download/launcher-v1.0.8/WorldRaceLauncher-Linux.pyz)
 and run it from its folder on a Linux x86-64 desktop with Vulkan, Python 3.11+,
 Tk and OpenSSL.
 
@@ -46,8 +46,12 @@ python3 WorldRaceLauncher-Linux.pyz
 
 Select **Install**, then **Play**. Allow **7 GiB** of free space for the
 first installation. The launcher downloads about **4.74 GiB** from the shared
-game packages and the Linux-specific files. See the [Linux guide](docs/Linux.md)
-for command-line options and updates.
+game packages and the Linux-specific files.
+
+Choose **Update and restart** to accept a launcher update or **Later** to
+keep playing. If you have the first Linux launcher (1.0.0), replace its
+`.pyz` file once. Your game stays installed.
+See the [Linux guide](docs/Linux.md) for command-line options and updates.
 
 ## Build and play
 
