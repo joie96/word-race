@@ -11,7 +11,8 @@ namespace WorldRace
     {
         public bool Strong;
         public bool TopBar;
-        public bool Muted;
+        public bool More;
+        public Image Symbol;
         public bool Shield;
         bool hover;
         Font ownFont;
@@ -52,7 +53,7 @@ namespace WorldRace
             g.SmoothingMode = SmoothingMode.AntiAlias;
             int w = Width, h = Height;
             g.Clear(TopBar ? Color.FromArgb(8, 24, 45) : Window.Night);
-            Color fg = Enabled ? (hover ? Color.White : Muted ? Window.Dim : Window.Ink) : Window.Dim;
+            Color fg = Enabled ? (hover ? Color.White : Window.Ink) : Window.Dim;
             if (Strong)
             {
                 Point[] outline = { new Point(10, 0), new Point(w, 0), new Point(w - 10, h), new Point(0, h) };
@@ -75,29 +76,29 @@ namespace WorldRace
                 label.X += side + 4;
                 label.Width -= side + 4;
             }
-            if (Muted)
+            if (More)
             {
-                // A quiet maintenance action, aligned with the patch notes.
-                float u = Font.Size / 13f;
-                var state = g.Save();
-                g.TranslateTransform(10*u, (h - 14*u) / 2);
-                g.ScaleTransform(u, u);
-                using (var pen = new Pen(fg, 1.25f) { LineJoin = LineJoin.Round })
+                var outline = hover && Enabled ? Window.Ink : Color.FromArgb(62, 92, 118);
+                using (var border = new Pen(outline, Math.Max(1f, w/36f)))
+                    g.DrawRectangle(border, 1, 1, w-3, h-3);
+                using (var dot = new SolidBrush(fg))
                 {
-                    g.DrawLines(pen, new[] { new Point(2, 4), new Point(3, 13), new Point(11, 13), new Point(12, 4) });
-                    g.DrawLine(pen, 0, 3, 14, 3);
-                    g.DrawLine(pen, 5, 1, 9, 1);
-                    g.DrawLine(pen, 5.5f, 5.5f, 5.5f, 11);
-                    g.DrawLine(pen, 8.5f, 5.5f, 8.5f, 11);
+                    float d = Math.Max(3f, w / 10f);
+                    for (int i = -1; i <= 1; i++)
+                        g.FillEllipse(dot, (w-d)/2f + i*w/5f, (h-d)/2f, d, d);
                 }
-                g.Restore(state);
-                int inset = (int)Math.Round(31*u);
-                label.X += inset;
-                label.Width -= inset;
             }
-            TextRenderer.DrawText(g, Text, Font, label, fg,
-                (Muted ? TextFormatFlags.Left | TextFormatFlags.NoPadding : TextFormatFlags.HorizontalCenter) |
-                TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
+            else if (Symbol != null)
+            {
+                int side = (int)Math.Round(Math.Min(w, h) * .63f);
+                int height = (int)Math.Round(side * Symbol.Height / (double)Symbol.Width);
+                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                g.DrawImage(Symbol, (w-side)/2, (h-height)/2, side, height);
+            }
+            else
+                TextRenderer.DrawText(g, Text, Font, label, fg,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter |
+                    TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
             if (Focused && ShowFocusCues)
             {
                 using (var pen = new Pen(fg) { DashStyle = DashStyle.Dot })
@@ -113,7 +114,10 @@ namespace WorldRace
         internal static readonly Color Dim = Color.FromArgb(144, 172, 194);
         static readonly Color Aqua = Color.FromArgb(85, 219, 255);
         static readonly Color Yellow = Color.FromArgb(255, 202, 44);
-        ActionButton main, other, locale, refresh, remove, register;
+        ActionButton main, other, locale, refresh, manage, project;
+        readonly Bitmap github = new Bitmap(Resources.Open("GitHub.png"));
+        ContextMenuStrip openMenu;
+        bool layoutHasMenu;
         int leftPad, topPad;
         readonly Bitmap art = new Bitmap(Resources.Open("AbyssRun.png"));
         float scale;
@@ -152,15 +156,32 @@ namespace WorldRace
             MinimumSize = SizeFromClientSize(new Size(U(684), U(376)));
             ClientSize = new Size(U(900), U(494));
             main = Add("", Primary, true);
+            manage = Add("", ShowMaintenance);
+            manage.More = true;
+            manage.AccessibleRole = AccessibleRole.ButtonMenu;
             other = Add("", Secondary);
             refresh = Add("↻", async () => await Check());
-            remove = Add("", Uninstall);
-            remove.Muted = true;
-            register = Add("", RegisterWindows);
+            project = Add("", () => OpenLink(Resources.ProjectUrl), false, true);
+            project.Symbol = github;
+            project.AccessibleRole = AccessibleRole.Link;
             locale = Add("", () => { german = !german; RefreshState(); }, false, true);
             FitWindow();
             KeyPreview = true;
-            KeyDown += (s, e) => { if (e.KeyCode == Keys.Escape) Close(); };
+            KeyDown += (s, e) =>
+            {
+                if (e.KeyCode == Keys.Escape)
+                {
+                    if (openMenu != null) openMenu.Close();
+                    else Close();
+                    e.SuppressKeyPress = true;
+                }
+                else if (manage.Visible && manage.Enabled &&
+                    (e.KeyCode == Keys.Apps || (e.Alt && e.KeyCode == Keys.Down)))
+                {
+                    ShowMaintenance();
+                    e.SuppressKeyPress = true;
+                }
+            };
             RefreshState();
         }
 
@@ -177,12 +198,12 @@ namespace WorldRace
             leftPad = (ClientSize.Width-U(900))/2;
             topPad = (ClientSize.Height-U(494))/2;
             SuspendLayout();
-            main.Place(Area(618, 365, 250, 58), U(23));
+            main.Place(Area(618, 365, layoutHasMenu ? 193 : 250, 58), U(23));
+            manage.Place(Area(820, 370, 48, 48), U(15));
             other.Place(Area(624, 432, 235, 34), U(14));
             refresh.Place(Area(825, 315, 40, 40), U(22));
-            locale.Place(Area(831, 14, 53, 32), U(14));
-            remove.Place(Area(24, 455, 139, 31), U(13));
-            register.Place(Area(165, 455, 229, 31), U(13));
+            project.Place(Area(790, 14, 36, 34), U(14));
+            locale.Place(Area(830, 14, 54, 34), U(14));
             ResumeLayout(false);
             Invalidate();
         }
@@ -195,35 +216,39 @@ namespace WorldRace
         void RefreshState()
         {
             var shown = custom ? Resources.Bundled : latest ?? installed ?? Resources.Bundled;
-            locale.Text = german ? "EN" : "DE";
-            Tip(locale, german ? "English" : "Deutsch");
+            // The language button identifies the active locale. Its tooltip
+            // describes what clicking it will do.
+            locale.Text = german ? "DE" : "EN";
+            Tip(locale, L("English · Switch to German", "Deutsch · Auf Englisch wechseln"));
+            Tip(project, L("World Race on GitHub", "World Race auf GitHub"));
             Tip(refresh, L("Check for updates", "Nach Updates suchen"));
+            Tip(manage, L("Manage installation", "Installation verwalten"));
             refresh.Enabled = !checking && !busy;
-            remove.Visible = removable && !busy;
-            register.Visible = needsRegistration && !busy;
-            register.Enabled = remove.Enabled = !checking && !busy;
-            remove.Text = L("Uninstall…", "Deinstallieren…");
-            register.Text = L("Add to Windows", "In Windows einrichten");
-            register.Shield = Machine.Protected(folder);
-            Tip(remove, L("Uninstall World Race", "World Race deinstallieren"));
-            Tip(register, L("Add the game and launcher to Start and register World Race", "Spiel und Launcher im Startmenü eintragen und World Race registrieren"));
+            bool showMenu = Managed && !busy && !custom;
+            if (showMenu != layoutHasMenu)
+            {
+                layoutHasMenu = showMenu;
+                FitWindow();
+            }
+            manage.Visible = showMenu;
+            manage.Enabled = !checking && !busy;
             main.Enabled = busy ? phase != Phase.Switch && operation != null && !operation.IsCancellationRequested :
                 canPlay || !checking;
-            other.Visible = !busy;
-            other.Enabled = !checking || (canPlay && !OfferLocations);
+            bool sourceUpdate = custom && latest != null && latest.IsNewer(Resources.Bundled);
+            bool gameUpdate = !custom && HasUpdate && canPlay;
+            other.Visible = !busy && (OfferLocations || gameUpdate || sourceUpdate);
+            other.Enabled = !checking && !busy;
             other.Text = OfferLocations ? L("Choose folder", "Ordner wählen") :
-                HasUpdate && canPlay ? L("Play without updating", "Ohne Update spielen") :
-                custom || latest == null ? L("Check for updates", "Nach Updates suchen") :
-                L("Verify game files", "Spieldateien prüfen");
-            if (custom || (latest == null && canPlay && !OfferLocations)) other.Visible = false;
+                sourceUpdate ? L("View release", "Release öffnen") :
+                gameUpdate ? L("Update to ", "Update auf ") + latest.version : "";
+            other.Shield = gameUpdate && Machine.Protected(folder);
             Tip(other, OfferLocations ? folder : other.Text);
-            string start = L("PLAY", "SPIELEN");
-            main.Shield = !busy && !blocked && Machine.Protected(folder) &&
-                (pending || (latest != null && (!canPlay || HasUpdate)));
-            main.Text = blocked ? "DETAILS" : pending ? L("RESTORE", "REPARIEREN") :
-                (canPlay && (!HasUpdate || custom)) ? start : latest == null ?
-                (checking ? L("CHECKING", "PRÜFEN") : L("RETRY", "ERNEUT PRÜFEN")) :
-                installed == null ? L("INSTALL", "INSTALLIEREN") : HasUpdate ? "UPDATE" : L("REPAIR", "REPARIEREN");
+            main.Shield = !busy && !blocked && !canPlay && Machine.Protected(folder) &&
+                (pending || installed != null || latest != null);
+            main.Text = blocked ? "DETAILS" : canPlay ? L("PLAY", "SPIELEN") :
+                pending || installed != null ? L("REPAIR", "REPARIEREN") :
+                latest != null ? L("INSTALL", "INSTALLIEREN") :
+                checking ? L("CHECKING", "PRÜFEN") : L("RETRY", "ERNEUT PRÜFEN");
             indicator = Aqua;
             if (busy)
             {
@@ -235,13 +260,14 @@ namespace WorldRace
                     phase == Phase.Switch ? L("Finishing", "Abschluss") : L("Checking files", "Dateien prüfen");
                 if (total > 0) status += "   " + (100L * done / total) + "%";
             }
-            else if (pending) status = L("Recovery needed", "Reparatur nötig");
+            else if (pending || (installed != null && !canPlay)) status = L("Recovery needed", "Reparatur nötig");
             else if (error != null)
             {
                 status = L("Check failed", "Prüfung fehlgeschlagen");
                 indicator = Yellow;
             }
             else if (checking) status = L("Checking for updates", "Suche nach Updates");
+            else if (notice != null) status = notice;
             else if (offline) { status = L("Offline", "Offline"); indicator = Dim; }
             else if (custom) status = latest != null && latest.IsNewer(Resources.Bundled) ?
                 L("New release  ", "Neue Version  ") + latest.version : L("Local build", "Lokaler Build");
@@ -252,12 +278,7 @@ namespace WorldRace
             }
             else if (installed != null && canPlay) status = L("Up to date", "Aktuell");
             else status = L("Ready", "Bereit");
-            if (custom && latest != null && latest.IsNewer(Resources.Bundled) && !busy)
-            {
-                other.Visible = true;
-                other.Text = L("View release", "Release öffnen");
-                Tip(other, other.Text);
-            }
+            Tip(main, main.Text);
             caption = (german ? "PATCHNOTIZEN" : "PATCH NOTES") + "   /   " + shown.version;
             main.AccessibleName = main.Text;
             main.Invalidate();
@@ -311,9 +332,6 @@ namespace WorldRace
                     g.FillEllipse(fill, Area(36, 371+32*i, 5, 5));
                 Label(g, lines[i], Area(54, 358+32*i, 514, 30), 15, Ink);
             }
-            string hint = notice ?? (!busy && OfferLocations && !pending ? folder : null);
-            int offset = remove.Visible ? 169 : 34;
-            if (hint != null && !register.Visible) Label(g, hint, Area(offset, 461, 573-offset, 22), 12, Dim);
             using (var fill = new SolidBrush(indicator)) g.FillEllipse(fill, Area(631, 332, 8, 8));
             Label(g, status, Area(649, 317, 176, 36), 15, Ink, true);
             if (busy)
@@ -333,6 +351,8 @@ namespace WorldRace
             if (disposing && !IsDisposed)
             {
                 life.Cancel();
+                if (openMenu != null) openMenu.Dispose();
+                github.Dispose();
                 art.Dispose();
                 tips.Dispose();
                 life.Dispose();

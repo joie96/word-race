@@ -21,12 +21,13 @@ reach upper routes, chain tricks in midair and unlock cars and body kits.
    - **World Race** starts the game directly, including offline.
    - **World Race Launcher** checks for updates and lets you repair or uninstall the game.
 
-The launcher updates itself when opened. You choose when to update the game. World Race runs on Windows x64 with
-.NET Framework 4.8.
+The launcher updates itself when opened. You choose when to update the game.
+World Race runs on Windows x64 with .NET Framework 4.8.
 
-To remove the game and its launcher, select **Uninstall** in the launcher
-or find **World Race** in **Settings → Apps → Installed apps**. Your profile
-is kept unless you choose to delete it.
+Select **…** next to **Play** to open the game folder, verify files, repair
+the installation or uninstall World Race. To change the installation folder,
+uninstall the game first. You can also remove it from **Settings → Apps →
+Installed apps**. Your profile is kept unless you choose to delete it.
 
 [Launcher preview, installation, updates and removal](Launcher/README.md)
 

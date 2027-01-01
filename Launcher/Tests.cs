@@ -18,6 +18,60 @@ namespace WorldRace
         [DllImport("user32.dll", EntryPoint = "GetWindowLongW")]
         static extern int GetWindowStyle(IntPtr hwnd, int index);
 
+        [DllImport("dwmapi.dll")]
+        static extern int DwmGetWindowAttribute(IntPtr hwnd, int attribute, out int value, int size);
+
+        [DllImport("user32.dll", EntryPoint = "SendMessageW")]
+        static extern IntPtr NotifyWindow(IntPtr hwnd, int message, IntPtr wparam, IntPtr lparam);
+
+        internal static void TestFrame(WindowsFrame form)
+        {
+            // Exercise the window attribute, never change the user's Windows preferences.
+            int successfulReads = 0;
+            foreach (bool dark in new[] { false, true, false })
+            {
+                form.ApplyFrame(dark);
+                int active;
+                if (DwmGetWindowAttribute(form.Handle, 20, out active, sizeof(int)) == 0)
+                {
+                    if ((active != 0) != dark) throw new Exception("Unexpected DWM title bar preference.");
+                    successfulReads++;
+                }
+            }
+            form.ApplyFrame(!DarkApps());
+            NotifyWindow(form.Handle, 0x001A, IntPtr.Zero, IntPtr.Zero);
+            if (form.DarkFrame != DarkApps()) throw new Exception("Did not follow Windows theme change.");
+            Console.WriteLine("{0} follows Windows app theme, {1} native DWM readbacks.", form.GetType().Name, successfulReads);
+        }
+
+        public void CheckRealMenu(string target, Release update)
+        {
+            ShowInTaskbar = false;
+            if (!Machine.Same(folder, target)) throw new Exception("The download missed a registered game.");
+            german = false;
+            latest = update;
+            Inspect();
+            Show();
+            if (OfferLocations || !canPlay || !HasUpdate || !manage.Visible)
+                throw new Exception("The registered copy must offer Play and maintenance.");
+            var selection = folder;
+            SelectLocation(WindowsInstall.UserFolder());
+            if (!Machine.Same(folder, selection)) throw new Exception("Changed an active installation path.");
+            var original = Release.ReadInstalled(target);
+            manage.PerformClick();
+            openMenu.Items["verify"].PerformClick();
+            var timer = Stopwatch.StartNew();
+            while (busy && timer.ElapsedMilliseconds < 20000)
+            {
+                Application.DoEvents();
+                Thread.Sleep(10);
+            }
+            if (busy || notice != "Files verified" || !HasUpdate || !Release.ReadInstalled(target).Same(original))
+                throw new Exception("Local verification applied the optional update.");
+            Console.WriteLine("The menu verifies installed files offline without switching versions.");
+            Close();
+        }
+
         public void CheckOccupiedFolder(string fixture)
         {
             // The stand-alone launcher must offer another folder when an
@@ -35,15 +89,27 @@ namespace WorldRace
             Console.WriteLine("Occupied installation folder offers another location in both languages.");
             blocked = false;
             installed = latest = Resources.Bundled;
-            canPlay = true;
+            canPlay = removable = true;
             RefreshState();
-            if (!OfferLocations || other.Text != "Ordner wählen") throw new Exception("Standalone download lost folder selection.");
+            CheckMaintenance(false);
+            if (OfferLocations || other.Visible || !manage.Visible)
+                throw new Exception("A separate download must manage the existing installation.");
+            string original = folder;
+            SelectLocation(WindowsInstall.UserFolder());
+            if (!Machine.Same(folder, original)) throw new Exception("Installed folder could be changed.");
             folder = self;
             RefreshState();
-            if (OfferLocations || other.Text != "Spieldateien prüfen") throw new Exception("Installed app lost verification.");
+            CheckMaintenance(false);
+            if (OfferLocations || other.Visible || !manage.Visible)
+                throw new Exception("Installed launcher lost maintenance menu.");
+            if (!Resources.ProjectUrl.Equals("https://github.com/" + Resources.Project) ||
+                project.Symbol == null || !project.Visible || project.Right > locale.Left)
+                throw new Exception("Missing GitHub shortcut beside the selected language.");
             foreach (bool de in new[] { false, true })
             {
-                german = de;
+                locale.PerformClick();
+                if (german != de || locale.Text != (de ? "DE" : "EN"))
+                    throw new Exception("Language button does not reflect the active language.");
                 using (var menu = LocationMenu())
                 {
                     if (menu.Items.Count != 4 || !menu.Items[1].Text.Contains(de ? "Programme" : "Program Files") ||
@@ -51,7 +117,32 @@ namespace WorldRace
                         throw new Exception("Missing Program Files menu item.");
                 }
             }
-            Console.WriteLine("Folder selection and verification available in the correct context.");
+            installed = null;
+            canPlay = removable = false;
+            pending = true;
+            RefreshState();
+            if (OfferLocations || !manage.Visible || other.Visible) throw new Exception("Cannot move pending repair.");
+            pending = false;
+            removable = blocked = true;
+            RefreshState();
+            if (OfferLocations || !manage.Visible || other.Visible) throw new Exception("Cannot move damaged installation.");
+            removable = blocked = false;
+            RefreshState();
+            if (!OfferLocations || manage.Visible || !other.Visible) throw new Exception("Missing setup after removal.");
+            Console.WriteLine("Only uninstalled games offer folder selection. Downloads and installed copies share maintenance.");
+        }
+
+        void CheckMaintenance(bool expectsRegistration)
+        {
+            using (var menu = MaintenanceMenu())
+            {
+                if (menu.Items["verify"] == null || menu.Items["repair"] == null ||
+                    menu.Items["uninstall"] == null || menu.Items["folder"].ToolTipText != folder ||
+                    menu.Items["verify"].Text != (german ? "Spieldateien prüfen" : "Verify game files") ||
+                    (menu.Items["register"] != null) != expectsRegistration ||
+                    menu.Items.OfType<ToolStripItem>().Any(item => item.Text == "Choose folder" || item.Text == "Ordner wählen"))
+                    throw new Exception("Unexpected installation actions.");
+            }
         }
 
         public void Preview(string file, string state, bool useGerman)
@@ -101,11 +192,31 @@ namespace WorldRace
                 FormBorderStyle != FormBorderStyle.Sizable || !ControlBox || !MaximizeBox || !MinimizeBox)
                 throw new Exception("Missing Windows title bar.");
             if (main.Shield != (state == "install")) throw new Exception("Incorrect Windows permission hint.");
-            if (remove.Visible != (state == "installed" || state == "update" || state == "offline") ||
-                register.Visible != (state == "update")) throw new Exception("Unexpected maintenance controls.");
+            bool managed = state == "installed" || state == "update" || state == "offline";
+            if (manage.Visible != managed || OfferLocations != (!managed && !custom))
+                throw new Exception("Unexpected maintenance controls.");
+            if (managed)
+            {
+                CheckMaintenance(state == "update");
+                if (main.Text != (german ? "SPIELEN" : "PLAY") || other.Visible != (state == "update"))
+                    throw new Exception("Play must remain available, including offline and with an update.");
+                manage.PerformClick();
+                Application.DoEvents();
+                if (openMenu == null || !openMenu.Visible) throw new Exception("Manage button did not open its menu.");
+                if (state != "offline")
+                using (var bitmap = new Bitmap(openMenu.Width, openMenu.Height))
+                {
+                    openMenu.DrawToBitmap(bitmap, new Rectangle(0, 0, bitmap.Width, bitmap.Height));
+                    bitmap.Save(Path.Combine(Path.GetDirectoryName(file), german ? "menu-de.png" : "menu.png"), ImageFormat.Png);
+                }
+                openMenu.Close();
+                Application.DoEvents();
+                if (openMenu != null) throw new Exception("Menu still open");
+            }
             CheckLayout();
             if (state == "installed")
             {
+                TestFrame(this);
                 foreach (bool de in new[] { true, false })
                 {
                     german = de;
@@ -136,13 +247,18 @@ namespace WorldRace
 
         void CheckLayout()
         {
-            foreach (var control in new[] { main, other, locale, refresh, remove, register }.Where(c => c.Visible))
+            var visible = new[] { main, other, locale, refresh, manage, project }.Where(c => c.Visible).ToArray();
+            foreach (var control in visible)
+            {
                 if (!ClientRectangle.Contains(control.Bounds) || control.Width <= 0 ||
                     TextRenderer.MeasureText(control.Text, control.Font).Width +
-                        (control.Muted ? (int)(control.Font.Size * 2) : 0) > control.Width)
-                    throw new Exception("Clipped " + control.Text + " at " + control.Bounds + " within " + ClientRectangle + " measured " + TextRenderer.MeasureText(control.Text, control.Font));
-            if (main.Bottom > other.Top || main.Top < refresh.Bottom || refresh.Top < locale.Bottom)
-                throw new Exception("Window controls overlap.");
+                        (control.Shield ? (int)control.Font.Size + 4 : 0) > control.Width)
+                    throw new Exception("Clipped " + control.Text + " at " + control.Bounds + " within " + ClientRectangle);
+                if (visible.Any(otherControl => control != otherControl && control.Bounds.IntersectsWith(otherControl.Bounds)))
+                    throw new Exception("Overlapping controls at " + control.Bounds);
+            }
+            if (locale.Text != (german ? "DE" : "EN") || (manage.Visible && main.Right >= manage.Left))
+                throw new Exception("Language or maintenance layout error.");
         }
     }
 
@@ -323,6 +439,8 @@ namespace WorldRace
             Expect(restarted && LauncherUpdate.ImageVersion(real) == record.Number && Matches(root, second),
                 "Only the original process starts the new launcher and game files stay intact");
             var commonApp = new WindowsInstall(root);
+            Expect(Machine.Same(Window.StartingFolder(store), root),
+                "A downloaded launcher detects the existing shared installation");
             using (var key = commonApp.Hive.OpenSubKey(commonApp.Key))
                 Expect(commonApp.Owns(key) && (string)key.GetValue("DisplayVersion") == second.version &&
                     commonApp.Common && commonApp.HasShortcuts && commonApp.OwnedLinks().Length == 2 &&
@@ -386,6 +504,22 @@ namespace WorldRace
             File.WriteAllText(stray, "keep");
             app.Register();
             app.Register();
+            string partial = Path.Combine(WindowsInstall.UserFolder(), Installation.Work);
+            Directory.CreateDirectory(partial);
+            Expect(Machine.Same(Window.StartingFolder(store), root),
+                "A custom registered folder takes priority over an abandoned default download");
+            string otherFolder = Path.Combine(store, "second", "World Race");
+            ExpectFailure(() => new Installer(otherFolder, null, first, server, CancellationToken.None,
+                (phase, n, total) => { }).Run(), "Worker rejects a second installation outside the UI");
+            Expect(!Directory.Exists(otherFolder), "A rejected copy leaves no second folder");
+            Directory.CreateDirectory(otherFolder);
+            File.WriteAllBytes(Path.Combine(otherFolder, Release.Manifest), first.Signed);
+            Expect(Machine.Same(Window.StartingFolder(otherFolder), root),
+                "A copied receipt does not override the registered installation");
+            File.Move(app.Launcher, app.Launcher + ".missing");
+            Expect(Machine.Same(Window.StartingFolder(store), root),
+                "A missing installed launcher still offers maintenance of the original copy");
+            File.Move(app.Launcher + ".missing", app.Launcher);
             using (var key = app.Hive.OpenSubKey(app.Key))
                 Expect(app.Owns(key) && !app.Common && (string)key.GetValue("DisplayName") == "World Race" &&
                     (string)key.GetValue("DisplayVersion") == first.version &&
@@ -428,7 +562,9 @@ namespace WorldRace
             Removal.Profile(false);
             Expect(File.Exists(option) && File.Exists(neighbor), "Preflight never deletes settings");
             File.WriteAllText(Path.Combine(root, Release.Manifest), "broken");
+            Expect(Machine.Same(Window.StartingFolder(store), root), "Damaged registration stays in place");
             Removal.Game(root);
+            Expect(WindowsInstall.FindExisting() == null, "Removal unlocks folder selection without deleting other files");
             Expect(!app.Registered && !File.Exists(app.Link(false)) && !File.Exists(app.LauncherLink(false)) && !File.Exists(app.Launcher) &&
                 !File.Exists(app.Launcher + ".wrprevious") && !File.Exists(part) &&
                 Installation.Names.All(n => !File.Exists(Path.Combine(root,n))),
@@ -554,6 +690,88 @@ namespace WorldRace
             Console.WriteLine("Verified " + checks + " launcher checks, 0 failures");
         }
 
+        static void RegisteredPreview()
+        {
+            var store = WindowsInstall.TestBase;
+            var first = Release.ReadInstalled(Path.Combine(store, "1.0.0"));
+            if (first == null) return; // A UI-only pass has no packaged fixtures.
+            var update = Release.ReadInstalled(Path.Combine(store, "1.0.1"));
+            var app = new WindowsInstall(Path.Combine(store, "preview-test", "World Race"));
+            try
+            {
+                Setup(app.Root, first, new MockDownload { store = store }).Run();
+                File.Copy(ImagePath(store, LauncherUpdate.Current.ToString(3)), app.Launcher);
+                app.Register();
+                using (var probe = new Window()) probe.CheckRealMenu(app.Root, update);
+            }
+            finally { app.Unregister(); }
+        }
+
+        static void CheckDialogLayout(RemoveDialog form)
+        {
+            var body = form.Controls.OfType<Panel>().Single();
+            var fields = body.Controls.Cast<Control>().Concat(form.Controls.OfType<Button>()).ToArray();
+            if (body.AutoScrollPosition != Point.Empty || body.HorizontalScroll.Visible)
+                throw new Exception("Dialog starts scrolled or requires horizontal scrolling.");
+            foreach (var field in fields)
+            {
+                bool footer = field.Parent == form;
+                if (field.Left < 0 || field.Top < 0 || field.Right > field.Parent.ClientSize.Width ||
+                    (footer && (field.Top < body.Bottom || field.Bottom > form.ClientSize.Height)) ||
+                    (!footer && field.Bottom > Math.Max(body.ClientSize.Height, body.AutoScrollMinSize.Height)) ||
+                    fields.Any(c => c != field && c.Parent == field.Parent && c.Bounds.IntersectsWith(field.Bounds)))
+                    throw new Exception("Clipped or overlapping dialog control " + field.Text + " at " + field.Bounds);
+                if (field is TextBox)
+                {
+                    var path = (TextBox)field;
+                    int rows = path.GetLineFromCharIndex(path.TextLength - 1) + 1;
+                    if (path.ScrollBars == ScrollBars.None && rows * path.Font.Height > path.ClientSize.Height)
+                        throw new Exception("Clipped installation folder");
+                    continue;
+                }
+                int width = field.Width - (field is CheckBox ? field.Font.Height + 4 : 0);
+                Size label = TextRenderer.MeasureText(field.Text, field.Font, new Size(width, Int32.MaxValue),
+                    TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix | TextFormatFlags.TextBoxControl);
+                if (label.Height > field.Height || (field is Button && TextRenderer.MeasureText(field.Text, field.Font).Width > field.Width))
+                    throw new Exception("Clipped dialog text " + field.Text + " at " + field.Bounds + " needs " + label);
+            }
+        }
+
+        static void DialogScaleTests(string where, bool de)
+        {
+            var path = Path.Combine(where, new string('A', 72), "A long folder name", "World Race");
+            foreach (float scale in new[] { 1f, 1.25f, 1.5f, 1.75f, 2f })
+            foreach (float zoom in new[] { 1f, 1.75f })
+            using (var form = new RemoveDialog(path, de))
+            {
+                form.ShowInTaskbar = false;
+                form.Show();
+                float actual;
+                using (var g = form.CreateGraphics()) actual = g.DpiX / 96f;
+                using (var text = new Font(form.Font.FontFamily, form.Font.SizeInPoints * scale * zoom / actual))
+                {
+                    form.Font = text;
+                    form.FitDialog(scale, new Size(1366, 768));
+                    var choice = form.Controls.OfType<Panel>().Single().Controls.OfType<CheckBox>().Single();
+                    foreach (bool erase in new[] { false, true })
+                    {
+                        form.ApplyFrame(erase);
+                        choice.Checked = erase;
+                        form.Refresh();
+                        CheckDialogLayout(form);
+                        if (scale == 1.5f && zoom == 1.75f && de == erase)
+                        using (var image = new Bitmap(form.Width, form.Height))
+                        {
+                            form.DrawToBitmap(image, new Rectangle(0, 0, image.Width, image.Height));
+                            image.Save(Path.Combine(where, de ? "large-de.png" : "large-en.png"), ImageFormat.Png);
+                        }
+                    }
+                    form.Close();
+                }
+            }
+            Console.WriteLine("Dialog layout {0} with 100-200% scale, 100/175% text, both themes and long paths.", de ? "DE" : "EN");
+        }
+
         public static int Run(string[] args)
         {
             try
@@ -579,12 +797,14 @@ namespace WorldRace
                     {
                         confirm.ShowInTaskbar = false;
                         confirm.Show();
+                        Window.TestFrame(confirm);
                         confirm.Refresh();
-                        var choice = confirm.Controls.OfType<CheckBox>().Single();
+                        var choice = confirm.Controls.OfType<Panel>().Single().Controls.OfType<CheckBox>().Single();
                         Expect(!confirm.RemoveSaves && confirm.AcceptButton == confirm.CancelButton &&
                             confirm.FormBorderStyle == FormBorderStyle.FixedDialog && choice.Text.Contains(de ? "Spielstände" : "saved games"),
                             "Uninstall requires confirmation, keeps saves by default and identifies the affected profile");
                         choice.Checked = de;
+                        CheckDialogLayout(confirm);
                         using (var buffer = new Bitmap(confirm.Width, confirm.Height))
                         {
                             confirm.DrawToBitmap(buffer, new Rectangle(0,0,buffer.Width,buffer.Height));
@@ -594,6 +814,8 @@ namespace WorldRace
                         Expect(confirm.DialogResult == DialogResult.Cancel, "Cancel is the safe default");
                         confirm.Close();
                     }
+                    RegisteredPreview();
+                    foreach (var de in new[] { false, true }) DialogScaleTests(args[1], de);
                     if (args.Length == 3)
                         using (var probe = new Window()) probe.CheckOccupiedFolder(args[2]);
                     foreach (var state in new[] { "installed", "update", "offline", "install", "progress", "source" })

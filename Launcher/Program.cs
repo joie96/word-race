@@ -13,7 +13,7 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("World Race")]
 [assembly: AssemblyDescription("World Race Launcher")]
 [assembly: AssemblyProduct("World Race")]
-[assembly: AssemblyVersion("1.0.4.0")]
+[assembly: AssemblyVersion("1.0.5.0")]
 
 namespace WorldRace
 {
@@ -87,7 +87,7 @@ namespace WorldRace
         }
     }
 
-    internal sealed partial class Window : Form
+    internal sealed partial class Window : WindowsFrame
     {
         readonly string self = Path.GetFullPath(Application.StartupPath);
         readonly string launcherPath = Application.ExecutablePath;
@@ -101,17 +101,14 @@ namespace WorldRace
         Phase phase;
         long done, total, amount;
         bool HasUpdate { get { return installed != null && latest != null && latest.IsNewer(installed); } }
-        bool OfferLocations
-        {
-            get { return !custom && (installed == null || (!Machine.Same(self, folder) && !(HasUpdate && canPlay))); }
-        }
+        bool Managed { get { return installed != null || pending || removable; } }
+        bool OfferLocations { get { return !custom && !Managed; } }
 
         public Window(bool restarted = false)
         {
             german = German();
             skipSelf = restarted;
-            folder = LocalFiles(self) || Machine.Protected(self) ||
-                (WindowsInstall.Supported(self) && new WindowsInstall(self).Registered) ? self : DefaultFolder();
+            folder = StartingFolder(self);
             BuildWindow();
 #if !TEST
             Inspect();
@@ -142,18 +139,32 @@ namespace WorldRace
             };
         }
 
-        static string UserFolder()
+        internal static string StartingFolder(string self)
         {
-            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "Programs", "World Race");
-        }
-
-        static string DefaultFolder()
-        {
-            foreach (var target in new[] { UserFolder(), Machine.ProgramFolder(false), Machine.ProgramFolder(true) })
+            // Developer builds run in place. A separate download manages the
+            // registered installation, even when a partial download exists.
+            if (WindowsInstall.Supported(self) && new WindowsInstall(self).Registered) return self;
+            bool local = LocalFiles(self);
+            if (local && !File.Exists(Path.Combine(self, Release.Manifest)) && !Installation.Pending(self))
+                return self;
+            var existing = WindowsInstall.FindExisting();
+            if (existing != null) return existing;
+            if (local || Machine.Protected(self)) return self;
+            foreach (var target in WindowsInstall.StandardFolders())
                 if (!String.IsNullOrEmpty(target) && (LocalFiles(target) ||
                     Directory.Exists(Path.Combine(target, Installation.Work)))) return target;
-            return WindowsInstall.FindUserGame() ?? UserFolder();
+            return WindowsInstall.UserFolder();
+        }
+
+        // Recheck before changing destinations and after confirming setup.
+        // Another Windows session may have completed an installation meanwhile.
+        bool UseExisting()
+        {
+            string existing = WindowsInstall.FindExisting();
+            if (existing == null) return false;
+            folder = existing;
+            Inspect();
+            return true;
         }
 
         static bool LocalFiles(string path)
@@ -198,6 +209,15 @@ namespace WorldRace
                 error = ex.Message;
             }
             InspectWindows();
+            if (removable && !pending && installed == null)
+            {
+                // A missing receipt is not permission to overwrite a registered
+                // directory with an unrelated build or start a second install.
+                custom = canPlay = false;
+                blocked = true;
+                error = L("The signed installation record is missing or damaged. Restore WorldRace.update or uninstall this copy first.",
+                    "Der Installationsnachweis fehlt oder ist beschädigt. Stelle WorldRace.update wieder her oder deinstalliere diese Kopie zuerst.");
+            }
             RefreshState();
         }
 
@@ -357,7 +377,7 @@ namespace WorldRace
         {
             try
             {
-                if (String.IsNullOrEmpty(target)) return;
+                if (!OfferLocations || busy || checking || String.IsNullOrEmpty(target) || UseExisting()) return;
                 if (!WindowsInstall.Supported(target))
                 {
                     Alert(L("Select a location outside the player profile.", "Wähle einen Ordner außerhalb des Spielerprofils."));
@@ -390,7 +410,7 @@ namespace WorldRace
         ContextMenuStrip LocationMenu()
         {
             var menu = new ContextMenuStrip { ShowCheckMargin = true, ShowImageMargin = false };
-            var user = UserFolder();
+            var user = WindowsInstall.UserFolder();
             var common = Machine.ProgramFolder(false);
             menu.Items.Add(new ToolStripMenuItem(L("Just for me", "Nur für mich"), null,
                 (s, e) => SelectLocation(user)) { Checked = Machine.Same(user, folder), ToolTipText = user });
@@ -402,15 +422,102 @@ namespace WorldRace
             return menu;
         }
 
-        void ChooseLocation()
+        sealed class MenuColors : ProfessionalColorTable
         {
-            var menu = LocationMenu();
+            static readonly Color Surface = Color.FromArgb(17, 34, 52);
+            public override Color ToolStripDropDownBackground { get { return Surface; } }
+            public override Color ImageMarginGradientBegin { get { return Surface; } }
+            public override Color ImageMarginGradientMiddle { get { return Surface; } }
+            public override Color ImageMarginGradientEnd { get { return Surface; } }
+            public override Color MenuItemSelected { get { return Color.FromArgb(37, 65, 92); } }
+            public override Color MenuItemBorder { get { return MenuItemSelected; } }
+            public override Color MenuBorder { get { return Color.FromArgb(68, 96, 123); } }
+            public override Color SeparatorDark { get { return MenuBorder; } }
+            public override Color SeparatorLight { get { return Surface; } }
+        }
+
+        sealed class ActionMenuRenderer : ToolStripProfessionalRenderer
+        {
+            public ActionMenuRenderer(bool dark) : base(dark ? new MenuColors() : new ProfessionalColorTable())
+            {
+                RoundedEdges = false;
+            }
+
+            // WinForms grows padded menu items without centering the text.
+            protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
+            {
+                var rect = e.TextRectangle;
+                rect.Y = 0;
+                rect.Height = e.Item.Height;
+                e.TextRectangle = rect;
+                e.TextFormat = (e.TextFormat & ~TextFormatFlags.Bottom) | TextFormatFlags.VerticalCenter;
+                base.OnRenderItemText(e);
+            }
+        }
+
+        ContextMenuStrip MaintenanceMenu()
+        {
+            var menu = new ContextMenuStrip { ShowImageMargin = false, ShowItemToolTips = true };
+            var browse = menu.Items.Add(L("Open installation folder", "Installationsordner öffnen"),
+                null, (s, e) => OpenFolder());
+            browse.ToolTipText = folder;
+            browse.Name = "folder";
+            browse.Enabled = Directory.Exists(folder);
+            if (installed != null && !pending && !blocked)
+                menu.Items.Add(L("Verify game files", "Spieldateien prüfen"),
+                    null, (s, e) => VerifyGame()).Name = "verify";
+            if ((installed != null || pending) && !blocked)
+                menu.Items.Add(L("Repair installation…", "Installation reparieren…"),
+                    null, (s, e) => Repair(false)).Name = "repair";
+            if (needsRegistration)
+                menu.Items.Add(L("Add to Windows…", "In Windows einrichten…"),
+                    null, (s, e) => RegisterWindows()).Name = "register";
+            if (removable)
+            {
+                menu.Items.Add(new ToolStripSeparator());
+                menu.Items.Add(L("Uninstall…", "Deinstallieren…"),
+                    null, (s, e) => Uninstall()).Name = "uninstall";
+            }
+            return menu;
+        }
+
+        void ShowMaintenance()
+        {
+            if (busy || checking || !Managed || custom || closing) return;
+            ShowMenu(manage, MaintenanceMenu());
+        }
+
+        void ShowMenu(ActionButton anchor, ContextMenuStrip menu)
+        {
+            if (openMenu != null)
+            {
+                menu.Dispose();
+                openMenu.Close();
+                return;
+            }
+            if (!SystemInformation.HighContrast) menu.Renderer = new ActionMenuRenderer(DarkFrame);
+            if (DarkFrame) menu.ForeColor = Ink;
+            foreach (ToolStripItem item in menu.Items)
+            {
+                if (item is ToolStripSeparator) continue;
+                item.Padding = new Padding(U(8), U(7), U(8), U(7));
+                if (item.Name == "uninstall" && !SystemInformation.HighContrast)
+                    item.ForeColor = DarkFrame ? Color.LightSalmon : Color.Firebrick;
+            }
+            openMenu = menu;
             menu.Closed += delegate
             {
-                if (IsHandleCreated) BeginInvoke((Action)menu.Dispose);
+                if (openMenu == menu) openMenu = null;
+                if (IsHandleCreated && !Disposing && !IsDisposed) BeginInvoke((Action)menu.Dispose);
                 else menu.Dispose();
             };
-            menu.Show(other, new Point(0, other.Height));
+            menu.Show(anchor, new Point(anchor.Width, -U(5)), ToolStripDropDownDirection.AboveLeft);
+        }
+
+        void ChooseLocation()
+        {
+            if (!OfferLocations || busy || checking || UseExisting()) return;
+            ShowMenu(other, LocationMenu());
         }
 
         async void Primary()
@@ -418,27 +525,75 @@ namespace WorldRace
             if (busy) { if (phase != Phase.Switch) operation.Cancel(); return; }
             if (blocked) { Alert(error); return; }
             if (pending) { await Apply(); return; }
-            if (canPlay && (!HasUpdate || custom)) { StartGame(); return; }
+            if (canPlay) { StartGame(); return; }
+            if (installed != null) { Repair(true); return; }
             if (latest == null) { await Check(); return; }
             await Apply();
         }
 
+        void OpenLink(string target)
+        {
+            try { using (Process.Start(new ProcessStartInfo(target) { UseShellExecute = true })) { } }
+            catch (Exception ex) { Alert(ex.Message); }
+        }
+
+        void OpenFolder()
+        {
+            if (Managed && Directory.Exists(folder)) OpenLink(folder);
+        }
+
         async void Secondary()
         {
-            if (busy) return;
+            if (busy || checking || closing) return;
             if (OfferLocations) { ChooseLocation(); return; }
-            if (HasUpdate && canPlay) { StartGame(); return; }
-            if (custom && latest != null && latest.IsNewer(Resources.Bundled))
+            if (custom) { OpenLink(Resources.Releases + "latest"); return; }
+            if (HasUpdate) await Apply();
+        }
+
+        async void VerifyGame()
+        {
+            if (busy || checking || closing || blocked || pending || installed == null) return;
+            // Purely local verification. Repair is a separate, explicit action
+            // and uses the signed version on disk, even if an update exists.
+            bool damaged = false;
+            BeginWork(Phase.Verify);
+            try
             {
-                try { Process.Start(new ProcessStartInfo(Resources.Releases + "latest") { UseShellExecute = true }); }
-                catch (Exception ex) { Alert(ex.Message); }
-                return;
+                var report = Reporter();
+                var token = operation.Token;
+                damaged = !await Task.Run(() => Installation.Matches(folder, installed, token, report));
+                if (!damaged)
+                {
+                    canPlay = true;
+                    notice = L("Files verified", "Dateien geprüft");
+                }
             }
-            if (custom || latest == null || checking) { await Check(); return; }
-            if (MessageBox.Show(this, L("Check all game files and download any missing or damaged data?",
-                "Alle Dateien prüfen und fehlende oder beschädigte Daten neu laden?"),
-                "World Race", MessageBoxButtons.OKCancel, MessageBoxIcon.Question) == DialogResult.OK)
-                await Apply();
+            catch (OperationCanceledException) { }
+            catch (Exception ex) { if (!closing) Alert(ex.Message); }
+            finally { EndWork(); }
+            if (!closing && !IsDisposed && damaged)
+            {
+                canPlay = false;
+                RefreshState();
+                Repair(true);
+            }
+        }
+
+        async void Repair(bool damaged)
+        {
+            if (busy || checking || closing || blocked) return;
+            if (pending) { await Apply(); return; }
+            if (installed == null) return;
+            string message = damaged ?
+                L("Some files are damaged or missing. Repair this installation now?",
+                  "Dateien fehlen oder sind beschädigt. Installation jetzt reparieren?") :
+                L("Check this installation and restore any missing or damaged files?",
+                  "Diese Installation prüfen und fehlende oder beschädigte Dateien wiederherstellen?");
+            if (MessageBox.Show(this, message + "\n\n" + folder + "\n\n" +
+                L("Game version  ", "Spielversion  ") + installed.version,
+                L("Repair World Race", "World Race reparieren"), MessageBoxButtons.OKCancel,
+                MessageBoxIcon.Question) == DialogResult.OK)
+                await Apply(true);
         }
 
         byte[] BootstrapProof(CancellationToken token)
@@ -458,7 +613,7 @@ namespace WorldRace
             app.Register();
         }
 
-        void InstallGame(CancellationToken token, Progress report)
+        void InstallGame(Release desired, CancellationToken token, Progress report)
         {
             string target = Path.Combine(folder, Release.Launcher);
             if (Machine.Protected(folder))
@@ -469,34 +624,36 @@ namespace WorldRace
                     return;
                 }
                 bool missing = WindowsInstall.NeedsLauncher(target);
-                if (!missing && latest.Same(installed) && Installation.Matches(folder, installed, token, report))
+                if (!missing && desired.Same(installed) && Installation.Matches(folder, installed, token, report))
                 {
                     var app = new WindowsInstall(folder);
                     if (!app.Registered || !app.HasShortcuts)
                         Machine.Invoke(folder, Maintenance.Register, null, null, token, report);
                     return;
                 }
-                Machine.Invoke(folder, Maintenance.Game, latest.Signed,
+                Machine.Invoke(folder, Maintenance.Game, desired.Signed,
                     missing ? BootstrapProof(token) : null, token, report);
             }
             else
             {
-                new Installer(folder, installed, latest, new Transport(), token, report).Run();
+                new Installer(folder, installed, desired, new Transport(), token, report).Run();
                 if (WindowsInstall.Supported(folder)) RegisterUser(token);
                 else if (!File.Exists(target)) File.Copy(launcherPath, target, false);
             }
         }
 
-        async Task Apply()
+        async Task Apply(bool repair = false)
         {
-            if (busy || checking || (!pending && latest == null) || custom || blocked) return;
+            var target = repair ? installed : latest;
+            if (busy || checking || (!pending && target == null) || custom || blocked) return;
             if (Removal.Playing())
             {
                 Alert(L("Close World Race before updating.", "Schließe World Race vor dem Update."));
                 return;
             }
             bool fresh = !pending && installed == null;
-            bool verify = !pending && latest.Same(installed);
+            bool verify = !pending && target.Same(installed);
+            if (fresh && (!OfferLocations || UseExisting())) return;
             if (fresh && !WindowsInstall.Supported(folder))
             {
                 Alert(L("Choose a World Race installation folder.", "Wähle einen Installationsordner für World Race."));
@@ -506,16 +663,17 @@ namespace WorldRace
                 L("Install World Race and add the game and launcher to Start?", "World Race installieren und Spiel und Launcher ins Startmenü aufnehmen?") + "\n\n" + folder + "\n\n" +
                 L("Download  ", "Download  ") + FormatSize(amount) + "\n" +
                 L("Space needed during setup  ", "Während der Installation benötigt  ") +
-                FormatSize(amount + latest.files.Sum(f => f.size) + 32*1024*1024),
+                FormatSize(amount + target.files.Sum(f => f.size) + 32*1024*1024),
                 "World Race", MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
+            if (fresh && UseExisting()) return;
             BeginWork(Phase.Verify);
             try
             {
                 var token = operation.Token;
                 var progress = Reporter();
-                await Task.Run(() => InstallGame(token, progress));
+                await Task.Run(() => InstallGame(target, token, progress));
                 Inspect();
-                if (verify && canPlay) notice = L("Files verified", "Dateien geprüft");
+                if (verify && canPlay) notice = L("Installation repaired", "Installation repariert");
                 if (fresh && canPlay && !closing)
                 {
                     string message = L("In Start, choose World Race to play directly or World Race Launcher for updates.",
@@ -530,7 +688,8 @@ namespace WorldRace
             catch (UnauthorizedAccessException)
             {
                 Inspect();
-                if (!closing) Alert(L("Select All users for Program Files or choose a folder you can write to.",
+                if (!closing && !fresh) Alert(L("Windows denied access to the game folder.", "Windows verweigert den Zugriff auf den Spielordner."));
+                else if (!closing) Alert(L("Select All users for Program Files or choose a folder you can write to.",
                     "Wähle „Alle Benutzer“ für Programme oder einen Ordner mit Schreibzugriff."));
             }
             catch (Exception ex)

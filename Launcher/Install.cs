@@ -295,6 +295,7 @@ namespace WorldRace
             changed.Add(Release.Manifest);
             token.ThrowIfCancellationRequested();
             progress(Phase.Switch, 1, 1);
+            if (previous == null) WindowsInstall.RequireAvailable(root);
             Installation.Commit(root, changed);
             Installation.Cleanup(root);
         }
@@ -302,6 +303,7 @@ namespace WorldRace
         public void Run()
         {
             token.ThrowIfCancellationRequested();
+            if (previous == null) WindowsInstall.RequireAvailable(root);
             Directory.CreateDirectory(root);
             Installation.Recover(root);
             var onDisk = Release.ReadInstalled(root);

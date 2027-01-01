@@ -17,14 +17,14 @@ if ($Tests) {
     if ($TestPublicKey) { $key = (Resolve-Path -LiteralPath $TestPublicKey).ProviderPath }
 } elseif ($TestPublicKey) {throw 'The game launcher always uses the public project key.'}
 $sources = @('Program.cs','Release.cs','Install.cs','Transport.cs','Window.cs','LauncherUpdate.cs','Machine.cs',
-             'WindowsInstall.cs','Removal.cs','RemoveDialog.cs')
+             'WindowsInstall.cs','Removal.cs','RemoveDialog.cs','WindowsFrame.cs')
 if ($Tests) { $sources += 'Tests.cs' }
 $files = foreach ($source in $sources) {Join-Path $launcher $source}
 $flags += @('/nologo','/optimize+','/platform:x64','/codepage:65001','/nowarn:0649','/warnaserror+',
             '/reference:System.Runtime.Serialization.dll','/reference:System.Windows.Forms.dll',
             '/reference:System.Drawing.dll','/reference:System.IO.Compression.dll',
             "/win32manifest:$launcher\WorldRaceLauncher.manifest","/out:$exe","/win32icon:$launcher\WorldRace.ico","/resource:$key,UpdateKey.xml")
-foreach ($name in @('Repository.txt','Notes.json','AbyssRun.png','FinishRemoval.ps1')) {
+foreach ($name in @('Repository.txt','Notes.json','AbyssRun.png','GitHub.png','FinishRemoval.ps1')) {
     $flags += "/resource:$launcher\$name,$name"
 }
 & $csc @flags @files

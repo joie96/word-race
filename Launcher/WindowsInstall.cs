@@ -89,31 +89,80 @@ namespace WorldRace
             get { using (var key = Hive.OpenSubKey(Key)) return Owns(key); }
         }
 
-        // A new download can find a custom user install. Never take a command
-        // from the registry or accept an arbitrary path as a machine install.
-        public static string FindUserGame()
+        internal static string UserFolder()
         {
-#if !TEST
+#if TEST
+            return Path.Combine(TestBase, "default-test", "World Race");
+#else
+            return Path.Combine(Special(Environment.SpecialFolder.LocalApplicationData), "Programs", "World Race");
+#endif
+        }
+
+        internal static string[] StandardFolders()
+        {
+#if TEST
+            return new[] { UserFolder(), Path.Combine(TestBase, "protected-test", "World Race") };
+#else
+            return new[] { UserFolder(), Machine.ProgramFolder(false), Machine.ProgramFolder(true) };
+#endif
+        }
+
+        // Resolve an installed copy before considering an unfinished download.
+        // Never run an uninstall command or infer a privileged path from the registry.
+        internal static string FindExisting()
+        {
+            string fallback = null;
+            foreach (var target in StandardFolders())
+            {
+                if (String.IsNullOrEmpty(target) || !Directory.Exists(target)) continue;
+                try
+                {
+                    if (new WindowsInstall(target).Registered) return target;
+                    if (fallback == null && (Installation.Pending(target) || Release.ReadInstalled(target) != null))
+                        fallback = target;
+                }
+                catch (Exception) { /* Leave an unrelated folder untouched. */ }
+            }
             try
             {
                 using (var keys = Registry.CurrentUser.OpenSubKey(Parent))
                 {
-                    if (keys == null) return null;
-                    foreach (var name in keys.GetSubKeyNames().Where(n => n.StartsWith(Prefix, StringComparison.Ordinal)))
-                    using (var key = keys.OpenSubKey(name))
+                    if (keys == null) return fallback;
+                    foreach (var name in keys.GetSubKeyNames().Where(n => n.StartsWith(Marker, StringComparison.Ordinal)))
                     {
-                        var folder = key == null ? null : key.GetValue("InstallLocation") as string;
-                        if (String.IsNullOrEmpty(folder) || !Path.IsPathRooted(folder) || folder.StartsWith(@"\\") ||
-                            !Supported(folder) || Machine.Protected(folder)) continue;
-                        var game = new WindowsInstall(folder);
-                        if (game.Key == Parent + "\\" + name && game.Owns(key) && File.Exists(game.Launcher)
-                            && Release.ReadInstalled(game.Root) != null) return game.Root;
+                        try
+                        {
+                            using (var key = keys.OpenSubKey(name))
+                            {
+                                var folder = key == null ? null : key.GetValue("InstallLocation") as string;
+                                if (String.IsNullOrEmpty(folder) || !Path.IsPathRooted(folder) || folder.StartsWith(@"\\") ||
+                                    !Supported(folder) || Machine.Protected(folder)) continue;
+#if TEST
+                                if (!Inside(folder, TestBase)) continue;
+#endif
+                                var game = new WindowsInstall(folder);
+                                // The launcher or a game file can be missing. Repair must
+                                // still target this exact location, even from Downloads.
+                                if (game.Key == Parent + "\\" + name && game.Owns(key) &&
+                                    Directory.Exists(game.Root)) return game.Root;
+                            }
+                        }
+                        catch (Exception) { /* One stale entry must not hide another installation. */ }
                     }
                 }
             }
-            catch (Exception) { /* A missing drive must not prevent setup elsewhere. */ }
-#endif
-            return null;
+            catch (Exception) { /* Registry access may be restricted. */ }
+            return fallback;
+        }
+
+        // Setup is also used by the elevated worker. Recheck there before
+        // creating any files, and again just before committing a fresh game.
+        internal static void RequireAvailable(string root)
+        {
+            if (!Supported(root)) return;
+            var existing = FindExisting();
+            if (existing != null && !Machine.Same(existing, root))
+                throw new IOException("World Race is already installed in " + existing);
         }
 
         internal string Link(bool alternate)
@@ -239,6 +288,7 @@ namespace WorldRace
 
         public void Register()
         {
+            if (!Registered) RequireAvailable(Root);
             var receipt = CheckGame();
             if (NeedsLauncher(Launcher))
                 throw new IOException("Update the installed launcher before adding the game to Windows.");
@@ -264,7 +314,7 @@ namespace WorldRace
                     key.SetValue("DisplayIcon", "\"" + Launcher + "\",0");
                     key.SetValue("DisplayVersion", receipt.version);
                     key.SetValue("Publisher", Resources.Project.Split('/')[0]);
-                    key.SetValue("URLInfoAbout", "https://github.com/" + Resources.Project);
+                    key.SetValue("URLInfoAbout", Resources.ProjectUrl);
                     if (key.GetValue("InstallDate") == null)
                         key.SetValue("InstallDate", DateTime.Now.ToString("yyyyMMdd", CultureInfo.InvariantCulture));
                     long bytes = receipt.files.Sum(f => f.size) + receipt.Signed.Length + new FileInfo(Launcher).Length;
