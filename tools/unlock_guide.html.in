@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>World Race · Unlocks %%VERSION%%</title>
+<style>
+*{box-sizing:border-box}
+:root{--accent:#ffcf37;--white:#f6f9ff;--cyan:#73e8fc;--muted:#aec3de;--line:#2c4664;--ground:#061224;--panel:#0e223c}
+body{margin:0;background:radial-gradient(ellipse at 86% 0,#14355b,transparent 58%),var(--ground);min-height:100vh;color:var(--white);font:16px/1.45 "Segoe UI",Arial,sans-serif}
+input,button{font:inherit;color:inherit}
+button,a{cursor:pointer}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:.2em}
+button{background:none;border:0}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+header,main{max-width:1380px;margin:auto;padding:0 clamp(16px,4vw,70px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:23px;padding-bottom:22px}
+.wordmark{display:flex;align-items:center;gap:16px}
+.logo,.heading,h1,h2,nav a{font:italic 850 1rem/1.1 "Segoe UI",Arial,sans-serif;text-transform:uppercase;letter-spacing:-.03em}
+.logo{white-space:nowrap;font-size:clamp(21px,2.1vw,31px);color:var(--white)}
+.logo span,nav [aria-current=true] small{color:var(--accent)}
+.logo:before{display:inline-block;content:"";width:21px;height:.69em;transform:skewX(-20deg);background:repeating-linear-gradient(90deg,#ff633c 0 4px,transparent 4px 7px);margin:0 .24em 0 2px}
+.heading{color:var(--muted);font-size:clamp(15px,1.35vw,22px);padding:.26em 0 .26em 16px;border-left:1px solid var(--line);margin:0}
+.utility{display:flex;align-items:center;gap:20px;font-size:14px;color:var(--muted)}
+.utility a{font-weight:650}
+main{display:grid;grid-template-columns:clamp(330px,32vw,422px) minmax(0,1fr);align-items:start;gap:clamp(20px,3vw,48px);padding-bottom:24px}
+aside,.detail{border-top:2px solid var(--line)}
+aside{display:flex;flex-direction:column;max-height:calc(100vh - 112px);min-height:540px}
+nav{display:flex;margin:14px 0 12px;gap:5px}
+nav a{flex:auto;display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;font-size:15px;letter-spacing:0;color:var(--muted);background:#102641;border-bottom:3px solid transparent}
+nav a:hover,nav a[aria-current=true]{text-decoration:none;background:#1a3657;color:white}
+nav a[aria-current=true]{border-bottom-color:var(--accent)}
+nav small{font-size:12px;color:#90b3d3}
+.search{position:relative}
+.search svg{position:absolute;top:14px;left:15px;color:#91accc}
+#query{width:100%;padding:12px 36px 12px 45px;background:#081a30;border:1px solid #416384;border-radius:4px;line-height:1.35}
+#query::placeholder{color:#9db7d2}
+#filter{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;color:var(--muted);font-size:14px;gap:8px;min-height:47px}
+#filter label{display:flex;align-items:center;gap:7px;cursor:pointer}
+#filter input{accent-color:var(--accent);width:17px;height:17px;margin:0}
+#list{overflow:auto;scrollbar-color:#456788 #0b1c32;scrollbar-width:thin;padding-right:6px;border-bottom:1px solid var(--line);overscroll-behavior:contain}
+#list a{display:flex;align-items:center;gap:13px;width:100%;padding:11px 12px 11px 15px;border-bottom:1px solid #233955;color:var(--white);box-shadow:inset 3px 0 var(--tint,#2b4866);background:#0b1e36}
+#list a:focus-visible{outline-offset:-3px}
+#list a:hover{background:#193452;text-decoration:none}
+#list [aria-current=true]{background:var(--accent);color:var(--ground);box-shadow:none}
+#list [aria-current=true] *{color:inherit}
+#list a:after{content:"›";margin-left:auto;font-size:24px;line-height:1;color:#779bbf}
+#list a[aria-current=true]:after{color:inherit}
+#list b{display:block;font-size:17px;line-height:1.2}
+#list small{display:block;margin-top:3px;color:var(--muted);font-size:14px}
+#list h3{margin:0;padding:14px 12px 8px 0;color:var(--cyan);font-size:14px;line-height:1.16;font-style:italic;letter-spacing:.045em;text-transform:uppercase}
+#list h3:first-child{padding-top:4px}
+#list .swatch{width:23px;height:29px;flex-shrink:0;transform:skew(-12deg);border:1px solid #b7cde999}
+.detail{position:relative;min-width:0;background:linear-gradient(116deg,#102942 0,#0a1c33 95%);border-top-color:var(--tint,var(--accent));box-shadow:0 12px 44px #0002}
+.hero,.details{padding:clamp(19px,2.5vw,36px)}
+.hero{background:linear-gradient(123deg,#173654,#102842 63%,#0b213e);position:relative;isolation:isolate;overflow:hidden;padding-bottom:24px}
+.hero:after{content:"";position:absolute;z-index:-1;right:-12px;top:-30px;width:19%;height:166%;background:repeating-linear-gradient(90deg,var(--tint) 0 24px,transparent 24px 39px);transform:skew(-22deg);opacity:.1}
+.overline{display:flex;flex-wrap:wrap;gap:12px;align-items:center;color:var(--tint);font-weight:760;text-transform:uppercase;font-size:14px;letter-spacing:.07em}
+.car{display:block;width:100%;height:auto;max-height:min(50vh,480px);object-fit:contain;background:#061329;border:1px solid var(--line);border-top:0}
+.variants{display:flex;gap:3px;flex-wrap:wrap}
+.variants a{flex:auto;min-width:76px;text-align:center;padding:11px 8px;line-height:1.2;font-size:clamp(13px,1vw,16px);font-weight:730;font-style:italic;background:#173654;color:var(--white)}
+.variants a[aria-current="true"]{color:#061329;background:var(--accent)}
+.variants a:hover{text-decoration:none;box-shadow:inset 0 -3px 0 var(--cyan)}
+.equipment{background:#0b1c31;text-align:center;color:#c5e1fa;font-weight:600;letter-spacing:.02em;padding:9px 10px}
+.swatch{background:linear-gradient(115deg,var(--base) 51%,var(--accent-ink) 52% 68%,var(--base) 69%);display:inline-block;width:.87em;height:.72em;transform:skew(-12deg);border:1px solid #cae0f6aa;margin-right:.25em}
+h2{font-size:clamp(32px,3.8vw,60px);margin:10px 0 16px;line-height:1.07;overflow-wrap:anywhere}
+.goal{font-weight:660;font-size:clamp(19px,1.65vw,25px);max-width:34em;line-height:1.3;margin:0}
+.details{padding-top:21px}
+.goal{text-wrap:balance;overflow-wrap:anywhere}
+.goal a{text-decoration:underline;text-decoration-color:#6ecbdb77;text-underline-offset:.18em}
+.goal a:hover{color:white}
+.sub{color:var(--muted);font-size:14px;font-weight:600}
+.details:empty{display:none}
+details{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
+details:first-child{margin-top:0;border:0;padding:0}
+summary{cursor:pointer;color:var(--cyan);font-weight:620;padding:6px 0}
+.map{display:flex;flex-direction:column;justify-content:space-between;border:1px solid #294968;background-color:#081831;background-image:linear-gradient(#2b507221 1px,transparent 1px),linear-gradient(90deg,#2b507221 1px,transparent 1px);background-size:27px 27px;min-width:0}
+.map img{width:100%;display:block;min-height:142px;max-height:235px;object-fit:contain;flex:1}
+.map span{display:flex;justify-content:space-between;gap:8px;align-items:center;background:#102842;padding:10px 14px;font-weight:670;font-size:14px}
+.extra{margin:18px 0 0;color:var(--muted);font-size:15px}
+.extra a{display:inline-block;margin:4px 12px 0 0;font-weight:620}
+.roadlist{display:grid;gap:5px 16px;grid-template-columns:repeat(2,minmax(0,1fr));counter-reset:road;border-top:1px solid var(--line);padding:16px 0 0;margin:0;list-style:none}
+.roadlist a{display:flex;gap:12px;align-items:center;color:var(--white);padding:6px 0;border-bottom:1px solid #233f5c}
+.roadlist li a:before{counter-increment:road;content:counter(road,decimal-leading-zero);font:italic 800 14px "Segoe UI",sans-serif;color:var(--tint)}
+.roadlist li a:after{content:"↗";color:var(--muted);margin-left:auto}
+.empty{padding:22px 10px;color:var(--muted)}
+[hidden]{display:none!important}
+@media(max-width:1050px){main{grid-template-columns:310px minmax(0,1fr);gap:18px}.roadlist{grid-template-columns:1fr}.map img{height:165px}.utility span{display:none}nav a{font-size:14px;gap:4px}.heading{font-size:14px}}
+@media(max-width:740px){header{padding-top:16px;padding-bottom:16px}.heading{display:none}.utility{font-size:13px}.wordmark{gap:0}main{display:flex;flex-direction:column;align-items:stretch;gap:16px}aside{min-height:0;max-height:none}#list{max-height:210px}#list a{padding:9px 13px}nav{margin:10px 0}.map img{height:168px}.hero h2{font-size:31px}}
+@media(max-width:370px){nav small{display:none}.utility a{font-size:11px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wordmark"><a class="logo" href="#car">World <span>Race</span></a><h1 class="heading">Unlocks</h1></div>
+ <div class="utility"><span>Test build %%VERSION%%</span><a href="TrackAtlas.html">Track atlas ↗</a></div>
+</header>
+<main>
+ <aside aria-label="All goals">
+  <nav aria-label="Category"></nav>
+  <div class="search"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg><input id="query" type="search" aria-label="Search all goals" placeholder="Car, design, track, or cup"></div>
+  <div id="filter"><span id="count" aria-live="polite"></span><label><input id="specific" type="checkbox">Requires a specific car</label></div>
+  <div id="list"></div>
+ </aside>
+ <section>
+  <article class="detail" id="detail" aria-live="polite"></article>
+
+ </section>
+</main>
+<script>
+(function guide(data,maps,photos){
+"use strict";
+const $=s=>document.querySelector(s),list=$('#list'),panel=$('#detail'),nav=$('nav'),query=$('#query'),fixed=$('#specific');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const norm=s=>String(s||'').toLocaleLowerCase('en').normalize('NFD').replace(/\p{M}/gu,'').replace(/\by[ -]spokes\b/g,'yspokes').replace(/[^a-z0-9]+/g,' ').trim();
+const byId=arr=>new Map(arr.map(o=>[o.id,o]));
+const roads=byId(data.roads),cups=byId(data.cups);
+const categories={car:'Cars',cup:'Cups',design:'Designs',start:'Start'};
+const entries=[],lookup=new Map();
+const carKey=id=>'car-'+id,cupKey=id=>'cup-'+id;
+function add(type,item,title,subtitle,tone){
+ const key=type+'-'+item.id;
+ const tab=item.goal?type:'start';
+ const words=[categories[type],title,subtitle,item.name,item.group,item.mode,item.venue,item.source,item.goal,item.driver,item.style,item.goal?'':'Available from the start'];
+ if(item.roads) words.push(...item.roads.map(id=>roads.get(id).name));
+ if(type==='design')words.push(item.type,item.detail?'Body kit wheels':'Paint',item.detail);
+ if(type==='car'&&item.mode==='Driving School')words.push("Volt Vault");
+ const e={key,type,tab,item,title,subtitle,tone,search:norm(words.join(' '))};
+ entries.push(e);lookup.set(key,e);
+}
+for(const v of data.cars)add('car',v,v.goal?v.group:'Starter cars',!v.goal?v.group:v.venue,'#ffcf37');
+for(const c of data.cups)add('cup',c,c.goal?'Cups':'Starting cups',c.style,'#'+c.color);
+for(const p of data.designs)add('design',p,p.driver,p.venue+' · '+p.type,'#73e8fc');
+function swatch(p){
+ return '<i class="swatch" aria-hidden="true" style="--base:#'+p.hex+';--accent-ink:#'+p.accent+'"></i>';
+}
+const available=tab=>entries.filter(e=>e.tab===tab);
+const jump=(key,label)=>'<a href="#'+key+'">'+esc(label)+'</a>';
+const atlas=(road,classic)=>'TrackAtlas.html#'+(classic?'classic/':'')+encodeURIComponent(road.key);
+function routeMap(id,classic){
+ const road=roads.get(id);
+ return '<a class="map" href="'+atlas(road,classic)+'" aria-label="'+esc(road.name)+' in the track atlas"><img alt="Track layout of '+esc(road.name)+'" src="'+maps[id]+'"><span>'+esc(road.name)+'<b>↗</b></span></a>';
+}
+function links(label,array){
+ return array.length?'<div class="extra"><div class="sub">'+esc(label)+'</div>'+array.map(e=>jump(e.key,e.item.name)).join('')+'</div>':'';
+}
+function roadlist(c){
+ return '<ol class="roadlist">'+c.roads.map(id=>'<li><a href="'+atlas(roads.get(id),c.id===0)+'">'+esc(roads.get(id).name)+'</a></li>').join('')+'</ol>';
+}
+function describe(e){
+ if(!e){panel.innerHTML='<div class="empty">No matching goal. Try a track or car name.</div>';return}
+ const v=e.item,j=v.event||{},isPaint=e.type==='design',isCar=e.type==='car',isCup=e.type==='cup';
+ const initial=e.tab==='start',school=v.mode==='Driving School',series=j.kind===2;
+ const meta=isPaint?esc(v.type+'  /  '+v.driver):isCar?'Car':'Cup';
+ const colour=isPaint?swatch(v):'';
+ let line=esc(v.goal||'Available from the start.');
+ // The sentence comes straight from the game's rules. Make the actual
+ // requirements navigable without adding a second list of conditions.
+ if(v.driver)line=line.replace(esc(v.driver),jump(carKey(isPaint?v.model:j.driver),v.driver));
+ if(series)line=line.replace(esc(v.venue),jump(cupKey(v.home),v.venue));
+ if(isCup&&j.kind==='cup')line=line.replace(esc(v.source),jump(cupKey(j.series),v.source));
+ const home=isCup?data.cups.find(c=>c.name===v.source)?.id:v.home;
+ const road=school?0:j.track;
+ if(road!=null&&!school){
+  const route=roads.get(road);
+  line=line.replace(esc(route.name),'<a href="'+atlas(route,home===0)+'">'+esc(route.name)+'</a>');
+ }
+ const head='<div class="hero"><div class="overline">'+meta+'</div><h2>'+colour+esc(v.name)+'</h2><p class="goal">'+line+'</p></div>';
+ let body='';
+ if(isCup){
+  body=roadlist(v);
+ }else if(series){
+  body=roadlist(cups.get(v.home));
+ }else{
+  if(!initial)body=routeMap(road,school||home===0);
+ }
+ // Put secondary navigation behind one disclosure, apart from the goal.
+ let navTo='';
+ if(!isCup&&home!=null&&!school&&!series&&j.kind!=='cup'&&j.kind!=='tracks'){
+  const source=cups.get(home);
+  navTo=links('Cup selection',[lookup.get(cupKey(source.id))]);
+ }
+ const extra=navTo?'<details><summary>Go to event</summary>'+navTo+'</details>':'';
+ if(isCup||series)body='<details><summary>Tracks in this cup</summary>'+body+'</details>';
+ panel.style.setProperty('--tint',e.tone);
+ if(isCar||isPaint){
+  const car=isCar?v:byId(data.cars).get(v.model);
+  const variants=data.designs.filter(d=>d.model===car.id);
+  const id=isCar?car.stock:v.id;
+  const image=photos[id]?'<img class="car" width="1152" height="648" alt="'+esc(car.name+' · '+(isCar?'Original':v.name))+'" src="'+photos[id]+'">':'';
+  const tabs=[{key:carKey(car.id),label:'Original'},...variants.map(d=>({key:'design-'+d.id,label:d.name}))];
+  const options=tabs.map(t=>'<a href="#'+t.key+'" aria-current="'+(t.key===e.key)+'">'+esc(t.label)+'</a>').join('');
+  const fitted=v.detail?'<div class="equipment">'+esc(v.detail)+'</div>':'';
+  const studio='<div class="variants" aria-label="Designs for '+esc(car.name)+'">'+options+'</div>'+image+fitted;
+  body=studio+(body?'<details><summary>Track layout</summary>'+body+'</details>':'');
+ }
+ panel.innerHTML=head+'<div class="details">'+body+extra+'</div>';
+}
+let tab='car',selected='',visible=[];
+function render(scroll=false){
+ const terms=norm(query.value).split(' ').filter(Boolean);
+ const searching=terms.length>0;
+ if(fixed.checked&&tab!=='design')tab='car';
+ visible=entries.filter(e=>(searching||tab===e.tab)&&(!fixed.checked||e.item.driver)&&terms.every(w=>e.search.includes(w)));
+ if(!visible.some(e=>e.key===selected))selected=visible[0]?.key||'';
+ nav.innerHTML=Object.entries(categories).map(([id,name])=>'<a href="#'+id+'" aria-current="'+(!searching&&tab===id)+'">'+name+' <small>'+available(id).length+'</small></a>').join('');
+ $('#count').textContent=visible.length+(visible.length===1?' entry':' entries')+(searching?' · All categories':'');
+ let group='',html='';
+ for(const e of visible){
+  if(e.title!==group){group=e.title;html+='<h3>'+esc(group)+'</h3>'}
+  const chip=e.type==='design'?swatch(e.item):'';
+  html+='<a href="#'+e.key+'" style="--tint:'+e.tone+'" aria-current="'+(e.key===selected)+'">'+chip+'<span><b>'+esc(e.item.name)+'</b><small>'+esc(e.subtitle)+'</small></span></a>';
+ }
+ list.innerHTML=html||'<div class="empty">No results</div>';
+ describe(lookup.get(selected));
+ if(scroll)reveal(true);
+}
+function reveal(center=false){
+ const current=list.querySelector('[aria-current=true]');
+ if(!current)return;
+ const pos=current.getBoundingClientRect(),area=list.getBoundingClientRect();
+ if(center && pos.bottom>area.bottom){
+  let start=current, budget=(area.height-pos.height)*.48;
+  while(start.previousElementSibling&&budget>=start.previousElementSibling.offsetHeight){
+   start=start.previousElementSibling;budget-=start.offsetHeight;
+  }
+  list.scrollTop+=start.getBoundingClientRect().top-area.top;
+  return;
+ }
+ if(pos.top<area.top)list.scrollTop-=area.top-pos.top+35;
+ if(pos.bottom>area.bottom)list.scrollTop+=pos.bottom-area.bottom+5;
+}
+function select(key,focus=false){
+ if(!lookup.has(key))return;
+ selected=key;
+ for(const a of list.querySelectorAll('a'))a.setAttribute('aria-current',String(a.hash==='#'+key));
+ describe(lookup.get(key));reveal();
+ if(focus)list.querySelector('[aria-current=true]')?.focus({preventScroll:true});
+}
+function fromHash(){
+ const key=location.hash.substring(1);
+ if(visible.some(e=>e.key===key)&&!fixed.checked&&!query.value){select(key);return}
+ const entry=lookup.get(key);
+ tab=Object.hasOwn(categories,key)?key:(entry?.tab||'car');
+ query.value='';fixed.checked=false;
+ selected=entry?.key||'';
+ list.scrollTop=0;render(true);
+}
+nav.addEventListener('click',ev=>{
+ const a=ev.target.closest('a');if(!a)return;
+ if(location.hash===a.hash){ev.preventDefault();fromHash()}
+});
+list.addEventListener('click',ev=>{
+ const a=ev.target.closest('a');if(!a)return;
+ ev.preventDefault();const key=a.hash.substring(1);
+ if(location.hash!==a.hash)history.pushState(null,'',a.hash);
+ select(key);
+});
+list.addEventListener('keydown',ev=>{
+ const a=ev.target.closest('a');if(!a)return;
+ if(!['ArrowUp','ArrowDown','Home','End'].includes(ev.key))return;
+ const rows=Array.from(list.querySelectorAll('a'));
+ const i=ev.key==='Home'?0:ev.key==='End'?rows.length-1:rows.indexOf(a)+(ev.key==='ArrowDown'?1:-1);
+ ev.preventDefault();if(!rows[i])return;
+ history.replaceState(null,'',rows[i].hash);select(rows[i].hash.substring(1),true);
+});
+panel.addEventListener('click',ev=>{
+ const a=ev.target.closest('a[href^="#"]');if(!a)return;
+ ev.preventDefault();history.pushState(null,'',a.hash);fromHash();
+ if(matchMedia('(max-width:740px)').matches)panel.scrollIntoView({block:'start'});
+});
+query.addEventListener('input',()=>{selected='';list.scrollTop=0;render()});
+query.addEventListener('keydown',ev=>{
+ if(ev.key==='Enter'||ev.key==='ArrowDown'){ev.preventDefault();list.querySelector('a')?.focus()}
+});
+fixed.addEventListener('change',()=>{if(tab!=='design')tab='car';selected='';list.scrollTop=0;render()});
+window.addEventListener('hashchange',fromHash);
+fromHash();
+})(%%CATALOG%%,%%MAPS%%,%%STUDIO%%);
+</script>
+</body>
+</html>

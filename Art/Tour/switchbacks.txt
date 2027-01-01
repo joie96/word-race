@@ -1,0 +1,67 @@
+# Key | vertex/form/radius/straight (screw uses signed rise per turn) | split/span[@entry in metres]
+# A trailing minus mirrors the entry and exit of a compound curve.
+w03|2/blade/61/109 8/dogleg/58/44|shelf/524
+w04|10/return/56/53 2/elbow-/60/86|reed/395 bridge/668
+w05|11/hook/53/31 1/blade/41/79|weave/786 reed/390
+w06|9/screw/65/89 3/dogleg-/41/38 7/return/42/73|gorge/765
+w07|9/blade/47/125 11/snake-/52/46 3/return/60/122|mirror/744 tide/535
+w08|3/switch/55/88 13/elbow-/45/72 5/hook-/52/107|shelf/536 weave/904
+w09|13/screw/53/-97 11/switch/57/63 3/return-/55/121|gorge/525 mirror/820
+w10|16/blade-/51/109 12/screw/66/85 4/hook/49/69 11/return-/46/113|reed/398 weave/987 shelf/533
+u01|2/elbow-/47/33|reed/471
+u02|6/blade-/59/89 2/dogleg/54/46|tide/608
+u03|3/return/45/102 9/elbow/46/107|bridge/631
+u04|12/hook/49/81 10/snake/64/32|gorge/781
+u05|11/blade/51/40 10/return/52/76 3/dogleg-/56/22|reed/457 weave/832
+u06|2/screw/58/86 4/elbow-/50/46 12/hook-/60/99|shelf/727 tide/552
+u09|15/return-/44/99 13/switch-/54/52 12/blade-/38/75|weave/984 tide/642
+u10|3/screw/65/-81 8/switch/51/84 2/hook/48/120 17/snake/46/48|reed/454 shelf/587 mirror/1072
+e01|7/blade-/61/61|shelf/525
+e02|8/elbow-/63/39 9/blade-/45/40|reed/495
+e03|1/return-/63/63 2/dogleg-/49/53|reed/417 tide/566
+e04|4/blade-/45/90 5/hook/60/103 @3/3294|bridge/831
+e05|9/switch-/53/66 11/elbow/42/64|shelf/590 gorge/667
+e06|8/return/43/56 2/snake/59/32 6/blade/49/75|relay/777 reed/518
+e07|8/screw/50/88 3/return-/59/95 2/blade-/56/34|tide/565 weave/867
+e10|15/switch-/41/62 10/screw/69/82 2/switch/46/91|reed/408 mirror/972 shelf/560
+s01|2/elbow/48/66|reed/504
+s02|2/blade-/57/58 4/elbow-/52/56|shelf/656
+s03|2/dogleg-/55/37 6/return-/53/119|reed/367 bridge/607
+s04|8/hook-/43/41 10/blade-/51/86|weave/882
+s05|11/snake/47/55 1/blade-/60/97 8/return-/60/33|tide/624 gorge/702
+s07|9/switch/53/55 10/screw/57/91 4/elbow-/56/99|bridge/928 shelf/530
+s09|10/blade/39/85 11/screw/52/-100 4/hook-/54/122 7/return-/39/94|shelf/513 relay/999
+s10|13/switch-/47/94 9/return-/39/39 3/hook-/42/85 6/snake-/51/23 @2/3564|mirror/1068 shelf/507 reed/437
+j01|1/elbow-/66/115 8/dogleg-/48/52|reed/520
+j02|7/blade-/62/67 8/elbow/48/64|tide/614
+j03|3/return/50/79 6/dogleg/45/17|shelf/538 reed/387
+j04|8/blade/45/43 4/hook-/45/115|reed/431 gorge/702
+j06|2/snake-/42/49 9/switch-/41/73 1/elbow-/46/76|mirror/936 tide/514
+j08|8/hook/42/67 7/screw/71/86 3/switch/49/86|weave/902 shelf/638
+j09|7/return-/51/44 3/blade-/53/33 4/hook-/55/91 15/snake/50/32|mirror/886 gorge/708
+j10|9/switch-/35/111 3/screw/70/96 17/return-/49/101 18/blade-/51/89|tide/632 bridge/1067
+o01|3/elbow-/47/32|bridge/583
+o03|8/return-/45/38 2/blade-/60/45|shelf/712
+o05|2/screw/60/-91 9/blade/53/33 8/dogleg/58/16|reed/435 mirror/815
+o06|9/screw/54/90 2/return-/51/45 12/elbow-/54/32|bridge/714 gorge/527
+o07|4/blade/40/91 12/screw/51/-92 13/switch-/41/102|weave/978 reed/431
+o08|14/hook-/40/55 2/switch-/51/53 10/dogleg-/44/47 @3/2148|shelf/641 relay/782
+o09|1/screw/56/-84 8/screw/51/92 13/blade-/46/41|shelf/500 mirror/963@2544 reed/410
+o10|5/hook-/42/57 7/return/52/70 10/switch-/46/84 6/screw/53/-102|tide/484 gorge/893 shelf/531
+v01|1/blade-/66/42|shelf/511
+v02|2/return/58/80 7/dogleg-/66/58|tide/685
+v03|9/hook-/49/102 5/elbow/50/72|bridge/722
+v04|2/return-/60/59 3/blade/63/87|shelf/644 reed/420
+v05|9/hook/42/42 2/switch/44/117|gorge/771 tide/541
+v06|8/return/48/76 4/snake/41/50 7/blade/55/59|weave/754 relay/696
+v07|14/screw/67/87 9/hook-/50/53 10/elbow-/42/83|mirror/945 shelf/528
+v10|3/switch/47/77 15/screw/50/-101 17/blade-/54/108 11/hook/47/81|reed/393 weave/1193 gorge/526
+c01|7/elbow-/48/40 3/dogleg-/56/33|reed/552
+c02|2/blade-/49/41 1/return-/46/79|gorge/670
+c04|2/hook-/62/113 8/snake/58/57|bridge/703 reed/425
+c05|10/return-/54/50 7/dogleg/62/42 2/blade/53/43|weave/832 tide/475
+c06|12/switch/48/85 7/elbow-/44/97 5/hook-/59/79|shelf/573 relay/734
+c07|4/screw/53/-91 15/blade/56/124 11/return/58/106|gorge/604 mirror/997
+c08|13/hook-/55/92 14/dogleg/42/54 10/switch-/49/70|weave/854 shelf/630 reed/447
+c09|10/screw/55/88 3/switch/49/69 15/hook/39/33 17/return-/43/116|bridge/735 tide/904
+c10|19/screw/53/83 4/return-/53/65 20/switch-/44/44 2/blade-/53/68|mirror/984 weave/728

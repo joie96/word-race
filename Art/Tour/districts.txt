@@ -1,0 +1,75 @@
+# Course  approach   middle sector   far turn   home sector   colour accent
+# The four named scenes get their own locations along the main ribbon. Shortcuts
+# have an independent pass. The last column also selects verge materials and props.
+w03   turbines terraces airport sails          pearl
+w04   airport sails turbines harbour           aqua
+w05   terraces harbour airport terraces        rose
+w06   turbines airport turbines sails          cobalt
+w07   harbour terraces sails airport           amber
+w08   sails turbines terraces sails            lilac
+w09   airport turbines airport harbour         pearl
+w10   harbour airport terraces harbour         coral
+
+u01   marina shoal vault shelf                aqua
+u02   locks shelf chimneys shoal               indigo
+u03   rig vault shelf rig                     cobalt
+u04   marina ruins shoal locks                amber
+u05   vault chimneys shoal ruins              blue
+u06   locks ruins shelf chimneys              jade
+u09   marina vault ruins vault                rose
+u10   rig chimneys vault shelf                cobalt
+
+e01   lift floes firs observatory             rose
+e02   observatory mill lift mill              blue
+e03   floes lift observatory firs             cyan
+e04   mill lift mill observatory              copper
+e05   floes mill firs lift                    pearl
+e06   firs observatory lift floes             lilac
+e07   observatory lift mill observatory       jade
+e10   mill floes observatory lift             rose
+
+s01   oasis avenue palace oasis               amber
+s02   statues oasis pylons avenue             pearl
+s03   avenue pylons palace avenue             jade
+s04   oasis statues avenue palace             copper
+s05   palace avenue statues pylons            indigo
+s07   statues palace statues avenue           amber
+s09   pylons avenue palace statues            copper
+s10   palace statues pylons palace            gold
+
+j01   blossom vines orchard blossom           lime
+j02   blossom orchard blossom roots           rose
+j03   orchard roots vines orchard             jade
+j04   vines roots orchard canopy              aqua
+j06   canopy orchard roots canopy             amber
+j08   vines roots canopy vines                jade
+j09   falls blossom roots falls               cyan
+j10   roots canopy blossom orchard            coral
+
+o01   relay garden terminal orbit             pearl
+o03   garden relay garden terminal            jade
+o05   orbit garden relay orbit                cyan
+o06   reactor orbit garden reactor            coral
+o07   terminal reactor orbit relay            blue
+o08   orbit terminal garden terminal          rose
+o09   reactor relay orbit garden              indigo
+o10   garden reactor terminal orbit           lilac
+
+v01   lanterns rapids ravine lanterns         amber
+v02   ravine lanterns rapids ravine           blue
+v03   kiln quarry vents foundry               copper
+v04   rapids ravine lanterns quarry           jade
+v05   foundry kiln quarry foundry             coral
+v06   lanterns quarry rapids ravine           gold
+v07   vents kiln foundry vents                amber
+v10   kiln foundry vents quarry               copper
+
+c01   testbay intake cliffs conductors        amber
+c02   cliffs intake testbay cliffs            copper
+c04   intake conductors testbay intake        gold
+c05   conductors cliffs intake testbay        lilac
+c06   testbay conductors testbay cliffs       blue
+c07   cliffs testbay intake cliffs            coral
+c08   conductors intake cliffs conductors     rose
+c09   intake testbay conductors testbay       cyan
+c10   testbay intake conductors intake        coral

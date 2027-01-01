@@ -1,0 +1,4 @@
+asset,artist,source,license,url,sha256,width,height,file
+MetalPlates015B,ambientCG,https://ambientcg.com/view?id=MetalPlates015B,CC0-1.0,https://ambientcg.com/get?file=MetalPlates015B_2K-JPG.zip,a1a9d5e2f799f1341154ab1035707530bf24d6294ab426609702d6c9feab24c9,2048,2048,Game/assets/Scenery/Detail/MetalPlates015B_2K-JPG_Color.jpg
+MetalPlates015B,ambientCG,https://ambientcg.com/view?id=MetalPlates015B,CC0-1.0,https://ambientcg.com/get?file=MetalPlates015B_2K-JPG.zip,de252abdc12cdf9cac8894abe109cfcf8a34b526f070d7f1a3c1ac717f396acc,2048,2048,Game/assets/Scenery/Detail/MetalPlates015B_2K-JPG_NormalGL.jpg
+MetalPlates015B,ambientCG,https://ambientcg.com/view?id=MetalPlates015B,CC0-1.0,https://ambientcg.com/get?file=MetalPlates015B_2K-JPG.zip,64b544f9ff845184f15bdf747f602a080c90edfa3d0f5109daa78fe6225de34b,2048,2048,Game/assets/Scenery/Detail/MetalPlates015B_2K-JPG_Roughness.jpg

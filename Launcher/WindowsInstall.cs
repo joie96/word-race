@@ -1,0 +1,271 @@
+using Microsoft.Win32;
+using System;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.ComTypes;
+using System.Security.Cryptography;
+using System.Text;
+
+namespace WorldRace
+{
+    // One entry per game installation. The installed launcher is both the
+    // Start menu target and the interactive Windows uninstall entry point.
+    internal sealed class WindowsInstall
+    {
+        internal readonly string Root, Launcher, Key, Command;
+        internal readonly bool Common;
+        readonly string suffix;
+        const string Prefix = "WorldRace.";
+#if TEST
+        // Every test process uses its own build tree and volatile registry keys.
+        // No real Uninstall key, Start menu or player profile is used by tests.
+        internal const string Parent = @"Software";
+        internal const string Marker = "WorldRace.Test.";
+        internal static string TestBase
+        {
+            get
+            {
+                var app = new DirectoryInfo(AppDomain.CurrentDomain.BaseDirectory);
+                return app.Name == "World Race" && app.Parent.Name == "running-test" ?
+                    app.Parent.Parent.FullName : app.FullName;
+            }
+        }
+        internal static string Profile { get { return Path.Combine(TestBase, "Player", "World Race"); } }
+        internal RegistryKey Hive { get { return Registry.CurrentUser; } }
+        string Programs { get { return Path.Combine(TestBase, Common ? "Common menu" : "User menu"); } }
+#else
+        internal const string Parent = @"Software\Microsoft\Windows\CurrentVersion\Uninstall";
+        internal const string Marker = Prefix;
+        internal static string Profile { get { return Path.Combine(Special(Environment.SpecialFolder.ApplicationData), @"Godot\app_userdata\World Race"); } }
+        internal RegistryKey Hive { get { return Common ? Registry.LocalMachine : Registry.CurrentUser; } }
+        string Programs { get { return Special(Common ? Environment.SpecialFolder.CommonPrograms : Environment.SpecialFolder.Programs); } }
+
+        static string Special(Environment.SpecialFolder kind)
+        {
+            string path = Environment.GetFolderPath(kind, Environment.SpecialFolderOption.DoNotVerify);
+            if (String.IsNullOrEmpty(path) || !Path.IsPathRooted(path)) throw new IOException("Windows folder unavailable.");
+            return path;
+        }
+#endif
+        public static bool Supported(string folder)
+        {
+            if (String.IsNullOrEmpty(folder)) return false;
+            var target = Path.GetFullPath(folder).TrimEnd('\\');
+            return String.Equals(Path.GetFileName(target), "World Race", StringComparison.OrdinalIgnoreCase)
+                && !Inside(target, Profile) && !Inside(Profile, target);
+        }
+
+        static bool Inside(string path, string folder)
+        {
+            return (Path.GetFullPath(path).TrimEnd('\\') + "\\").StartsWith(
+                Path.GetFullPath(folder).TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase);
+        }
+
+        public WindowsInstall(string folder)
+        {
+            if (!Supported(folder)) throw new IOException("Choose a separate World Race installation folder.");
+            Root = Path.GetFullPath(folder).TrimEnd('\\');
+            Launcher = Path.Combine(Root, Release.Launcher);
+            Common = Machine.Protected(Root);
+#if TEST
+            Common = Path.GetFileName(Path.GetDirectoryName(Root)) == "protected-test";
+#endif
+            using (var sha = SHA256.Create())
+                suffix = Digests.Hex(sha.ComputeHash(Encoding.UTF8.GetBytes(Root.ToUpperInvariant()))).Substring(0, 16);
+            Key = Parent + "\\" + Marker + suffix;
+            Command = "\"" + Launcher + "\" --uninstall";
+        }
+
+        internal bool Owns(RegistryKey key)
+        {
+            return key != null && String.Equals(key.GetValue("InstallLocation") as string, Root, StringComparison.OrdinalIgnoreCase)
+                && String.Equals(key.GetValue("UninstallString") as string, Command, StringComparison.OrdinalIgnoreCase);
+        }
+
+        public bool Registered
+        {
+            get { using (var key = Hive.OpenSubKey(Key)) return Owns(key); }
+        }
+
+        // A new download can find a custom user install. Never take a command
+        // from the registry or accept an arbitrary path as a machine install.
+        public static string FindUserGame()
+        {
+#if !TEST
+            try
+            {
+                using (var keys = Registry.CurrentUser.OpenSubKey(Parent))
+                {
+                    if (keys == null) return null;
+                    foreach (var name in keys.GetSubKeyNames().Where(n => n.StartsWith(Prefix, StringComparison.Ordinal)))
+                    using (var key = keys.OpenSubKey(name))
+                    {
+                        var folder = key == null ? null : key.GetValue("InstallLocation") as string;
+                        if (String.IsNullOrEmpty(folder) || !Path.IsPathRooted(folder) || folder.StartsWith(@"\\") ||
+                            !Supported(folder) || Machine.Protected(folder)) continue;
+                        var game = new WindowsInstall(folder);
+                        if (game.Key == Parent + "\\" + name && game.Owns(key) && File.Exists(game.Launcher)
+                            && Release.ReadInstalled(game.Root) != null) return game.Root;
+                    }
+                }
+            }
+            catch (Exception) { /* A missing drive must not prevent setup elsewhere. */ }
+#endif
+            return null;
+        }
+
+        internal string Link(bool alternate)
+        {
+            return Path.Combine(Programs, "World Race" + (alternate ? " (" + suffix.Substring(0, 6) + ")" : "") + ".lnk");
+        }
+
+        internal bool IsOurLink(string path)
+        {
+            if (!File.Exists(path)) return false;
+            Installation.CheckPath(path);
+            try { return Machine.Same(Shortcut.Target(path), Launcher); }
+            catch (COMException) { return false; }
+        }
+
+        string ShortcutPath()
+        {
+            string first = Link(false), second = Link(true);
+            if (IsOurLink(first)) return first;
+            if (IsOurLink(second)) return second;
+            if (!File.Exists(first)) return first;
+            if (!File.Exists(second)) return second;
+            throw new IOException("A different shortcut already uses this name.");
+        }
+
+        // Older launchers do not implement --uninstall. In particular a
+        // standalone download must not register an obsolete installed copy.
+        internal static bool NeedsLauncher(string file)
+        {
+            Installation.CheckPath(file);
+            return !File.Exists(file) || LauncherUpdate.ImageVersion(file) < new Version(1, 0, 3);
+        }
+
+        internal Release CheckGame()
+        {
+            Installation.CheckLocation(Root);
+            var receipt = Release.ReadInstalled(Root);
+            if (receipt == null || !receipt.files.All(f => new FileInfo(Path.Combine(Root, f.name)).Length == f.size))
+                throw new IOException("Verify World Race before adding it to Windows.");
+            return receipt;
+        }
+
+        public void Register()
+        {
+            var receipt = CheckGame();
+            if (NeedsLauncher(Launcher))
+                throw new IOException("Update the installed launcher before adding the game to Windows.");
+            using (var current = Hive.OpenSubKey(Key))
+                if (current != null && !Owns(current)) throw new IOException("Windows entry belongs to another installation.");
+            Installation.CheckPath(Programs);
+            Directory.CreateDirectory(Programs);
+            string link = ShortcutPath();
+            bool created = !File.Exists(link);
+            if (created) Shortcut.Create(link, Launcher, Root);
+            try
+            {
+#if TEST
+                using (var key = Hive.CreateSubKey(Key, RegistryKeyPermissionCheck.ReadWriteSubTree, RegistryOptions.Volatile))
+#else
+                using (var key = Hive.CreateSubKey(Key))
+#endif
+                {
+                    key.SetValue("InstallLocation", Root);
+                    key.SetValue("UninstallString", Command);
+                    key.SetValue("DisplayIcon", "\"" + Launcher + "\",0");
+                    key.SetValue("DisplayVersion", receipt.version);
+                    key.SetValue("Publisher", Resources.Project.Split('/')[0]);
+                    key.SetValue("URLInfoAbout", "https://github.com/" + Resources.Project);
+                    if (key.GetValue("InstallDate") == null)
+                        key.SetValue("InstallDate", DateTime.Now.ToString("yyyyMMdd", CultureInfo.InvariantCulture));
+                    long bytes = receipt.files.Sum(f => f.size) + receipt.Signed.Length + new FileInfo(Launcher).Length;
+                    key.SetValue("EstimatedSize", checked((int)((bytes + 1023)/1024)), RegistryValueKind.DWord);
+                    key.SetValue("NoModify", 1, RegistryValueKind.DWord);
+                    key.SetValue("NoRepair", 1, RegistryValueKind.DWord);
+                    key.SetValue("DisplayName", "World Race");
+                }
+            }
+            catch
+            {
+                if (created && IsOurLink(link)) File.Delete(link);
+                throw;
+            }
+        }
+
+        internal string[] OwnedLinks()
+        {
+            Installation.CheckPath(Programs);
+            return new[] { Link(false), Link(true) }.Where(IsOurLink).ToArray();
+        }
+
+        internal void Unregister()
+        {
+            if (Registered) Hive.DeleteSubKey(Key, false);
+        }
+    }
+
+    // Use Shell Link directly, including on machines where Windows Script Host
+    // is disabled. Read the stored path without resolving or following the link.
+    internal static class Shortcut
+    {
+        [ComImport, Guid("00021401-0000-0000-C000-000000000046")]
+        class ShellLink { }
+
+        [ComImport, Guid("000214F9-0000-0000-C000-000000000046"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        interface ILink
+        {
+            void GetPath([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder path, int size, IntPtr data, uint flags);
+            void GetIDList(out IntPtr id);
+            void SetIDList(IntPtr id);
+            void GetDescription(IntPtr description, int size);
+            void SetDescription([MarshalAs(UnmanagedType.LPWStr)] string description);
+            void GetWorkingDirectory(IntPtr directory, int size);
+            void SetWorkingDirectory([MarshalAs(UnmanagedType.LPWStr)] string directory);
+            void GetArguments([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder text, int size);
+            void SetArguments([MarshalAs(UnmanagedType.LPWStr)] string text);
+            void GetHotKey(out short key);
+            void SetHotKey(short key);
+            void GetShowCmd(out int show);
+            void SetShowCmd(int show);
+            void GetIconLocation(IntPtr file, int size, out int index);
+            void SetIconLocation([MarshalAs(UnmanagedType.LPWStr)] string file, int index);
+            void SetRelativePath([MarshalAs(UnmanagedType.LPWStr)] string file, int flags);
+            void Resolve(IntPtr owner, uint flags);
+            void SetPath([MarshalAs(UnmanagedType.LPWStr)] string path);
+        }
+
+        internal static void Create(string file, string exe, string directory)
+        {
+            var link = (ILink)new ShellLink();
+            try
+            {
+                link.SetPath(exe);
+                link.SetWorkingDirectory(directory);
+                link.SetDescription("World Race");
+                ((IPersistFile)link).Save(file, true);
+            }
+            finally { Marshal.FinalReleaseComObject(link); }
+        }
+
+        internal static string Target(string file)
+        {
+            var link = (ILink)new ShellLink();
+            try
+            {
+                ((IPersistFile)link).Load(file, 0);
+                var path = new StringBuilder(1024);
+                var args = new StringBuilder(1024);
+                link.GetPath(path, path.Capacity, IntPtr.Zero, 4);
+                link.GetArguments(args, args.Capacity);
+                return args.Length == 0 ? path.ToString() : null;
+            }
+            finally { Marshal.FinalReleaseComObject(link); }
+        }
+    }
+}

@@ -1,0 +1,9 @@
+# Stable series code | cup | accent | challenge profile | seven physical keys
+tide|Sky to Sea|44dfef|Rookie|vc2 e04 sp2 s03 j04 c07 u06
+polar|Polar Rush|aae3ff|Pro|vc1 v05 u05 c02 j03 ed1 e10
+sun|Sun Chaser|ffbf53|Wildcard|ic1 vj1 u03 v04 o07 w05 s10
+magma|Magma Rising|ff814b|Elite|ic2 j08 u09 w09 o09 c09 v10
+core|Core Breaker|ff9c88|Elite|v03 s07 sc1 w06 o06 vj2 c10
+gravity|Gravity Shift|bbadff|Wildcard|sp1 om1 e07 c08 s04 u10 w10
+wild|Wild Voltage|8ae677|Pro|om2 ed2 e03 o08 w08 c06 j09
+orbit|Final Orbit|e99bff|Elite|clng e06 v07 sc2 s09 j10 o10

@@ -1,0 +1,604 @@
+#if TEST
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Drawing;
+using System.Drawing.Imaging;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Windows.Forms;
+
+namespace WorldRace
+{
+    internal sealed partial class Window
+    {
+        [DllImport("user32.dll", EntryPoint = "GetWindowLongW")]
+        static extern int GetWindowStyle(IntPtr hwnd, int index);
+
+        public void CheckOccupiedFolder(string fixture)
+        {
+            // The stand-alone launcher must offer another folder when an
+            // unrelated developer build is already in its default location.
+            ShowInTaskbar = false;
+            Show();
+            folder = fixture;
+            german = false;
+            Inspect();
+            if (!blocked || canPlay || !other.Visible || !other.Enabled || other.Text != "Choose folder")
+                throw new Exception("No safe way to change a preoccupied install location.");
+            german = true;
+            RefreshState();
+            if (other.Text != "Ordner wählen") throw new Exception("Missing German folder action.");
+            Console.WriteLine("Occupied installation folder offers another location in both languages.");
+            blocked = false;
+            installed = latest = Resources.Bundled;
+            canPlay = true;
+            RefreshState();
+            if (!OfferLocations || other.Text != "Ordner wählen") throw new Exception("Standalone download lost folder selection.");
+            folder = self;
+            RefreshState();
+            if (OfferLocations || other.Text != "Spieldateien prüfen") throw new Exception("Installed app lost verification.");
+            foreach (bool de in new[] { false, true })
+            {
+                german = de;
+                using (var menu = LocationMenu())
+                {
+                    if (menu.Items.Count != 4 || !menu.Items[1].Text.Contains(de ? "Programme" : "Program Files") ||
+                        menu.Items[1].ToolTipText != Machine.ProgramFolder(false))
+                        throw new Exception("Missing Program Files menu item.");
+                }
+            }
+            Console.WriteLine("Folder selection and verification available in the correct context.");
+        }
+
+        public void Preview(string file, string state, bool useGerman)
+        {
+            german = useGerman;
+            latest = Resources.Bundled;
+            amount = 5269926039;
+            if (state == "installed" || state == "update" || state == "offline")
+            {
+                installed = Resources.Bundled;
+                folder = self;
+                canPlay = removable = true;
+                needsRegistration = state == "update";
+            }
+            if (state == "update")
+            {
+                installed = new Release { version = "3.5.0" };
+                amount = 82929152;
+            }
+            offline = state == "offline";
+            if (state == "progress")
+            {
+                operation = new CancellationTokenSource();
+                busy = true;
+                phase = Phase.Download;
+                total = amount;
+                done = total / 3;
+            }
+            if (state == "install") folder = Machine.ProgramFolder(false);
+            if (state == "source") { custom = true; canPlay = true; }
+            RefreshState();
+            ShowInTaskbar = false;
+            Show();
+            Refresh();
+            using (var buffer = new Bitmap(Width, Height))
+            {
+                DrawToBitmap(buffer, new Rectangle(0, 0, Width, Height));
+                // WM_PRINT can supply a legacy caption that is not the OS
+                // compositor's live frame. Publish the exact client area.
+                var topLeft = PointToScreen(Point.Empty);
+                using (var client = buffer.Clone(new Rectangle(topLeft.X - Left, topLeft.Y - Top,
+                    ClientSize.Width, ClientSize.Height), buffer.PixelFormat))
+                    client.Save(file, ImageFormat.Png);
+            }
+            const int overlappedWindow = 0x00CF0000; // WS_OVERLAPPEDWINDOW
+            if ((GetWindowStyle(Handle, -16) & overlappedWindow) != overlappedWindow ||
+                FormBorderStyle != FormBorderStyle.Sizable || !ControlBox || !MaximizeBox || !MinimizeBox)
+                throw new Exception("Missing Windows title bar.");
+            if (main.Shield != (state == "install")) throw new Exception("Incorrect Windows permission hint.");
+            if (remove.Visible != (state == "installed" || state == "update" || state == "offline") ||
+                register.Visible != (state == "update")) throw new Exception("Unexpected maintenance controls.");
+            CheckLayout();
+            if (state == "installed")
+            {
+                foreach (bool de in new[] { true, false })
+                {
+                    german = de;
+                    RefreshState();
+                    CheckLayout();
+                }
+                Size start = Size;
+                WindowState = FormWindowState.Minimized;
+                Application.DoEvents();
+                if (WindowState != FormWindowState.Minimized) throw new Exception("Minimize failed");
+                WindowState = FormWindowState.Normal;
+                Application.DoEvents();
+                WindowState = FormWindowState.Maximized;
+                Application.DoEvents();
+                if (WindowState != FormWindowState.Maximized) throw new Exception("Maximize failed");
+                CheckLayout();
+                WindowState = FormWindowState.Normal;
+                Application.DoEvents();
+                if (Size != start) throw new Exception("Window did not restore its previous size");
+                foreach (var test in new[] { MinimumSize, new Size(1440, 600), new Size(950, 1140), start })
+                {
+                    Size = test;
+                    CheckLayout();
+                }
+            }
+            Console.WriteLine("{0} / {1} / {2}", state, status, main.Text);
+        }
+
+        void CheckLayout()
+        {
+            foreach (var control in new[] { main, other, locale, refresh, remove, register }.Where(c => c.Visible))
+                if (!ClientRectangle.Contains(control.Bounds) || control.Width <= 0 ||
+                    TextRenderer.MeasureText(control.Text, control.Font).Width +
+                        (control.Muted ? (int)(control.Font.Size * 2) : 0) > control.Width)
+                    throw new Exception("Clipped " + control.Text + " at " + control.Bounds + " within " + ClientRectangle + " measured " + TextRenderer.MeasureText(control.Text, control.Font));
+            if (main.Bottom > other.Top || main.Top < refresh.Bottom || refresh.Top < locale.Bottom)
+                throw new Exception("Window controls overlap.");
+        }
+    }
+
+    internal static class Tests
+    {
+        sealed class MockDownload : Transport
+        {
+            public string store;
+            public long fetched, resumed;
+            public bool interrupt, tamper;
+            protected override void Transfer(Package package, string path, long offset, Action<long> received, CancellationToken token)
+            {
+                resumed += offset;
+                var src = Path.Combine(store, package.version, package.name);
+                if (!File.Exists(src)) src = Path.Combine(store, "v" + package.version, package.name);
+                using (var input = File.OpenRead(src))
+                using (var output = new FileStream(path, FileMode.Append))
+                {
+                    if (output.Length != offset) throw new Exception("Bad resume offset");
+                    input.Position = offset;
+                    if (interrupt)
+                    {
+                        output.WriteByte((byte)input.ReadByte());
+                        throw new OperationCanceledException();
+                    }
+                    if (tamper)
+                    {
+                        input.ReadByte();
+                        output.WriteByte((byte)(File.ReadAllBytes(src)[0] ^ 1));
+                    }
+                    input.CopyTo(output);
+                    fetched += output.Length - offset;
+                    received(output.Length);
+                }
+            }
+        }
+
+        static int checks;
+        static void Expect(bool ok, string description)
+        {
+            checks++;
+            if (!ok) throw new Exception(description);
+            Console.WriteLine("OK   " + description);
+        }
+
+        static void ExpectFailure(Action action, string description)
+        {
+            bool refused = false;
+            try { action(); } catch { refused = true; }
+            Expect(refused, description);
+        }
+
+        static Installer Setup(string root, Release next, ITransport server)
+        {
+            return new Installer(root, Release.ReadInstalled(root), next, server, CancellationToken.None, (p, n, z) => {});
+        }
+
+        static bool Matches(string root, Release r)
+        {
+            return Release.ReadInstalled(root).Same(r) && r.files.All(f =>
+                Digests.FileHash(Path.Combine(root, f.name), CancellationToken.None) == f.sha);
+        }
+
+        static byte[] Ticket(string store, string version)
+        {
+            return File.ReadAllBytes(Path.Combine(store, "launcher-" + version, "WorldRaceLauncher.update"));
+        }
+
+        static string ImagePath(string store, string version)
+        {
+            return Path.Combine(store, "launcher-" + version, Release.Launcher);
+        }
+
+        static void PackageTests(string store, Release first, Release second)
+        {
+            string root = Path.Combine(store, "protected-test", "World Race");
+            string oldNumber = LauncherUpdate.Current.ToString(3);
+            var oldProof = Ticket(store, oldNumber);
+            var newer = File.ReadAllText(Path.Combine(store, "next.txt"));
+            var nextProof = Ticket(store, newer);
+            var exe = File.ReadAllBytes(ImagePath(store, newer));
+            var record = LauncherUpdate.Verify(nextProof);
+            Expect(record.Number > LauncherUpdate.Current &&
+                record.Url.EndsWith("/download/launcher-v" + newer + "/" + Release.Launcher),
+                "Separate launcher version, tag and fixed URL");
+            ExpectFailure(() => LauncherUpdate.Verify(first.Signed), "Reject game metadata on the launcher channel");
+            ExpectFailure(() => Release.Verify(nextProof), "Reject launcher metadata on the game channel");
+            var bad = nextProof.ToArray();
+            bad[0] = bad[0] == 'M' ? (byte)'B' : (byte)'M';
+            ExpectFailure(() => LauncherUpdate.Verify(bad), "Reject changed launcher signature");
+            ExpectFailure(() => LauncherUpdate.Verify(new byte[LauncherUpdate.Limit+1]), "Limit launcher metadata size");
+            var corrupt = exe.ToArray();
+            corrupt[1] ^= 32;
+            ExpectFailure(() => record.CheckBytes(corrupt), "Reject mismatched launcher bytes");
+            ExpectFailure(() => record.CheckBytes(new byte[0]), "Reject truncated download");
+            string app = Path.Combine(store, "user copy.exe");
+            File.Copy(ImagePath(store, oldNumber), app);
+            ExpectFailure(() => record.Install(app, corrupt), "Do not replace an executable with corrupt data");
+            Expect(LauncherUpdate.ImageVersion(app) == LauncherUpdate.Current, "Old EXE preserved on a failed check");
+            record.Install(app, exe);
+            Expect(LauncherUpdate.ImageVersion(app) == record.Number, "Install the signed update in a user folder");
+            ExpectFailure(() => record.Install(app, exe), "Do not update to the same launcher version");
+            ExpectFailure(() => LauncherUpdate.Verify(oldProof).Install(app, File.ReadAllBytes(ImagePath(store, oldNumber))),
+                "Refuse a launcher downgrade");
+            LauncherUpdate.Restore(app);
+            Expect(LauncherUpdate.ImageVersion(app) == LauncherUpdate.Current, "Restore after a failed restart");
+            record.Install(app, exe);
+            LauncherUpdate.RetireBackup(app);
+            Expect(!File.Exists(app + ".wrprevious"), "Remove backup after restart");
+            var common = Machine.ProgramFolder(false);
+            Expect(Machine.Same(Machine.Target(Path.GetDirectoryName(common)), common) &&
+                Machine.Same(Machine.Target(common), common) &&
+                Machine.Same(Machine.Target(Path.Combine(Path.GetPathRoot(common), "Programme")), common),
+                "Resolve Program Files and Programme to one World Race directory");
+            Machine.ValidateDirectory(Path.GetDirectoryName(common));
+            Console.WriteLine("Windows Program Files permissions accepted without writing.");
+            Expect(!Machine.Protected(store) && !Machine.Protected(common + " 2") &&
+                !Machine.Protected(Path.Combine(common, "Downloads")), "No privileged custom destinations");
+            ExpectFailure(() => Machine.Command(store, Maintenance.Game, Guid.NewGuid().ToString("N")),
+                "Never elevate an arbitrary install path");
+            var start = Machine.Command(common, Maintenance.Game, Guid.NewGuid().ToString("N"));
+            Expect(start.Verb == "runas" && start.UseShellExecute &&
+                start.Arguments.StartsWith("--machine 64 Game ") && !start.Arguments.Contains(common),
+                "Protected setup uses UAC with fixed arguments only");
+            Expect(Machine.Run(new[] { "--machine", store, "Game", Guid.NewGuid().ToString("N") }) == 2,
+                "Maintenance process rejects a path argument");
+
+            // Same two-process protocol as the Windows helper, confined to a
+            // temporary directory. Never use runas or modify Program Files in QA.
+            int updates = 0;
+            Progress report = (stage, done, all) => { ++updates; };
+            ExpectFailure(() => Send(Maintenance.Game, first.Signed, bad, report, null),
+                "System installation rejects unsigned launcher metadata");
+            Expect(!Directory.Exists(root), "Bad bootstrap does not create an installation");
+            using (var cancellation = new CancellationTokenSource())
+            {
+                bool stopped = false;
+                try
+                {
+                    Send(Maintenance.Game, first.Signed, oldProof, (phase, n, z) =>
+                    {
+                        if (phase == Phase.Download) cancellation.Cancel();
+                    }, null, cancellation.Token);
+                }
+                catch (OperationCanceledException) { stopped = true; }
+                Expect(stopped && !File.Exists(Path.Combine(root, Release.Names[0])),
+                    "Cancel the separate worker without installing partial game files");
+            }
+            Send(Maintenance.Game, first.Signed, oldProof, report, null);
+            var real = Path.Combine(root, Release.Launcher);
+            Expect(updates > 1 && Matches(root, first) &&
+                File.ReadAllBytes(real).SequenceEqual(File.ReadAllBytes(ImagePath(store, oldNumber))),
+                "Install through an isolated maintenance process and report progress");
+            Expect(Installation.Matches(root, first, CancellationToken.None, report) &&
+                !Directory.Exists(Path.Combine(root, Installation.Work)), "Verify healthy protected files read-only");
+            Send(Maintenance.Game, second.Signed, null, report, null);
+            Expect(Matches(root, second), "Update protected game with separate worker");
+            using (var file = File.OpenWrite(Path.Combine(root, Release.Names[1]))) file.WriteByte(221);
+            Expect(!Installation.Matches(root, second, CancellationToken.None, report), "Read-only scan finds damage");
+            Send(Maintenance.Game, second.Signed, null, report, null);
+            Expect(Matches(root, second), "Repair protected installation");
+            string work = Path.Combine(root, Installation.Work);
+            Directory.CreateDirectory(work);
+            string engine = Path.Combine(root, Release.Names[0]);
+            File.WriteAllText(Path.Combine(work, Installation.Journal), "1WorldRace.exe\n");
+            File.Move(engine, Path.Combine(work, "WorldRace.exe.bak"));
+            File.WriteAllText(engine, "interrupted");
+            Send(Maintenance.Recover, null, null, report, null);
+            Expect(!Installation.Pending(root) && Matches(root, second), "Restore interrupted protected installation");
+            ExpectFailure(() => Send(Maintenance.Launcher, nextProof, corrupt, report, null),
+                "Installer verifies signed executable again");
+            ExpectFailure(() => Send(Maintenance.Launcher, nextProof, exe, report,
+                () => { throw new IOException("Simulated restart failure"); }), "Simulate launch failure after swap");
+            for (int i = 0; i < 80 && File.Exists(real + ".wrprevious"); i++) Thread.Sleep(50);
+            Expect(LauncherUpdate.ImageVersion(real) == LauncherUpdate.Current, "Worker rolls back an unconfirmed restart");
+            bool restarted = false;
+            Send(Maintenance.Launcher, nextProof, exe, report, () => { restarted = true; });
+            Expect(restarted && LauncherUpdate.ImageVersion(real) == record.Number && Matches(root, second),
+                "Only the original process starts the new launcher and game files stay intact");
+            var commonApp = new WindowsInstall(root);
+            using (var key = commonApp.Hive.OpenSubKey(commonApp.Key))
+                Expect(commonApp.Owns(key) && (string)key.GetValue("DisplayVersion") == second.version &&
+                    commonApp.Common && commonApp.IsOurLink(commonApp.Link(false)),
+                    "Machine installation has one matching entry and shortcut after patch and repair");
+            ExpectFailure(() => Send(Maintenance.Uninstall, nextProof, null, report, null),
+                "Refuse paths or extra payload in machine removal");
+            Expect(commonApp.Registered && File.Exists(real), "Refused removal leaves the game registered");
+            commonApp.Unregister();
+            File.Copy(ImagePath(store, "1.0.2"), commonApp.Launcher, true);
+            ExpectFailure(() => commonApp.Register(), "Do not register a launcher that cannot uninstall");
+            ExpectFailure(() => Send(Maintenance.Register, null, bad, report, null),
+                "Refuse unsigned replacement when registering an older installation");
+            Expect(!commonApp.Registered && WindowsInstall.NeedsLauncher(commonApp.Launcher),
+                "Keep older installation untouched on failed verification");
+            Send(Maintenance.Register, null, oldProof, report, null);
+            Expect(LauncherUpdate.ImageVersion(commonApp.Launcher) == LauncherUpdate.Current,
+                "Upgrade an early launcher before adding the uninstall command");
+            Send(Maintenance.Register, null, null, report, null);
+            Expect(commonApp.Registered, "Register an earlier protected installation without a download");
+            Send(Maintenance.Uninstall, null, null, report, null);
+            Expect(!Directory.Exists(root) && !commonApp.Registered && !File.Exists(commonApp.Link(false)),
+                "Uninstall machine fixture and shortcut from the dedicated worker");
+        }
+
+        static void WindowsTests(string store, Release first, ITransport server)
+        {
+            string root = Path.Combine(store, "User (Ä & Ö) 'files'", "World Race");
+            string oldNumber = LauncherUpdate.Current.ToString(3);
+            var app = new WindowsInstall(root);
+            Expect(!WindowsInstall.Supported(store) && !WindowsInstall.Supported(WindowsInstall.Profile),
+                "Only a dedicated game folder can be registered");
+            ExpectFailure(() => Removal.Game(root), "No removal without an installation or signed receipt");
+            Setup(root, first, server).Run();
+            File.Copy(ImagePath(store, oldNumber), app.Launcher);
+            string personal = Path.Combine(root, "Keep my screenshots.txt");
+            File.WriteAllText(personal, "unchanged");
+            string profile = WindowsInstall.Profile;
+            Directory.CreateDirectory(Path.Combine(profile, "Graphics26", "cache"));
+            string option = Path.Combine(profile, "world-race-options.cfg");
+            File.WriteAllText(option, "language=\"en\"");
+            File.WriteAllText(Path.Combine(profile, "world-race-1.0.0.cfg"), "player");
+            File.WriteAllText(Path.Combine(profile, "Graphics26", "cache", "data"), "world");
+            string neighbor = Path.Combine(Path.GetDirectoryName(profile), "another game.cfg");
+            File.WriteAllText(neighbor, "keep");
+            string work = Path.Combine(root, Installation.Work);
+            Directory.CreateDirectory(work);
+            string part = Path.Combine(work, new string('a',64)+".wrpart");
+            File.WriteAllText(part, "interrupted download");
+            File.WriteAllText(Path.Combine(work, "pending.tmp"), "stale");
+            File.WriteAllText(app.Launcher + ".wrprevious", "last copy");
+            string stray = Path.Combine(work, "notes.txt");
+            File.WriteAllText(stray, "keep");
+            app.Register();
+            app.Register();
+            using (var key = app.Hive.OpenSubKey(app.Key))
+                Expect(app.Owns(key) && !app.Common && (string)key.GetValue("DisplayName") == "World Race" &&
+                    (string)key.GetValue("DisplayVersion") == first.version &&
+                    (int)key.GetValue("EstimatedSize") >= first.files.Sum(f => f.size)/1024 &&
+                    (string)key.GetValue("UninstallString") == "\"" + app.Launcher + "\" --uninstall" &&
+                    (int)key.GetValue("NoRepair") == 1 && (int)key.GetValue("NoModify") == 1,
+                    "Windows details use game version and size, quoted installed launcher and interactive uninstall");
+            Expect(app.IsOurLink(app.Link(false)) && !File.Exists(app.Link(true)),
+                "Start menu points to installed copy and repeated registration does not duplicate it");
+            using (File.OpenRead(Path.Combine(root, Release.Names[1])))
+                ExpectFailure(() => Removal.Game(root), "Locked game files prevent partial uninstall");
+            Expect(app.Registered && File.Exists(app.Launcher) && Matches(root, first),
+                "Blocked uninstall keeps Windows registration and all game files");
+            using (File.OpenRead(option))
+                ExpectFailure(() => Removal.Profile(true), "Locked settings stop profile deletion");
+            Removal.Profile(false);
+            Expect(File.Exists(option) && File.Exists(neighbor), "Preflight never deletes settings");
+            File.WriteAllText(Path.Combine(root, Release.Manifest), "broken");
+            Removal.Game(root);
+            Expect(!app.Registered && !File.Exists(app.Link(false)) && !File.Exists(app.Launcher) &&
+                !File.Exists(app.Launcher + ".wrprevious") && !File.Exists(part) &&
+                Installation.Names.All(n => !File.Exists(Path.Combine(root,n))),
+                "Remove registered game, launcher and interrupted download even with a damaged receipt");
+            Expect(File.Exists(option) && File.ReadAllText(personal) == "unchanged" && File.Exists(stray),
+                "Keep settings by default and do not remove other files inside the install folder");
+            Removal.Profile(true);
+            Expect(!Directory.Exists(profile) && File.ReadAllText(neighbor) == "keep",
+                "Opt-in clears this player's versions, options and caches only");
+
+            // The test runner launches a second instance from its own disposable
+            // installation. This exercises the Windows image lock, not a mock.
+            string live = Path.Combine(store, "running-test", "World Race");
+            var running = new WindowsInstall(live);
+            Setup(live, first, server).Run();
+            File.Copy(ImagePath(store, oldNumber), running.Launcher);
+            running.Register();
+            File.Copy(Assembly.GetExecutingAssembly().Location, running.Launcher, true);
+            using (var worker = Process.Start(new ProcessStartInfo(running.Launcher, "remove-running-fixture")
+                { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = live }))
+                Expect(worker.WaitForExit(30000) && worker.ExitCode == 0,
+                    "Uninstall from the running copy without UAC or a second visible window");
+            for (int i = 0; i < 150 && Directory.Exists(live); ++i) Thread.Sleep(100);
+            Expect(!Directory.Exists(live) && !running.Registered && !File.Exists(running.Link(false)),
+                "Locked launcher image and empty installation folder disappear after exit");
+        }
+
+        static void Send(Maintenance action, byte[] proof, byte[] image, Progress progress, Action restart,
+            CancellationToken token = default(CancellationToken))
+        {
+            string id = Guid.NewGuid().ToString("N");
+            var command = new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, "worker-test " + id + " " + action)
+                { UseShellExecute = false, CreateNoWindow = true };
+            Machine.Exchange(command, id, proof, image, token, progress, restart);
+        }
+
+        static int Simulate(string id, Maintenance action)
+        {
+            var store = AppDomain.CurrentDomain.BaseDirectory;
+            var root = Path.Combine(store, "protected-test", "World Race");
+            return Machine.Worker(id, root, action, new MockDownload { store = store },
+                action == Maintenance.Launcher ? Path.Combine(root, Release.Launcher) :
+                    ImagePath(store, LauncherUpdate.Current.ToString(3)));
+        }
+
+        static void Cycle(string store)
+        {
+            var root = Path.Combine(store, "offline-test");
+            if (Directory.Exists(root)) throw new IOException("Use a new empty QA directory");
+            var server = new MockDownload { store = store };
+            var first = Release.ReadInstalled(Path.Combine(store, "1.0.0"));
+            var second = Release.ReadInstalled(Path.Combine(store, "1.0.1"));
+            var broken = first.Signed.ToArray();
+            broken[60] = (byte)(broken[60] == 'M' ? 'B' : 'M');
+            ExpectFailure(() => Release.Verify(broken), "Reject a changed manifest signature");
+            server.interrupt = true;
+            ExpectFailure(() => Setup(root, first, server).Run(), "Interrupt the first download");
+            Expect(!File.Exists(Path.Combine(root, "WorldRace.exe")), "No partial game at destination");
+            server.interrupt = false;
+            Setup(root, first, server).Run();
+            Expect(server.resumed == 1 && Matches(root, first), "Resume and verify the full base game");
+            server.tamper = true;
+            ExpectFailure(() => Setup(root, second, server).Run(), "Reject altered payload");
+            Expect(Matches(root, first), "Downloading corrupt bytes cannot modify an installed game");
+            server.tamper = false;
+            var patch = Setup(root, second, server);
+            long expected = second.packages.Where(p => p.version == second.version).Sum(p => p.size);
+            Expect(expected == patch.Estimate && expected < first.packages.Sum(p => p.size), "Patch downloads changed blocks only");
+            using (var locked = File.Open(Path.Combine(root, "Licenses.txt"), FileMode.Open, FileAccess.Read, FileShare.Read))
+                ExpectFailure(() => patch.Run(), "Simulate a locked last file during the file swap");
+            Expect(Matches(root, first), "Roll back previous replacements after a failed swap");
+            server.fetched = 0;
+            Setup(root, second, server).Run();
+            Expect(Matches(root, second) && server.fetched == 0, "Retry from the verified cache");
+            ExpectFailure(() => Setup(root, first, server).Run(), "Refuse a downgrade");
+            string work = Path.Combine(root, Installation.Work);
+            Directory.CreateDirectory(work);
+            string engine = Path.Combine(root, Release.Names[0]);
+            File.WriteAllText(Path.Combine(work, Installation.Journal), "1WorldRace.exe\n");
+            File.Move(engine, Path.Combine(work, "WorldRace.exe.bak"));
+            File.WriteAllText(engine, "interrupted");
+            Installation.Recover(root);
+            Expect(Matches(root, second), "Recover on next start after an interrupted transaction");
+            using (var corrupt = File.OpenWrite(Path.Combine(root, "WorldRace.pck"))) corrupt.WriteByte(221);
+            Expect(!Matches(root, second), "Detect damage to local data");
+            Setup(root, second, server).Run();
+            Expect(Matches(root, second), "Repair corrupted data");
+            server.fetched = 0;
+            Setup(root, second, server).Run();
+            Expect(server.fetched == 0, "Verifying a healthy install transfers no data");
+            var fresh = Path.Combine(store, "late-join");
+            Setup(fresh, second, server).Run();
+            Expect(Matches(fresh, second), "A new player installs directly from the patch release");
+            var custom = Path.Combine(store, "local");
+            Directory.CreateDirectory(custom);
+            File.WriteAllText(Path.Combine(custom, "WorldRace.exe"), "my build");
+            ExpectFailure(() => Setup(custom, first, server).Run(), "Do not replace an unmanaged local build");
+            var sandbox = new[] { "protected-test", "User (Ä & Ö) 'files'", "running-test" }
+                .Select(p => new WindowsInstall(Path.Combine(store, p, "World Race"))).ToArray();
+            try
+            {
+                PackageTests(store, first, second);
+                WindowsTests(store, first, server);
+            }
+            finally
+            {
+                foreach (var app in sandbox) app.Unregister();
+            }
+            Console.WriteLine("Verified " + checks + " launcher checks, 0 failures");
+        }
+
+        public static int Run(string[] args)
+        {
+            try
+            {
+                if ((args.Length == 2 || args.Length == 3) && args[0] == "preview")
+                {
+                    var log = new StreamWriter(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "preview.log"));
+                    log.AutoFlush = true;
+                    Console.SetOut(log);
+                    Console.SetError(log);
+                    // Exercise the same Close + Dispose sequence as Program.Main.
+                    // This test runs only on the private preview desktop.
+                    using (var window = new Window())
+                    {
+                        window.ShowInTaskbar = false;
+                        window.Shown += delegate { window.BeginInvoke(new Action(window.Close)); };
+                        Application.Run(window);
+                        Expect(window.IsDisposed, "Closing the launcher releases the form");
+                    }
+                    Console.WriteLine("Launcher closed without an exception.");
+                    foreach (var de in new[] { false, true })
+                    using (var confirm = new RemoveDialog(Path.Combine(args[1], "World Race"), de))
+                    {
+                        confirm.ShowInTaskbar = false;
+                        confirm.Show();
+                        confirm.Refresh();
+                        var choice = confirm.Controls.OfType<CheckBox>().Single();
+                        Expect(!confirm.RemoveSaves && confirm.AcceptButton == confirm.CancelButton &&
+                            confirm.FormBorderStyle == FormBorderStyle.FixedDialog && choice.Text.Contains(de ? "Spielstände" : "saved games"),
+                            "Uninstall requires confirmation, keeps saves by default and identifies the affected profile");
+                        choice.Checked = de;
+                        using (var buffer = new Bitmap(confirm.Width, confirm.Height))
+                        {
+                            confirm.DrawToBitmap(buffer, new Rectangle(0,0,buffer.Width,buffer.Height));
+                            buffer.Save(Path.Combine(args[1], de ? "uninstall-de.png" : "uninstall.png"), ImageFormat.Png);
+                        }
+                        ((Button)confirm.CancelButton).PerformClick();
+                        Expect(confirm.DialogResult == DialogResult.Cancel, "Cancel is the safe default");
+                        confirm.Close();
+                    }
+                    if (args.Length == 3)
+                        using (var probe = new Window()) probe.CheckOccupiedFolder(args[2]);
+                    foreach (var state in new[] { "installed", "update", "offline", "install", "progress", "source" })
+                        using (var window = new Window())
+                            window.Preview(Path.Combine(args[1], state + ".png"), state,
+                                state == "update" || state == "install" || state == "source");
+                }
+                else if (args.Length == 1 && args[0] == "remove-running-fixture")
+                {
+                    var app = new WindowsInstall(Path.Combine(WindowsInstall.TestBase, "running-test", "World Race"));
+                    if (!app.Registered || !Machine.Same(Application.ExecutablePath, app.Launcher)) return 2;
+                    Removal.Game(app.Root);
+                }
+                else if (args.Length == 3 && args[0] == "worker-test")
+                    return Simulate(args[1], (Maintenance)Enum.Parse(typeof(Maintenance), args[2]));
+                else if (args.Length == 2 && args[0] == "cycle") Cycle(args[1]);
+                else if (args.Length == 2 && args[0] == "live")
+                {
+                    var remote = Transport.Latest(CancellationToken.None);
+                    if (Directory.Exists(args[1])) throw new IOException("Use a clean target");
+                    Console.WriteLine("Latest: " + remote.version);
+                    var setup = new Installer(args[1], null, remote, new Transport(), CancellationToken.None,
+                        (phase, done, total) => { if (done == total || (done % 67108864) < 262144) Console.WriteLine("{0}  {1} / {2}", phase, done, total); });
+                    setup.Run();
+                    Expect(Matches(args[1], remote), "Downloaded public game equals signed release");
+                }
+                else if (args.Length == 3 && args[0] == "verify-release")
+                {
+                    var signed = Release.ReadInstalled(args[1]);
+                    if (Directory.Exists(args[2])) throw new IOException("Use a clean target");
+                    Setup(args[2], signed, new MockDownload { store = Path.GetDirectoryName(Path.GetFullPath(args[1])) }).Run();
+                    Expect(Matches(args[2], signed), "The staged game matches the signed version");
+                }
+                else if (args.Length == 1 && args[0] == "check-launcher")
+                {
+                    var current = LauncherUpdate.Latest(CancellationToken.None);
+                    if (current.Number != LauncherUpdate.Current)
+                        throw new InvalidDataException("Channel does not match this launcher source version.");
+                    var content = Transport.Download(current.Url, current.size, 30000, CancellationToken.None);
+                    current.CheckBytes(content);
+                    string proof = current.Url.Substring(0, current.Url.LastIndexOf('/')+1) + "WorldRaceLauncher.update";
+                    var releaseProof = Transport.Download(proof, LauncherUpdate.Limit, 10000, CancellationToken.None);
+                    Expect(releaseProof.SequenceEqual(current.Signed), "Signed release matches the public launcher channel");
+                    Console.WriteLine("Verified public launcher {0}, SHA-256 {1}", current.version, current.sha);
+                }
+                else if (args.Length == 1 && args[0] == "check")
+                    Console.WriteLine("Current public version: " + Transport.Latest(CancellationToken.None).version);
+                else throw new ArgumentException("Expected a test action and its directory.");
+                return 0;
+            }
+            catch (Exception ex) { Console.Error.WriteLine(ex.ToString()); return 1; }
+        }
+    }
+}
+#endif

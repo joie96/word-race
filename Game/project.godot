@@ -1,0 +1,44 @@
+config_version=5
+
+[application]
+config/name="World Race"
+config/use_custom_user_dir.windows.release=true
+config/custom_user_dir_name.windows.release="Godot/app_userdata/World Race/Graphics26"
+config/icon="res://assets/WorldRace.png"
+config/windows_native_icon="res://assets/WorldRace.ico"
+config/version="3.7.0"
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0.018, 0.049, 0.11, 1)
+run/main_scene="res://menu/menu.tscn"
+run/flush_stdout_on_print=true
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/mode=2
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[physics]
+common/physics_ticks_per_second=120
+common/max_physics_steps_per_frame=12
+
+[rendering]
+anti_aliasing/quality/msaa_3d=2
+renderer/rendering_method="forward_plus"
+rendering_device/driver.windows="d3d12"
+rendering_device/fallback_to_vulkan=true
+reflections/sky_reflections/texture_array_reflections=false
+environment/glow/upscale_mode=0
+shader_compiler/shader_cache/strip_debug.release=false
+limits/global_shader_variables/buffer_size=262144
+
+[shader_globals]
+chase_eyes={
+"type": "mat4",
+"value": Projection(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+foliage_lenses={
+"type": "mat4",
+"value": Projection(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}

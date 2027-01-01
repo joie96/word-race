@@ -1,0 +1,4 @@
+asset,artist,source,license,url,sha256,bytes,channel,file
+ice,tevy,https://tevy.dev/materials/ice,CC0-1.0,https://tevy.dev/materials/ice/v1/color-2k.ktx2,a7894d8794dfd5ccc42f11894c7de17694470867e5ec2a434c958a55fc97e7e0,888044,color,Art/Environment/Specimens/ice-color-2k.ktx2
+ice,tevy,https://tevy.dev/materials/ice,CC0-1.0,https://tevy.dev/materials/ice/v1/normal-2k.ktx2,5ab23acaeb07a263d6331f2556be3b8c71138ef74a69b7fcbf394f3670a6fd8a,2176581,normal,Art/Environment/Specimens/ice-normal-2k.ktx2
+ice,tevy,https://tevy.dev/materials/ice,CC0-1.0,https://tevy.dev/materials/ice/v1/orm-2k.ktx2,afed8878bdaf8d8e47db2a5b146bd3c349e2ea185dd7f2dd6c25324d71fb86a0,1838849,orm,Art/Environment/Specimens/ice-orm-2k.ktx2

@@ -1,0 +1,65 @@
+# Cue | track title | bpm, structure, MIDI tonic, mode, harmony, groove, lead, backing | main phrase | answer
+# The two four-bar phrases use eighths, relative scale degrees 0-9, holds (-) and rests (.).
+# Clouds. Open chords, high piano, brass lifts and tapped strings.
+wvc1|Downtown Lift|124 MVRBMC 59 M 05234160 disco rhodes brass|4-.76245 6.42-12- 30.23-21 6-4-..24|.67-8-74 5.2-0-.1 24.62.45 15-2-4--
+ww05|Runway 05|147 PMTRBFC 55 x 03462304 garage piano pluck|24.6-472 .640.1-3 5.734-65 3-210--.|7.46.437 8-7.543- 124-.412 .6-5.3-2
+ww08|Eye Wall|174 TMRVBTCF 57 d 00563416 sparks strings pulse|0-73.4.6 .02.4354 2---167. 654-012.|410.7-54 32.0..46 6.78-6-4 045-721-
+ww09|Skyhook|158 MBCVRTMF 62 l 04215346 breaks horn twang|6.738-62 7-42.6-1 35.42.67 1-3.5.7-|2.4.23-1 016-.673 25.76-21 .014.75-
+ww10|Last Light Express|150 RVMPTBC 60 M 50345024 trance piano strings|75-.421. 02.467-8 9-875-32 1-2454-6|5-.7-612 37.6.23- 4.7-685- 35.02.1-
+# Desert. Bent reeds and plucked strings, but a different centre of gravity on each course.
+ss03|Long Shadows|122 PMPVRF 57 f 01050410 swing oud organ|0.144-31 0-15.470 1.034-01 4-310-1.|.34.4156 74-1-0-- 04.501-3 2-1.310-
+sed2|Painted Sun|155 MRVBTCF 56 h 05400241 train reed power|471-0147 6.41.245 4-316.42 13..7-6-|0-2164.2 .1-414.6 57.64102 0-324---
+ss07|Palm Court|134 RVMBCF 60 d 03650263 latino flute koto|4..7.5-2 3.40512. 4-78.624 3.5.204-|2-47.6-0 .3-20671 47.40-65 32..1-34
+ss09|Red Eclipse|171 MRPVFBTC 59 p 01036510 liquid koto strings|01.4170. 612.5-01 47-3.261 .437-65-|3-6.251. .102-36- 420.76-5 3.104.1-
+ss10|Scarabs at Midnight|146 TVMRBFC 55 f 00150410 steel reed brass|4-46.1.7 73.014-5 64-1.032 10.43470|07.01.4- 3.54.37- 4.10-431 565-4.1-
+# Ocean. Echoes and a rounded low register connect the surf, lagoon and abyss.
+uu03|Whitecaps|139 VMRTBC 57 M 00145234 skate twang organ|04-.274. 589.75-4 .20.14-6 7--4.2--|4-.6.753 216..02. 4-678-4. 5.321--.
+usc1|Meridian Lights|127 PMRVBC 60 d 24560231 house rhodes silk|5-67..9- .25-387- 4-2610-3 .54.672-|6.89.784 7--5345- 7.24-535 6.789---
+uu05|Hydrofoil|163 MCTVRBFC 56 x 06034613 breaks kalimba brass|42..4-6. 74-261-2 7.4-0.64 213..4-6|5..4.257 45.3-456 26.057-4 3---1467
+uu09|Current Split|148 RBPTVCM 58 m 35406103 dubby glass flute|2.4--765 .3-4...2 0--3.6-5 4-26.32-|.10-7-65 3.4.72-0 .41235.6 7--4.567
+uu10|Sounding the Dark|179 PMVRTBCMF 55 p 01065410 rush horn prism|0---.437 8-7--5.4 3.1..34- 67-51--.|1.07.104 .6734-01 30.6107- 3.14-61-
+# Jungle. Wood, hand percussion and short brass against a different bass line.
+jj03|River Taxi|131 RVMCPB 59 d 03261540 funk bamboo piano|242.5-42 .4-05.43 67-424.5 0.147.2-|70.62-4. .254760- .56-.120 227.540-
+jvj1|Roots & Rivers|146 PVMBTRF 56 m 00532604 swing flute strings|2--.357- 846-3.52 ..0-2567 4.32-40-|.7036454 .782-310 2.45.670 137-324-
+jj08|Vine Whip|140 MRCTBF 60 x 30605213 garage brass oud|0.03.406 .7.76-34 2..6.52. 7--5.432|2.00.5-4 1.67.5-. 34.54.37 6532..45
+jj09|Rain Call|169 TMBRVCFM 58 m 50630135 toms horn kalimba|6--7.459 8-7-4..0 3-521-4. 5.78-654|.205-423 5.47-10. 4-365127 65.247-4
+jj10|Chase the Canopy|176 PMRFVBTC 55 d 06233051 chase bamboo power|034.7243 692.4-01 .45.234. 1470..12|.4216.47 9.73.156 76.20174 04.16-20
+# Ice. Cut glass, fluttering harmonics and phrases in long bowed notes.
+ee03|Prismatic Run|129 MRBPTC 62 M 50125430 disco glass piano|705..24. 3064.02. 534.216- 420.7--.|.789.754 536.5-42 751-3.24 2.34-1-0
+ee04|Supply Lines|145 VPMRBCF 59 m 00430526 steel pulse bell|042..470 1.50-6-2 04.02431 5.3-1467|.241.573 6-.27350 32.53.0- 1.4.26--
+eic1|Overnight|151 PMCBRFT 55 l 40325401 synth piano rhodes|2---4.67 74.4-10- .60.0246 4--12-03|4.7.84-7 021.6474 5--421-2 .36.245-
+ee06|Twin Facets|162 TVMRFBCT 58 m 35600354 orbit koto brass|012.40-3 .4.0652. 4.07.468 542.2014|7.47.278 5.3143-6 5-24.76- 3.017-01
+ee10|No Heat Left|173 MVRBTFCM 57 h 10455014 sparks strings glass|7--4.671 3-24-61. 0--436-7 86.4201-|2.310-46 743-21.7 643.2-47 8-760.17
+# Canyon. Guitar bends, machine syncopation and metallic reflections.
+cc02|Copper County|136 VRMPBF 55 x 00304630 train twang piano|004.6.70 .2-3464- 3-0145.4 621-046-|3-20.47- 62.30.52 4.60.473 31.024-2
+cc06|Breaker Box|154 TMVBRCF 60 d 06200031 tech pulse koto|07.42370 .67.5103 5.67.432 017.421-|40.24.20 5671--4. .1360.14 0-514-02
+cc07|Garnet Road|164 MCVPRBTF 57 M 05340241 skate brass twang|0.257--4 9-75.2-0 4.2176-4 3-4.521-|6--432.5 76.245.2 01.2.3-7 8-7-4257
+cc09|Phase Angle|142 RMPVTCB 56 l 01461403 synth laser strings|07-8.432 .3456-47 .10.7-8- 6.10-274|6.4514.0 21.35-17 426.4147 3-2.7.54
+cc10|Live Reactor|168 MVTRCBFV 59 m 02410546 heavy horn power|0---.064 2-1.42-3 5---6431 0.240764|.420.146 6-4102-4 247-6.57 6--41.04
+# Space. Wide electronic registers, from the broken pulse to a climbing arp.
+osp2|Signal Beacon|132 PTRMVF 60 M 02405341 orbit glass pluck|4.7.86-4 1.24.3-2 57.42-14 .27.8-67|2.4-6127 4.9--74. 3-52.416 27.01-42
+oo06|Parhelion|159 MCPTVRBF 55 l 01052413 trance brass organ|6---7853 4.231-02 5--168-- 9.76534-|432-125. 1.4.6527 873.414. 1.7-6214
+oo07|Outside Gravity|126 RVBPMC 58 d 25410365 dubby prism piano|.6-34.07 54-3.1.. 2.67-8-1 35.4-06-|1--3.2.0 .375.673 2--63.47 2.76...4
+oo08|Dark Star Engine|166 TCMRVBFT 59 h 01054456 chase saw bell|0.1.46-5 10.3762. 4-017.46 5.634-12|4-0107.5 67.46.71 ..173.54 1.50604-
+oo09|DNA Pulse|149 MTRBCFV 61 p 60105410 breaks pulse glass|401446.5 743.01.4 107.5421 0.63-74.|2.17.14- 4-6.310- 52.014-6 .74-3.01
+# Volcano. Low strings, hammered metal, wide electric instruments.
+vv03|Spark Plug|128 PMBRFC 57 d 03560361 toms horn organ|4-4.276- 1.32-024 .346-345 3-1420..|.425.374 .25-61.3 7-35.641 2.316-04
+vv04|Cutback Devil|156 TMRVPTCF 55 x 06033420 rally power piano|002.4.06 3-014-60 312.4637 46--.320|470.6302 47.40.31 5--434.0 .36.0471
+vom1|In the Ashes|141 VBCMTRF 60 m 56013546 dusk silk grit|4--521.5 0---6.42 7-4.6.37 8--57-21|.3-425.4 753-4.24 .1.35-6. 2--7.416
+vv07|Redline Fissure|171 VMPTFCRM 58 p 01310610 rush laser power|41.044.2 3.410760 14.17034 .6045071|014-3.04 670.213- 7.614.70 .310-616
+vv10|Mouth of Fire|164 MRFBVTCM 56 h 05014340 drive strings brass|7--656.4 246.7-31 45.34--6 .104607-|10246.57 467-50.4 6.310-17 7-464.01
+# Highway 35. Each classic has a second race cue with an electric lead or rhythm part.
+hsp2|Blue Satellite|156 MVPTRCF 58 l 14050341 tech saw piano|3.45--72 1.0324.6 7--53467 81..72-1|7.654.84 25-41.3- 01.2.6-5 8.641.70
+hvc1|Downdraft|164 PTRVCMBF 55 M 05420135 chase brass pulse|4--.205. 2464.751 23.74.50 4-5.3-24|0-21.42. 46.7.624 9-74.350 .136-402
+hclng|Prototype|128 MBCVRF 60 m 00061460 funk twang organ|04.25-03 .72.6.10 30.4072. .621.403|6.42-403 56..07-2 34.634.0 .4204-36
+hsp1|Burn to Orbit|151 VRMBFCM 57 d 03560136 rally laser power|0.753--1 2376.423 410.76.4 .207-.36|31.24.37 75--631. .54.672- 741.0-21
+hom1|Hot Metal|166 TCMRVBFR 58 p 01460310 steel brass strings|31.063.0 1-47.46- 7.307160 14-043-7|6-1.3041 .32701-6 7.8.4513 4101--30
+hvj2|Center of the Green|144 PMRVFCB 57 x 31650423 latino twang koto|4..36740 3-271.65 7.40.2-0 5.230.4-|7-.40.13 4.65..21 26.4-0.7 34.26-47
+hsc2|Drop to Blue|136 RMVBCF 56 m 06413506 synth flute piano|.3-54.61 2-4-7.63 410.6--7 534.1.40|4-1540.3 .426-135 9.73.462 1-0.4.73
+hed1|Sand Rail|152 RMPCFTV 62 p 01365140 breaks power oud|3071..40 .13.20.1 0401467. 4-10.0-3|7.13-410 .47.3640 57.431.0 1406-1.4
+hic2|Crack in the Sky|142 MTRBPCM 58 d 14250130 house glass strings|4-067-8. 9-5.3.74 2--146.5 .2741-56|0.347-43 1574.5-2 0-6734.. 5-7.24-1
+hom2|Molten Twist|147 PRBTMFC 56 h 40305641 trance organ power|0--24--6 7-5-.430 .51.6-71 54.610-3|4.7.6040 237-416- 6420.764 .513.6-4
+hed2|Royal Convoy|133 RMBVCF 59 f 00104053 heavy oud horn|024-6-10 4-671.30 54..1623 0-134-76|4-0570.1 630.4156 .30734.7 62043.10
+hsc1|Slipstream City|178 PVRMFTBC 57 d 02341506 sparks rhodes saw|7022.413 .541-730 21.64.73 245-420.|4.23560- 7024.653 52.76204 74.315-.
+hic1|Icebound Express|151 MFRPBTM 61 M 25400314 train horn koto|.24572-4 .62.47-5 236-.574 8764-21.|5-40.67- 241.5.72 1.45-421 35-610.7
+hvj1|Jungle Redline|165 VRCTMBFM 55 m 00324065 drive flute power|635.1234 5--20.42 .36.743- 5426.7-5|40.6-436 72514.37 2.6-3102 4.76-520

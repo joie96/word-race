@@ -1,0 +1,51 @@
+# Two existing camera views per track. Forks are always listed left, then right.
+# key | type | image A | label A | image B | label B
+w04|scene|Cloud-Eight.jpg|Departure Hall|Cloud-Eight-3.jpg|Under the Elevated Track
+w05|scene|Cumulus-Cut-2.jpg|First Ramp|Cumulus-Cut-3.jpg|Second Ramp
+w06|fork|Stormline-4.jpg|Weather Station|Stormline-3.jpg|Freight Yard
+w08|scene|Cyclone-Row.jpg|At the Lightning Rod|Cyclone-Row-3.jpg|At the Plasma Arc
+w09|scene|Freefall-3.jpg|Loading Bridge|Freefall-4.jpg|Glass Track
+w10|scene|Ember-Skyline.jpg|Stormline|Ember-Skyline-3.jpg|Above the Clouds
+u03|scene|Crest-Rider-2.jpg|Tube Crossing|Crest-Rider-3.jpg|Vertical Hairpin
+u04|scene|Lost-Lagoon-2.jpg|Waterline|Lost-Lagoon-4.jpg|Tube Crossing
+u05|scene|Riptide-Run.jpg|Left Ramp|Riptide-Run-3.jpg|Right Ramp
+u06|fork|Kraken-Coil-5.jpg|Harbor|Kraken-Coil-6.jpg|Deep Sea
+u09|scene|Tidal-Spin-2.jpg|At the Climb|Tidal-Spin-3.jpg|By the Kraken
+u10|scene|Pressure-Point-2.jpg|Airport Spiral|Pressure-Point-3.jpg|Deep Sea
+e03|scene|Quartz-Gorge.jpg|Under the Bridge|Quartz-Gorge-2.jpg|Above the Approach
+e04|scene|Outpost-Zero-2.jpg|Valley Descent|Outpost-Zero-3.jpg|Second Vertical Hairpin
+e05|scene|Floe Splitter.jpg|Ice Cave|Floe Splitter-3.jpg|Lake Jump
+e06|fork|Twin-Summit-Grotto.jpg|Crevasse|Twin-Summit-5.jpg|Gondolas on the Ridge
+e07|scene|Borealis-Bay.jpg|Drop into the Spiral|Borealis-Bay-Ice.jpg|Ice Palace
+e10|scene|Deep-Freeze.jpg|Pressure Gate|Deep-Freeze-2.jpg|Crystal Dome
+s03|scene|Monolith-Mile.jpg|At the Gate|Monolith-Mile-2.jpg|Under the Bridge
+s04|fork|Nile-Skyline.jpg|Royal Crypt|Nile-Skyline-5.jpg|Oasis Road
+s05|scene|Solar-Eye.jpg|Three-Way Fork|Solar-Eye-3.jpg|Temple Descent
+s07|scene|Sentinel-Vale.jpg|Right Ramp|Sentinel-Vale-2.jpg|Left Ramp
+s09|scene|Solar-Veil.jpg|Twilight Gate|Solar-Veil-3.jpg|High Route
+s10|scene|Tomb-of-Kings-2.jpg|Throne Room|Tomb-of-Kings-3.jpg|Before the Pyramids
+j03|scene|Verdant-Delta-2.jpg|Above the Blooms|Verdant-Delta-3.jpg|By the T. rex
+j04|fork|Crown-Chase-5.jpg|Treetops|Crown-Chase-6.jpg|Aerial Roots
+j06|scene|Canopy-Clash.jpg|Above the Clearing|Canopy-Clash-3.jpg|Under the Elevated Track
+j08|scene|Vine-Whiplash-2.jpg|Above the Canopy|Vine-Whiplash-3.jpg|Among the Blooms
+j09|scene|Roaring-Falls.jpg|Waterfalls|Roaring-Falls-2.jpg|Hall of Thunder
+j10|scene|Raptor-Rush-3.jpg|At the Banked Turn|Raptor-Rush-4.jpg|Dinosaur Jump
+o05|scene|Drift-Zero.jpg|Above the Return Lane|Drift-Zero-2.jpg|Zero Point Airlock
+o06|fork|Binary-Blaze-2.jpg|Sun Deck|Binary-Blaze-3.jpg|Shadow Side
+o07|scene|Halo-Circuit.jpg|Under the Ring|Halo-Circuit-3.jpg|Above the Ring
+o08|scene|Gravity-Sink-2.jpg|Wall Ride|Gravity-Sink-3.jpg|Jump Platform
+o09|scene|Spiral-Pair.jpg|Mirror Airlock|Spiral-Pair-2.jpg|Above the Bend
+o10|scene|Void-Edge-2.jpg|Escape Shaft|Void-Edge-3.jpg|Asteroid Field
+v03|scene|Ashen-Ridge.jpg|By the Ore Hauler|Ashen-Ridge-2.jpg|High Pass
+v04|scene|Inferno-Pass-3.jpg|Steel Viaduct|Inferno-Pass-5.jpg|Haze Basin
+v05|fork|Molten-Mill.jpg|Magma Chamber|Molten-Mill-3.jpg|Rolling Mill
+v06|scene|Razorback.jpg|Tunnel End|Razorback-3.jpg|Between Decks
+v07|scene|Cinder-Coil.jpg|In the Lava Basin|Cinder-Coil-2.jpg|By the Lava Towers
+v10|scene|Mount-Havoc.jpg|Above the Approach|Mount-Havoc-2.jpg|Beneath the Foundry
+c02|scene|Copper-Gorge.jpg|Dustwall|Copper-Gorge-2.jpg|Tower Jump
+c05|scene|Flux-Shield-2.jpg|Storm Bridge|Flux-Shield-3.jpg|Under the Bridge
+c06|scene|Circuit-Blitz-2.jpg|Tunnel Exit|Circuit-Blitz-3.jpg|Rock Fissure
+c07|scene|Redstone-Rush-3.jpg|Inside the Dustwall|Redstone-Rush-4.jpg|Above the Gorge
+c08|fork|Thunder-Fork-4.jpg|Substation|Thunder-Fork-5.jpg|Light Canyon
+c09|scene|Phase-Jump-2.jpg|Switchyard|Phase-Jump-3.jpg|Above the Approach
+c10|scene|Reactor-Zero.jpg|Lower Ramp|Reactor-Zero-2.jpg|Twin Coils

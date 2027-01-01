@@ -1,0 +1,89 @@
+# Key   sun yaw     colour    fog   proportion of verse scenery   dominant  secondary  satellite
+# Each line also defines the order of three landmark scenes around the lap.
+w01    32  fff3cb   .78   .36    Heliport   Aerostat   Vent
+w02   -45  94dfff   .91   .58    Marina     Harbour    Control
+w03   -70  ffd7a6   .70   .46    Vent       RingHotel  Needle
+w04    72  96fafa  1.03   .53    Control    Dockside   Shuttle
+w05    10  f2c8fc  1.12   .82    RingHotel  Aerostat   Heliport
+w06   128  80a6ef  1.31   .55    Vent       Control    SkySurvey
+w07    96  ffc985   .88   .66    Dockside   GardenIsland Marina
+w08  -146  bda2ff  1.08   .37    Aerostat   SkySurvey  RingHotel
+w09   -86  ffe5e1   .68   .29    Heliport   FireKite   Aerostat
+w10   159  ff9981   .93   .97    Marina     RingHotel  Dockside
+
+u01    24  82ffe8   .83   .24    SeaFort    Research   Archive
+u02   -32  b095ff  1.02   .45    Research   Dome       Archive
+u03   -21  72c2ff   .86   .49    Derrick    Research   SeaFort
+u04    60  ffceb0   .94   .79    Dome       Archive    Terminal
+u05    89  89edff  1.04   .54    Archive    Citadel    SeaFort
+u06   -85  97f9ee   .90   .53    Archive    Dome       Research
+u07   167  6b9bff  1.17   .25    SeaFort    Terminal   Derrick
+u08   -48  7982ea  1.23   .30    Derrick    Archive    Research
+u09   125  f0a0ff  1.10   .97    Terminal   Research   Dome
+u10  -142  4fc3ff  1.22   .73    Archive    SeaFort    Derrick
+
+e01   -31  ffcfa4   .91   .30    Dome       Shiver    Escort
+e02    67  96ceff  1.02   .72    GearBlock  Petro     Arcology
+e03   -78  a6eeff   .77   .21    Shiver     Escort    Dome
+e04   115  ffb685  1.16   .91    Auger      GearBlock Petro
+e05    22  e3f7ff   .97   .45    GearBlock  Shiver    Dome
+e06   149  8cafff   .83   .30    Escort     Auger     Shiver
+e07  -123  68ffdc   .93   .56    Arcology   HoverLifter GearBlock
+e08    49  c8a6ff  1.12   .80    Dome       Arcology  HoverLifter
+e09   -16  fff7db  1.23   .32    Shiver     GearBlock Auger
+e10  -165  ffc0ce  1.10   .99    HoverLifter GearBlock Auger
+
+s01    80  ffd87c   .76   .41    Obelisk    Pyramid   Guardian
+s02   -48  fff3ce  1.19   .23    Pyramid    Sphinx    Obelisk
+s03   -85  83efff   .72   .70    Obelisk    Lotus     Pharaoh
+s04   130  ffad49   .92   .51    Guardian   Obelisk   Sphinx
+s05    97  ebb3ff   .77   .43    EyeVault   Pyramid   Pharaoh
+s06   -13  ffba9a  1.27   .31    Sphinx     Guardian  Lotus
+s07    54  ffd1b8  1.01   .87    Guardian   Hypostyle Pharaoh
+s08  -110  ffea93   .83   .64    Jackal     Sphinx    Obelisk
+s09   161  ff9459   .90   .65    Pharaoh    EyeVault  Lotus
+s10  -152  ffc779  1.10  1.00    Hypostyle  EyeVault  Pyramid
+
+j01    80  d3ffa4   .74   .32    Orchid       Palm       Airship
+j02   -95  ffb8da  1.02   .69    Strangler    Orchid      HighKapok
+j03  -125  65ffdb   .83   .44    Palm         HighKapok   CanopyTower
+j04    23  9cecff   .96   .82    HighKapok    CanopyTower Strangler
+j05    50  a4d9ea  1.27   .56    Airship      Strangler   Palm
+j06   152  ffb066  1.10   .79    CanopyTower  HighKapok   Airship
+j07   -43  ffd899  1.02   .50    Strangler    Airship     OrchidSpray
+j08   -61  65c2cc  1.21   .96    HighKapok    Strangler   CanopyTower
+j09    12  a7ffee   .95   .63    Cataract     Strangler   Airship
+j10  -149  ff9470   .88  1.00    CanopyTower  Orchid      Strangler
+
+o01   -23  ffd4e0   .70   .31    Orbiter     Wheel      SkyDock
+o02    46  95bcff   .84   .40    Halo        Shuttle    Dish
+o03    79  b6ffc8  1.02   .48    Biosphere   Dish       SkyDock
+o04  -104  ffd299   .89   .41    SkyDock     Dynamo     Orbiter
+o05   157  8df2ff  1.05   .75    Wheel       Orbiter    Halo
+o06   -55  ff8a93   .96   .46    Dynamo      Biosphere  Wheel
+o07   -15  a6baff   .67   .58    Orbiter     Halo       SkyDock
+o08   137  f5bfff  1.08   .55    Halo        SkyDock    Biosphere
+o09   116  837dfb  1.14   .32    Wheel       Dynamo     Halo
+o10  -137  e081ff  1.01  1.00    Biosphere   Wheel      Dynamo
+
+v01    64  fffee4   .95   .33    Cataract    Retort     StonePine
+v02   -37  a0cdf1  1.29   .58    StonePine   Cataract   Retort
+v03   -69  ffbc74   .85   .34    Vulcan      LavaJet    Condenser
+v04    17  b4effa   .83   .73    Retort      StonePine  Cataract
+v05   137  ffa88c  1.15   .67    Condenser   FlueStack  Vulcan
+v06   107  ffde9c   .69   .51    StonePine   Condenser  Retort
+v07    45  ff9566  1.21   .74    LavaJet     Vulcan     SkyDragon
+v08  -105  eeac99  1.10   .93    Condenser   Cataract   StonePine
+v09  -144  ff774c  1.06   .61    SkyDragon   LavaJet    FlueStack
+v10   164  ff785c  1.18  1.00    Vulcan      Condenser  LavaJet
+
+c01    90  ffddaf   .75   .22    Petro       PilotStack   Vault
+c02   -45  ffb977   .88   .39    PilotStack  LabPressure  Petro
+c03   148  9acaef  1.03   .59    Exchanger   PilotStack   Vault
+c04   119  ffc796   .81   .49    Vault       Petro        Exchanger
+c05   -65  f49aff  1.13   .60    LabPressure Exchanger    PilotStack
+c06   -21  85dbff   .82   .89    Exchanger   LabPressure  Petro
+c07    37  ff806e  1.21   .36    Petro       Exchanger    PilotStack
+c08  -114  f3b1fa  1.04   .76    LabPressure PilotStack   Exchanger
+c09    61  86b3ff   .91   .61    PilotStack  Vault        LabPressure
+c10  -158  ff9462   .86  1.00    Vault       LabPressure  Exchanger

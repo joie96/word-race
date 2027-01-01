@@ -1,0 +1,3 @@
+asset,artist,source,license,url,sha256,width,height,file
+Lava001,ambientCG,https://ambientcg.com/view?id=Lava001,CC0-1.0,https://ambientcg.com/get?file=Lava001_4K-JPG.zip,739bcdefde88d02aef49eee56cb6277c01cc03ac71b2b5fc2bcac94801faa41c,4096,4096,Game/assets/Scenery/Detail/Lava001_4K-JPG_Emission.jpg
+Lava001,ambientCG,https://ambientcg.com/view?id=Lava001,CC0-1.0,https://ambientcg.com/get?file=Lava001_4K-JPG.zip,a0b1d222a479261b83b2031e43aa445317cafd29fea7be15b8a26c7090074313,4096,4096,Game/assets/Scenery/Detail/Lava001_4K-JPG_NormalGL.jpg

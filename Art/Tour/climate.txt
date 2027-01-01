@@ -1,0 +1,77 @@
+# Key   Phenomenon, position in % (j = launch by order, b = long branch), influence radius in metres.
+# road:metre:height pins a reveal to the actual deck, including a branch.
+# Height limits vertical bleed at stacked crossings. All lengths are in metres.
+# Cloud openings match the physical length of a baked density field. The other
+# volumes are placed in world space so the return leg and a crossing keep depth.
+w03  rays/18/185     squall/46/155   sunbreak/78/201
+w04  wisps/11/97  rays/3:242:45/165  squall/62/155  sunbreak/13:712:41/176
+w05  sunbreak/10:274:38/141  squall/43/151  rays/b2/186
+w06  squall/22/159  rays/12:1258:55/177  tempest/72/248  sunbreak/4:1085:54/156
+w07  rays/20/172     sunbreak/44/205 wisps/54/101     squall/81/159
+w08  tempest/29/251  sunbreak/9:65:52/158  squall/66/174  rays/25:860:44/169
+w09  rays/19:1129:40/137  rays/6:518:46/169  squall/36/173  sunbreak/17:612:41/178  wisps/88/104
+w10  sunbreak/24/214  tempest/44/246  rays/15:367:47/159  squall/76/169  sunbreak/93/215
+
+u01  caustic/23/166  shoal/57/194    lagoon/84/141
+u02  thermal/26/173  lagoon/48/180   shoal/75/204
+u03  shoal/0:1173:39/126  thermal/7:257:60/158  sunbreak/86/210
+u04  lagoon/5:106:56/171  shoal/12:389:58/156  rays/47/161  caustic/16:602:55/164
+u05  abyss/19/158  thermal/3:281:44/142  lagoon/61/225  shoal/4:308:42/132
+u06  caustic/4:205:41/123  sunbreak/4:783:44/138  rays/7:768:51/149  shoal/7:1092:48/134  abyss/8:1198:45/152  thermal/8:228:56/118  lagoon/7:271:47/114
+u09  caustic/13/157  abyss/b1/185  rays/b2/214  shoal/16:1614:50/163  lagoon/20:321:40/136
+u10  shoal/7:602:44/144  thermal/b1/209  abyss/44:89:37/108  sunbreak/b2/194  thermal/22:762:32/103
+
+e01  snow/27/171     crystal/48/157  aurora/74/223
+e02  aurora/16/205   snow/43/213     rays/68/172
+e03  crystal/11:125:44/152  rays/40/160  snow/5:256:53/161  aurora/10:455:42/149
+e04  rays/3:388:79/171  aurora/13:862:52/149  snow/7:881:60/206  crystal/2:715:55/142
+e05  snow/15:267:58/165  crystal/7:784:50/162  aurora/56/243  snow/79/219
+e06  aurora/4:572:37/131  rays/5:1277:60/185  snow/6:710:54/127  crystal/13:663:43/156
+e07  crystal/15/147  aurora/9:546:54/138  snow/16:584:56/145  aurora/b2/224
+e10  crystal/4:647:52/164  snow/b1/217  aurora/12:428:51/177  crystal/73/168  snow/85/235
+
+s01  rays/15/144     sand/38/162     oasis/68/216
+s02  sand/18/181     oasis/40/179    vortex/72/212
+s03  vortex/4:194:42/140  rays/7:640:35/149  sand/76/185
+s04  eclipse/8:425:43/129  oasis/6:928:52/161  sand/18:640:50/136  rays/63/201  vortex/12:443:64/142
+s05  rays/0:612:39/158  eclipse/22:536:40/146  sand/b1/189  rays/86/208
+s07  sand/5:124:60/156  rays/15:898:56/116  vortex/b1/188  oasis/15:1533:42/154
+s09  rays/6:251:69/178  vortex/31/189  eclipse/14:1346:50/165  sand/87/202
+s10  sand/28:551:46/134  vortex/5:645:59/148  eclipse/7:968:56/205  rays/b2/198  sand/81/218
+
+j01  blossom/13/161  rays/34/169     falls/66/192
+j02  night/19/162    blossom/b1/186  rays/64/201
+j03  rays/0:922:52/148  falls/9:278:47/112  night/5:329:55/152  hunt/j2/171
+j04  blossom/8:243:53/154  sunbreak/10:396:56/144  falls/10:931:34/132  rays/11:625:49/153  blossom/11:1071:48/153  night/17:628:45/116
+j06  night/3:652:45/122  rays/49/198  blossom/10:574:57/132  falls/86/173
+j08  blossom/16/179  falls/28:408:57/121  night/9:1124:59/164  rays/9:463:58/151  blossom/84/226
+j09  falls/9:233:45/141  night/33:402:48/128  rays/14:868:32/128  hunt/j3/171  falls/82/228
+j10  night/4:986:51/123  rays/b1/207  blossom/9:984:58/131  falls/42:498:65/172  hunt/j5/182
+
+o01  comet/24/214    corona/47/209   plasma/78/175
+o03  corona/17/178   plasma/b1/184   comet/64/186    aurora/89/202
+o05  comet/12:344:47/139  plasma/31/216  rift/12:823:50/213  comet/84/189
+o06  twin/6:1034:53/164  comet/27:774:49/150  plasma/59/194  twin/82/224
+o07  plasma/18/176  rift/15:304:44/127  comet/57/204  corona/4:966:46/177
+o08  aurora/15/214  comet/b1/216  rift/23:2137:64/165  plasma/22:421:49/171
+o09  comet/29:350:45/124  plasma/29/230  twin/19:664:67/192  plasma/b2/191  comet/87/189
+o10  corona/13/193  comet/25:271:52/157  rift/16:712:57/182  plasma/23:614:45/158  rift/91/201
+
+v01  fog/23/188      rays/46/165     falls/76/212
+v02  falls/18/158    fog/b1/223      rays/54/171     fog/82/202
+v03  embers/16/182  magma/7:457:55/155  fog/13:357:34/104
+v04  fog/13:437:35/157  rays/11:258:42/141  fog/12:238:39/138  falls/54/219  rays/b1/188
+v05  magma/4:640:47/135  embers/5:421:39/137  fog/6:587:46/114  magma/78/212
+v06  fog/19/192  falls/8:311:55/156  rays/10:779:55/139  fog/77/191
+v07  embers/12/174  magma/21:468:49/136  fog/25:343:46/125  embers/65/222  magma/86/218
+v10  magma/26:241:63/145  embers/7:1324:53/152  magma/49/254  fog/13:262:56/148  embers/29:20:53/192
+
+c01  rays/22/169     arc/45/211      induction/74/159
+c02  sand/17/158  rays/0:1438:53/150  vortex/7:369:50/173  arc/84/175
+c04  induction/15/198 arc/b1/211     rays/57/180     arc/83/212
+c05  rays/13/152  induction/8:632:50/158  sand/10:166:62/157  arc/16:273:59/144
+c06  arc/6:238:52/142  induction/15:328:48/153  vortex/4:167:55/154  arc/80/199
+c07  vortex/18/177  rays/36/204  sand/17:513:36/129  induction/25:329:34/124
+c08  arc/13:459:45/175  sand/28/188  arc/b1/231  rays/13:1262:51/168  induction/14:742:46/145
+c09  induction/8:535:51/121  eclipse/35/241  arc/7:438:48/166  vortex/23:423:77/176  induction/29:947:44/170
+c10  rays/12/172  arc/5:709:50/128  induction/7:534:61/149  arc/57/198  sand/47:18:49/146  induction/87/214

@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World Race · Steering comparison</title>
+<style>
+:root{color-scheme:dark;--bg:#090f1a;--tile:#101b2c;--fg:#f4f8ff;--muted:#a9bad0;--grid:#304158;--ice:#68f0d7;--ash:#a8c6ff;--hop:#ffcb5b;--stop:#ff7992;--quiet:#8998b4}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:0 clamp(12px,3vw,60px) 25px;max-width:1540px;background:radial-gradient(ellipse at 38% -25%,#16324a 0,transparent 58%),var(--bg);color:var(--fg);font:15px/1.35 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+a{color:inherit;text-underline-offset:.22em;text-decoration-color:#668299}a:hover{color:var(--ice)}
+header,nav,.hero,.row,.trackhead,.stats,footer,.keys,.controls{display:flex;align-items:center;gap:14px}
+header{height:56px;justify-content:space-between;border-bottom:1px solid var(--grid)}
+.brand{font-weight:950;letter-spacing:-.7px;font-size:19px;font-style:italic;white-space:nowrap;color:var(--fg)}
+.brand b{color:var(--ice)}
+nav{font-size:13px;font-weight:600;gap:18px}
+.hero{justify-content:space-between;align-items:end;margin:18px 0 15px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(28px,3.4vw,47px);letter-spacing:-1.6px;line-height:1.04;font-weight:800}
+.hero p{margin-top:5px;color:var(--muted);max-width:730px}
+.tag,label,dt,.mark{font-size:11px;letter-spacing:1.25px;text-transform:uppercase;font-weight:760;color:var(--muted)}
+.hero .tag{font-size:12px;white-space:nowrap;color:var(--ice)}
+.choices{display:grid;grid-template-columns:1.16fr 1fr 1.03fr auto;align-items:end;gap:12px}
+select,button{font:inherit;color:var(--fg);font-weight:650;border:1px solid #3c526b;background:#162337;border-radius:8px;cursor:pointer;padding:7px 12px;min-height:39px}
+select{display:block;width:100%;margin-top:5px;font:650 15px "Segoe UI",system-ui;text-transform:none;letter-spacing:0;padding:7px}
+label{min-width:0}
+button:hover,select:hover{border-color:var(--ice);background:#253954}
+button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid white;outline-offset:3px}
+#view[aria-pressed=true]{color:var(--ice);border-color:#45a3aa}
+button:active{transform:translateY(1px)}
+#comparison{margin-top:11px;display:grid;gap:12px}
+section{--key:var(--ice);background:linear-gradient(123deg,#132237,#0e1929 80%);box-shadow:0 6px 16px #0001;border:1px solid #31445d;border-radius:15px;display:grid;grid-template-columns:minmax(235px,28%) minmax(0,1fr);padding:13px 20px 11px 11px;gap:16px;position:relative;overflow:hidden}
+section#prev{--key:var(--ash)}
+section:before{content:'';position:absolute;top:17px;left:0;width:4px;height:37px;background:var(--key);border-radius:0 3px 3px 0}
+.route{background:radial-gradient(ellipse at 50% 52%,#21334b88,transparent 70%);display:flex;flex-direction:column;justify-content:center;align-items:center}
+.map{width:100%;min-height:120px;max-height:191px;height:clamp(138px,19vh,194px);overflow:visible}
+.map .guide,.plot .guide{stroke:var(--grid);stroke-dasharray:2 6}
+.map path,.plot path{stroke-linecap:round;stroke-linejoin:round;fill:none}
+.map path.line{stroke:var(--key);stroke-width:3}
+.load{min-width:0}
+.trackhead{justify-content:space-between;gap:12px;flex-wrap:wrap}
+.version{color:var(--key);font-size:12px;white-space:nowrap;letter-spacing:.6px;text-transform:uppercase}
+h2{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;font-size:clamp(18px,1.8vw,25px);letter-spacing:-.65px;line-height:1.2}
+.reading{display:flex;gap:10px;font-size:13px;color:var(--muted);text-align:right}
+.reading strong{display:inline-block;min-width:92px;color:var(--key)}
+.reading .air{color:var(--hop)}
+.offset{min-width:46px}
+.scope{display:grid;grid-template-columns:16px minmax(0,1fr);align-items:stretch;gap:5px;margin:9px 0 3px}
+.axis{display:flex;justify-content:space-between;flex-direction:column;font-size:11px;color:var(--muted);text-align:center;line-height:1}
+.plot{cursor:crosshair;touch-action:pan-y;width:100%;display:block;height:clamp(91px,11vh,134px);border-radius:5px;background:#0b1524}
+.plot .left,.plot .right{stroke:var(--key);stroke-width:1.65;vector-effect:non-scaling-stroke}
+.plot .right{opacity:.9}
+.cross{stroke:#fff;stroke-width:1.35;vector-effect:non-scaling-stroke}
+i{display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:3px;background:var(--shade,var(--ice))}
+.stats{margin:0;gap:8px 12px;justify-content:space-between;flex-wrap:wrap}
+.stats small{font-size:.77em;font-weight:550;letter-spacing:0;color:var(--muted);white-space:nowrap}
+dt{letter-spacing:.45px;font-size:10px}
+dd{font-size:19px;font-weight:680;letter-spacing:-.4px;margin:2px 0 0}
+.seek{font-size:13px;min-height:34px;padding:5px 9px;color:var(--key)}
+.keys,footer{font-size:13px;color:var(--muted);flex-wrap:wrap;justify-content:space-between;gap:8px 18px}
+.keys{margin:15px 0 4px;justify-content:flex-start}
+.keys span{white-space:nowrap}
+.keys .help{margin-left:auto;font-size:12px}
+.controls{margin-top:12px;padding:9px 12px;background:#111f32;border-radius:11px;border:1px solid var(--grid)}
+#play,#play:hover{background:var(--ice);color:#082638;border-color:transparent;font-weight:750;min-width:118px}
+#play:hover{filter:brightness(1.09)}
+#rate{width:79px;margin-top:0;min-height:36px;font-size:14px}
+input[type=range]{width:100%;margin:0;display:block;cursor:pointer;min-height:22px;accent-color:var(--ice)}
+.scrub{flex:1}
+.ticks{display:flex;justify-content:space-between;line-height:1;font-size:11px;color:var(--muted)}
+output{width:158px;text-align:right;font-size:14px;font-weight:690}
+details{margin-top:15px;max-width:980px;color:var(--muted);font-size:14px}
+summary{cursor:pointer;color:var(--fg);font-weight:650}
+details p{margin-top:8px;max-width:85ch}
+footer{align-items:baseline;border-top:1px solid var(--grid);margin-top:16px;padding-top:12px}
+#comparison .space{height:8px}
+[hidden]{display:none!important}
+@media(min-width:1000px) and (max-height:850px){
+header{height:42px}.hero{margin:11px 0}h1{font-size:32px}.hero p{font-size:14px}
+section{padding:10px 14px 9px 8px}#comparison{gap:9px}dd{font-size:17px}.map{height:147px}.plot{height:90px}
+.controls{margin-top:9px;padding:6px 10px}.keys{margin-top:10px}}
+@media(max-width:980px){
+.hero .tag,.keys .help{display:none}.choices{grid-template-columns:1.15fr .95fr 1fr auto;gap:7px}
+section{grid-template-columns:21% minmax(0,1fr);padding:12px 14px 11px 6px;gap:8px}.map{height:145px}
+.trackhead{gap:6px}.reading{font-size:12px}.stats{gap:7px}dd{font-size:17px}
+}
+@media(max-width:790px){
+body{font-size:14px}header{height:auto;min-height:53px;gap:8px;flex-wrap:wrap;padding:9px 0}nav{gap:12px}
+.choices{grid-template-columns:minmax(0,1.1fr) minmax(0,.95fr)}
+section{grid-template-columns:1fr;padding:12px;gap:0}
+.route{position:absolute;right:13px;top:8px;width:27%;height:67px}.map{margin:0;min-height:62px;height:64px}
+.trackhead{min-height:62px;display:block;width:73%;padding-left:4px}.reading{margin-top:5px;flex-wrap:wrap;text-align:left;gap:6px}
+.reading strong{min-width:0}h2{gap:4px 10px}h2 b{flex-basis:100%}.plot{height:93px}
+.controls{flex-wrap:wrap;gap:10px}.scrub{order:5;flex:0 0 100%}output{flex:1;min-width:85px}
+footer{display:block}footer a{display:inline-block;margin-top:7px}
+.stats{flex-wrap:wrap;gap:6px 8px}.seek{font-size:12px}.keys{font-size:12px;gap:4px 12px}
+}
+@media(max-width:490px){
+body{font-size:13px}nav{font-size:12px;gap:10px}nav a:nth-child(2){display:none}
+.brand{font-size:17px}label,dt{font-size:10px}select,button{font-size:13px;min-height:35px}
+h2{font-size:17px}.version{font-size:10px}.stats{gap:8px 5px}
+.load>.row{display:block}.seek{margin-top:6px;width:100%}dd{font-size:16px}.reading{font-size:11px}
+#play{min-width:94px}#rate{width:66px;font-size:13px}output{font-size:12px}#pace{display:none}
+}
+</style>
+</head>
+<body>
+<header><div class="brand">WORLD <b>RACE</b></div><nav><a id="atlas" href="TrackAtlas.html">Track atlas ↗</a><a href="DrivingStudy-3.3.0.md">Driving study</a><a href="RaceMusic-3.3.0.html">Music</a></nav></header>
+<div class="hero"><div><h1>Steering comparison</h1><p>Compare two recorded laps to see where you need to change direction and where you can hold a straight line.</p></div><span class="tag">Assist off · 15 samples/s</span></div>
+<div class="choices">
+<label>Track<select id="course"></select></label>
+<label>Car<select id="model"></select></label>
+<label>Compare with<select id="against"></select></label>
+<button id="view" aria-pressed="false" title="Tilt maps into 3D">3D view</button>
+</div>
+<div class="keys">
+<span><i></i>Steering</span><span><i style="--shade:var(--quiet)"></i>Quiet stretch</span>
+<span><i style="--shade:var(--hop)"></i>Airborne</span><span><i style="--shade:var(--stop)"></i>Brake</span>
+<span class="help">Click the chart to seek</span>
+</div>
+<main id="comparison">
+<section id="prev" aria-label="Reference lap"></section>
+<section id="next" aria-label="New lap"></section>
+</main>
+<div class="controls">
+<button id="play">▶ Play</button>
+<select aria-label="Speed" id="rate"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+<div class="scrub"><input id="scrub" type="range" min="0" max="10000" value="0" step="1" aria-label="Lap time progress"><div class="ticks"><span>Start</span><span>25 %</span><span>50 %</span><span>75 %</span><span>Finish</span></div></div>
+<output for="scrub"><span id="percent"></span><span id="pace"> of lap</span></output>
+</div>
+<details><summary>How to read the charts</summary>
+<p>The pilot drives without rivals or steering assist. The top chart shows the previous layout or one of 15 classics. The bottom chart shows the chosen track in 3.3.0. Both run from start to finish. A shared marker tracks the same fraction of each lap time, so cars following different lines may be in different turns.</p>
+<p>Up indicates left steering and down indicates right. The gray band covers inputs below 16%. The bright bar marks the longest quiet period on the ground. Its distance comes from recorded 3D positions. Yellow marks jumps and brief airtime. On the ground, steering of 35% or more counts as hard turning. Four consecutive samples at 20% or more confirm a direction change. Counting pauses in the air and starts again on landing.</p>
+<p>The recorded driving line can leave the main route. Playback follows the lower lap. Use the arrow keys on the slider to move the marker. Select “Longest gap” to jump to the center of the quiet stretch.</p>
+</details>
+<footer><span id="total"></span><a id="target" href="TrackAtlas.html">View in track atlas ↗</a></footer>
+<noscript>Enable JavaScript for the charts. Tables are available in the driving study.</noscript>
+<script id="readings" type="application/json">%%DATA%%</script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const book=JSON.parse($('readings').textContent)
+const keys=book.cups.flatMap(c=>c[1]).filter(k=>book.old[k])
+const decks=['prev','next']
+const fmt=(x,n=1)=>x.toFixed(n)
+const fix=x=>x.toFixed(2)
+const pct=x=>fmt(x*100)+' %'
+const limit=x=>Math.min(1,Math.max(0,x))
+const option=(id,title)=>'<option value="'+id+'">'+title+'</option>'
+const routes=key=>book.classics.includes(key)?'classic/'+key:key
+const laps=[]
+let point=0,raised=false,playing=false,anim=0,last=0,locationToken=''
+$('course').innerHTML=book.cups.map(([name,group])=>'<optgroup label="'+name+'">'+
+ group.map((key,i)=>book.old[key]?option(key,(i+1)+' · '+book.names[key]):'').join('')+'</optgroup>').join('')
+$('against').innerHTML=option('before','Before · 3.2.1')+'<optgroup label="Highway 35">'+
+ book.classics.slice().sort((a,b)=>book.names[a].localeCompare(book.names[b],'en')).map(k=>option(k,book.names[k])).join('')+'</optgroup>'
+$('model').innerHTML=book.cars.map((name,i)=>option(i,name)).join('')
+$('total').textContent=keys.length+' revised tracks · '+book.classics.length+' classics · '+book.cars.length+' cars · 560 test drives'
+
+function unpack(r){
+ const bytes=Uint8Array.from(atob(r.trace),s=>s.charCodeAt(0)), view=new DataView(bytes.buffer)
+ const samples=[]
+ for(let i=0;i<bytes.length;i+=9){
+  const u=view.getUint8(i+6),v=view.getUint16(i+7,true)
+  samples.push({x:view.getInt16(i,true)/8, y:view.getInt16(i+2,true)/8, z:view.getInt16(i+4,true)/8,
+   steer:u<201?u-100:0, gap:Math.max(0,u-200),speed:(v&1023)-64, brake:!!(v&1024),rail:!!(v&2048)})
+ }
+ return {...r,samples}
+}
+
+function project(s){
+ return raised?[.86*s.x-.51*s.z,.30*s.x+.51*s.z-.81*s.y]:[s.x,s.z]
+}
+function bounds(points){
+ const x=points.map(p=>p[0]),y=points.map(p=>p[1])
+ const x0=Math.min(...x),x1=Math.max(...x), y0=Math.min(...y),y1=Math.max(...y)
+ return [(x0+x1)/2,(y0+y1)/2,Math.min(304/Math.max(1,x1-x0),158/Math.max(1,y1-y0))]
+}
+function paths(samples,xy){
+ let flight='',road='',rest=''
+ for(let i=0;i<samples.length;i++){
+  const p=xy[i],pt=fix(p[0])+' '+fix(p[1])
+  road+=(i===0?'M':'L')+pt
+  if(samples[i].gap){
+   flight+=(i>0&&samples[i-1].gap?'L':'M')+pt
+  }
+  if(samples[i].rest)rest+=(i>0&&samples[i-1].rest?'L':'M')+pt
+ }
+ return {road,flight,rest}
+}
+function routeDiagram(tag,lap,frame){
+ const [x,y,s]=frame
+ const xy=lap.positions.map(([a,b])=>[166+(a-x)*s,94+(b-y)*s])
+ lap.xy=xy
+ const {road,flight,rest}=paths(lap.samples,xy)
+ const first=xy[0],lead=xy[Math.min(20,xy.length-1)]
+ const angle=180*Math.atan2(lead[1]-first[1],lead[0]-first[0])/Math.PI
+ return '<svg class="map" role="img" aria-label="Recorded driving line · '+book.names[lap.key]+'" viewBox="0 0 332 188">'+
+  '<defs><pattern id="'+tag+'grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" stroke="#30455b" opacity=".48"/></pattern>'+
+  '<pattern id="'+tag+'flag" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#ffffff"/><path style="fill:#0c1323" d="M0 0h3v3h-3ZM3 3h3v3h-3Z"/></pattern></defs>'+
+  '<rect width="332" height="188" fill="url(#'+tag+'grid)" rx="12"/>'+
+  '<path d="'+road+'" stroke="#06101d" stroke-width="7"/><path d="'+road+'" class="line"/>'+
+  '<path d="'+flight+'" stroke="var(--hop)" stroke-width="3.3"/><path d="'+rest+'" stroke="white" stroke-width="4"/>'+
+  '<g transform="translate('+fix(first[0])+' '+fix(first[1])+') rotate('+fix(angle)+')"><rect x="-3" y="-9" width="6" height="18" stroke="#06101d" fill="url(#'+tag+'flag)"/></g>'+
+  '<g id="'+tag+'pos" transform="translate(166 94)"><circle r="9" fill="#081627" stroke="white" stroke-width="1.8"/><path d="M6 0L-4 -5L-2 0L-4 5Z" style="fill:var(--key)"/></g></svg>'
+}
+const ordinate=s=>50+.445*s.steer
+function strip(tag,lap){
+ const dx=1000/lap.samples.length
+ let grid='',track='',shadows='',air='',slow=''
+ function band(start,end,y,h){
+  const w=Math.max(.45,(end-start)*dx)
+  return 'M'+fix(start*dx)+' '+y+'h'+fix(w)+'v'+h+'h-'+fix(w)+'Z'
+ }
+ let flyStart=-1, brakeStart=-1,up=false
+ for(let i=0;i<=lap.samples.length;i++){
+  const s=lap.samples[i],x=fix(i*dx)
+  if(s?.gap){if(flyStart===-1)flyStart=i}
+  else if(flyStart!==-1){air+=band(flyStart,i,4,91);flyStart=-1}
+  if(s?.brake){if(brakeStart===-1)brakeStart=i}
+  else if(brakeStart!==-1){slow+=band(brakeStart,i,95,5);brakeStart=-1}
+  if(!s||s.gap){
+   if(up)shadows+='L'+x+' 50Z'
+   up=false
+   continue
+  }
+  const pos=x+' '+fix(ordinate(s))
+  track+=(up?'L':'M')+pos
+  shadows+=(up?'L':'M'+x+' 50L')+pos
+  up=true
+ }
+ for(let i=1;i<20;i++)grid+='<path d="M'+i*50+' 0V100" stroke="#3b536d" opacity="'+(i%5===0?.85:.30)+'"/>'
+ return '<svg class="plot" id="'+tag+'plot" role="img" aria-label="Steering, airtime and braking throughout the lap" viewBox="0 0 1000 100" preserveAspectRatio="none">'+
+  grid+'<rect y="42.88" width="1000" height="14.24" fill="#92a5bd" opacity=".15"/>'+
+  '<path d="M0 50H1000" stroke="#7d94ae" stroke-width=".9"/>'+
+  '<rect x="'+fix(dx*lap.rest[0])+'" width="'+fix(dx*lap.rest[1])+'" y="0" height="100" fill="#c8d6ed" opacity=".22"/>'+
+  '<path d="'+shadows+'" style="fill:var(--key)" opacity=".18"/>'+
+  '<path d="'+track+'" class="left"/>'+
+  '<path d="'+air+'" style="fill:var(--hop)" opacity=".29"/>'+
+  '<path d="'+slow+'" style="fill:var(--stop)"/>'+
+  '<g id="'+tag+'bar"><path d="M0 0V100" class="cross"/><rect x="-3" y="0" width="6" height="5" rx="1" fill="#fff"/>'+
+  '<rect x="-3" y="95" width="6" height="5" rx="1" fill="#fff"/></g></svg>'
+}
+function panel(tag,lap,frame){
+ const [n,weak,hard,brake,changes,rails,miss,time]=lap.stats
+ const metric=(label,text)=>'<div><dt>'+label+'</dt><dd>'+text+'</dd></div>'
+ const cls=book.classics.includes(lap.key)
+ const caption=tag==='next'?'3.3.0 · Current':(cls?'Highway 35':'3.2.1 · Before')
+ const header='<div class="trackhead"><h2><b class="version">'+caption+'</b>'+book.names[lap.key]+'</h2>'+
+   '<div class="reading"><span id="'+tag+'time" class="offset"></span><span id="'+tag+'speed"></span><strong id="'+tag+'stick"></strong></div></div>'
+ const [begin,length]=lap.rest
+ let metres=0
+ for(let i=begin+1;i<=begin+length&&i<lap.samples.length;i++){
+  const a=lap.samples[i-1],b=lap.samples[i]
+  metres+=Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)
+ }
+ const stats=metric('Longest gap',fmt(length/15,2)+' s <small>· '+Math.round(metres)+' m</small>')+metric('Changes/min',fmt(changes*900/n))+
+   metric('Hard turns',pct(hard/n))+metric('Braking',pct(brake/n))
+ $(tag).innerHTML='<div class="route">'+routeDiagram(tag,lap,frame)+'</div><div class="load">'+header+
+ '<div class="scope"><div class="axis"><b>L</b><span>0</span><b>R</b></div>'+strip(tag,lap)+'</div>'+
+ '<div class="row"><dl class="stats" style="flex:1">'+stats+'</dl><button id="'+tag+'rest" class="seek">Longest gap ↗</button></div></div>'
+ const plot=$(tag+'plot')
+ const click=e=>{
+  const rect=plot.getBoundingClientRect()
+  halt();go((e.clientX-rect.left)/rect.width)
+ }
+ plot.onpointerdown=e=>{if(e.button===0){plot.setPointerCapture(e.pointerId);click(e)}}
+ plot.onpointermove=e=>{if(plot.hasPointerCapture(e.pointerId)&&e.buttons===1)click(e)}
+ $(tag+'rest').onclick=()=>longest(lap)
+}
+function longest(lap){halt();go((lap.rest[0]+lap.rest[1]/2)/lap.samples.length)}
+function go(progress){
+ point=limit(progress)
+ $('scrub').value=String(Math.round(point*10000))
+ $('percent').textContent=pct(point)
+ decks.forEach((tag,row)=>{
+  const lap=laps[row],n=lap.samples.length
+  const i=Math.min(n-1,Math.floor(point*n)),s=lap.samples[i]
+  const [x,y]=lap.xy[i],prev=lap.xy[Math.max(0,i-2)],next=lap.xy[Math.min(i+2,n-1)]
+  const angle=Math.atan2(next[1]-prev[1],next[0]-prev[0])*180/Math.PI
+  $(tag+'pos').setAttribute('transform','translate('+fix(x)+' '+fix(y)+') rotate('+fix(angle)+')')
+  $(tag+'bar').setAttribute('transform','translate('+fix(limit(point)*1000)+' 0)')
+  $(tag+'speed').textContent=s.speed+' km/h'
+  $(tag+'time').textContent=fmt(lap.stats[7]*point)+' s'
+  $(tag+'stick').className=s.gap?'air':''
+  $(tag+'stick').textContent=s.gap?['','Jump','Crest','Missed jump'][s.gap]:(s.steer===0?'Straight':Math.abs(s.steer)+' % '+(s.steer<0?'left':'right'))
+ })
+}
+function halt(){
+ playing=false;last=0;cancelAnimationFrame(anim);$('play').textContent='▶ Play'
+}
+function tick(t){
+ if(!playing)return
+ const dt=last?Math.min(.2,(t-last)/1000):0
+ last=t
+ go(point+dt*Number($('rate').value)/laps[1].stats[7])
+ if(point>=1)halt()
+ else anim=requestAnimationFrame(tick)
+}
+function show(keep=false){
+ halt()
+ const main=$('course').value,prior=$('against').value,car=Number($('model').value)
+ const left=prior==='before'?main:prior
+ laps[0]={key:left,...unpack((prior==='before'?book.old:book.now)[left][car])}
+ laps[1]={key:main,...unpack(book.now[main][car])}
+ for(const lap of laps){
+  lap.positions=lap.samples.map(project)
+  lap.samples.slice(lap.rest[0],lap.rest[0]+lap.rest[1]).forEach(x=>x.rest=true)
+ }
+ const shared=prior==='before'?bounds([...laps[0].positions,...laps[1].positions]):null
+ decks.forEach((tag,row)=>panel(tag,laps[row],shared||bounds(laps[row].positions)))
+ if(keep)go(point);else longest(laps[0])
+ $('atlas').href=$('target').href='TrackAtlas.html#'+main
+ $('target').textContent=book.names[main]+' in the track atlas ↗'
+ document.title=book.names[main]+' · World Race Steering comparison'
+ const hash='#'+[main,prior,car].join('/')
+ if(location.hash!==hash){
+  locationToken=hash
+  try{history.replaceState(null,'',hash)}catch{location.hash=hash}
+ }
+}
+function parseHash(hash){
+ const [key,ref,i]=hash.replace(/^#/,'').split('/')
+ let race=keys.includes(key)?key:'s04'
+ let other=book.classics.includes(ref)?ref:'before'
+ if(book.classics.includes(key)){race=book.pairs[key];other=key}
+ return [race,other,/^[0-4]$/.test(i)?i:'0']
+}
+function openLink(){
+ const [key,other,model]=parseHash(location.hash)
+ $('course').value=key;$('against').value=other;$('model').value=model
+ show()
+}
+$('scrub').oninput=e=>{halt();go(Number(e.target.value)/10000)}
+$('scrub').onkeydown=e=>{
+ if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
+  e.preventDefault();halt()
+  const step=(e.shiftKey?1:1/15)/laps[1].stats[7]
+  go(point+(e.key==='ArrowRight'||e.key==='ArrowUp'?step:-step))
+ }
+}
+$('play').onclick=()=>{
+ if(playing){halt();return}
+ if(point>=1)go(0)
+ playing=true;$('play').textContent='Ⅱ Pause'
+ anim=requestAnimationFrame(tick)
+}
+$('view').onclick=()=>{
+ raised=!raised;$('view').setAttribute('aria-pressed',String(raised))
+ show(true)
+}
+for(const id of ['course','model','against'])$(id).onchange=()=>show()
+window.addEventListener('hashchange',()=>{if(locationToken!==location.hash)openLink();locationToken=''})
+document.addEventListener('visibilitychange',()=>{if(document.hidden)halt()})
+openLink()
+</script>
+</body>
+</html>

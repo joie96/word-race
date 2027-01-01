@@ -1,0 +1,593 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Shader" path="res://menu/floor.gdshader" id="1"]
+[ext_resource type="Shader" path="res://menu/locked.gdshader" id="2"]
+[ext_resource type="Shader" path="res://menu/platform.gdshader" id="3"]
+[ext_resource type="Shader" path="res://menu/studio.gdshader" id="4"]
+[ext_resource type="Shader" path="res://race/alloy.gdshader" id="5"]
+[ext_resource type="Shader" path="res://race/bodywork.gdshader" id="6"]
+[ext_resource type="Shader" path="res://race/chip.gdshader" id="7"]
+[ext_resource type="Shader" path="res://race/deck.gdshader" id="8"]
+[ext_resource type="Shader" path="res://race/enamel.gdshader" id="9"]
+[ext_resource type="Shader" path="res://race/filament.gdshader" id="10"]
+[ext_resource type="Shader" path="res://race/glass.gdshader" id="11"]
+[ext_resource type="Shader" path="res://race/horizon.gdshader" id="12"]
+[ext_resource type="Shader" path="res://race/ion.gdshader" id="13"]
+[ext_resource type="Shader" path="res://race/mist.gdshader" id="14"]
+[ext_resource type="Shader" path="res://race/optic.gdshader" id="15"]
+[ext_resource type="Shader" path="res://race/plasma.gdshader" id="16"]
+[ext_resource type="Shader" path="res://race/powder.gdshader" id="17"]
+[ext_resource type="Shader" path="res://race/rival.gdshader" id="18"]
+[ext_resource type="Shader" path="res://race/running_gear.gdshader" id="19"]
+[ext_resource type="Shader" path="res://race/scrub.gdshader" id="20"]
+[ext_resource type="Shader" path="res://race/shade.gdshader" id="21"]
+[ext_resource type="Shader" path="res://race/shed.gdshader" id="22"]
+[ext_resource type="Shader" path="res://race/speed.gdshader" id="23"]
+[ext_resource type="Shader" path="res://race/surface.gdshader" id="24"]
+[ext_resource type="Shader" path="res://race/tab.gdshader" id="25"]
+[ext_resource type="Shader" path="res://race/thrust.gdshader" id="26"]
+[ext_resource type="Shader" path="res://race/tread.gdshader" id="27"]
+[ext_resource type="Shader" path="res://world/agave.gdshader" id="28"]
+[ext_resource type="Shader" path="res://world/aqueduct.gdshader" id="29"]
+[ext_resource type="Shader" path="res://world/arcade.gdshader" id="30"]
+[ext_resource type="Shader" path="res://world/ballistic.gdshader" id="31"]
+[ext_resource type="Shader" path="res://world/basalt.gdshader" id="32"]
+[ext_resource type="Shader" path="res://world/beacon.gdshader" id="33"]
+[ext_resource type="Shader" path="res://world/bell.gdshader" id="34"]
+[ext_resource type="Shader" path="res://world/berries.gdshader" id="35"]
+[ext_resource type="Shader" path="res://world/biosphere.gdshader" id="36"]
+[ext_resource type="Shader" path="res://world/blossom.gdshader" id="37"]
+[ext_resource type="Shader" path="res://world/blossom_near.gdshader" id="38"]
+[ext_resource type="Shader" path="res://world/catch.gdshader" id="39"]
+[ext_resource type="Shader" path="res://world/cloud.gdshader" id="40"]
+[ext_resource type="Shader" path="res://world/cloudbank.gdshader" id="41"]
+[ext_resource type="Shader" path="res://world/coatings/clng.gdshader" id="42"]
+[ext_resource type="Shader" path="res://world/coatings/clng_glass.gdshader" id="43"]
+[ext_resource type="Shader" path="res://world/coatings/ed1.gdshader" id="44"]
+[ext_resource type="Shader" path="res://world/coatings/ed1_glass.gdshader" id="45"]
+[ext_resource type="Shader" path="res://world/coatings/ed2.gdshader" id="46"]
+[ext_resource type="Shader" path="res://world/coatings/ed2_glass.gdshader" id="47"]
+[ext_resource type="Shader" path="res://world/coatings/ic1.gdshader" id="48"]
+[ext_resource type="Shader" path="res://world/coatings/ic2.gdshader" id="49"]
+[ext_resource type="Shader" path="res://world/coatings/om1.gdshader" id="50"]
+[ext_resource type="Shader" path="res://world/coatings/om1_glass.gdshader" id="51"]
+[ext_resource type="Shader" path="res://world/coatings/om2.gdshader" id="52"]
+[ext_resource type="Shader" path="res://world/coatings/om2_glass.gdshader" id="53"]
+[ext_resource type="Shader" path="res://world/coatings/sc1.gdshader" id="54"]
+[ext_resource type="Shader" path="res://world/coatings/sc1_glass.gdshader" id="55"]
+[ext_resource type="Shader" path="res://world/coatings/sc2.gdshader" id="56"]
+[ext_resource type="Shader" path="res://world/coatings/sc2_glass.gdshader" id="57"]
+[ext_resource type="Shader" path="res://world/coatings/sp1.gdshader" id="58"]
+[ext_resource type="Shader" path="res://world/coatings/sp1_glass.gdshader" id="59"]
+[ext_resource type="Shader" path="res://world/coatings/sp2.gdshader" id="60"]
+[ext_resource type="Shader" path="res://world/coatings/sp2_glass.gdshader" id="61"]
+[ext_resource type="Shader" path="res://world/coatings/vc1.gdshader" id="62"]
+[ext_resource type="Shader" path="res://world/coatings/vc1_glass.gdshader" id="63"]
+[ext_resource type="Shader" path="res://world/coatings/vc2.gdshader" id="64"]
+[ext_resource type="Shader" path="res://world/coatings/vc2_glass.gdshader" id="65"]
+[ext_resource type="Shader" path="res://world/coatings/vj1.gdshader" id="66"]
+[ext_resource type="Shader" path="res://world/coatings/vj1_glass.gdshader" id="67"]
+[ext_resource type="Shader" path="res://world/coatings/vj2.gdshader" id="68"]
+[ext_resource type="Shader" path="res://world/coatings/vj2_glass.gdshader" id="69"]
+[ext_resource type="Shader" path="res://world/coral.gdshader" id="70"]
+[ext_resource type="Shader" path="res://world/detail.gdshader" id="71"]
+[ext_resource type="Shader" path="res://world/detail_near.gdshader" id="72"]
+[ext_resource type="Shader" path="res://world/dust_bank.gdshader" id="73"]
+[ext_resource type="Shader" path="res://world/fire.gdshader" id="74"]
+[ext_resource type="Shader" path="res://world/fleet.gdshader" id="75"]
+[ext_resource type="Shader" path="res://world/fluid.gdshader" id="76"]
+[ext_resource type="Shader" path="res://world/forcefield.gdshader" id="77"]
+[ext_resource type="Shader" path="res://world/fork.gdshader" id="78"]
+[ext_resource type="Shader" path="res://world/frost.gdshader" id="79"]
+[ext_resource type="Shader" path="res://world/fumarole.gdshader" id="80"]
+[ext_resource type="Shader" path="res://world/glazed.gdshader" id="81"]
+[ext_resource type="Shader" path="res://world/grove.gdshader" id="82"]
+[ext_resource type="Shader" path="res://world/grove_near.gdshader" id="83"]
+[ext_resource type="Shader" path="res://world/guard.gdshader" id="84"]
+[ext_resource type="Shader" path="res://world/guide.gdshader" id="85"]
+[ext_resource type="Shader" path="res://world/hothouse.gdshader" id="86"]
+[ext_resource type="Shader" path="res://world/igneous.gdshader" id="87"]
+[ext_resource type="Shader" path="res://world/island_bark.gdshader" id="88"]
+[ext_resource type="Shader" path="res://world/island_crown.gdshader" id="89"]
+[ext_resource type="Shader" path="res://world/karst.gdshader" id="90"]
+[ext_resource type="Shader" path="res://world/karst_near.gdshader" id="91"]
+[ext_resource type="Shader" path="res://world/leaf_shadow.gdshader" id="92"]
+[ext_resource type="Shader" path="res://world/leaves.gdshader" id="93"]
+[ext_resource type="Shader" path="res://world/leaves_near.gdshader" id="94"]
+[ext_resource type="Shader" path="res://world/mill.gdshader" id="95"]
+[ext_resource type="Shader" path="res://world/mill_near.gdshader" id="96"]
+[ext_resource type="Shader" path="res://world/mineral.gdshader" id="97"]
+[ext_resource type="Shader" path="res://world/mineral_near.gdshader" id="98"]
+[ext_resource type="Shader" path="res://world/miniature.gdshader" id="99"]
+[ext_resource type="Shader" path="res://world/miniature_near.gdshader" id="100"]
+[ext_resource type="Shader" path="res://world/molten.gdshader" id="101"]
+[ext_resource type="Shader" path="res://world/needles.gdshader" id="102"]
+[ext_resource type="Shader" path="res://world/orbital.gdshader" id="103"]
+[ext_resource type="Shader" path="res://world/outcrop.gdshader" id="104"]
+[ext_resource type="Shader" path="res://world/outcrop_near.gdshader" id="105"]
+[ext_resource type="Shader" path="res://world/pad.gdshader" id="106"]
+[ext_resource type="Shader" path="res://world/papyrus.gdshader" id="107"]
+[ext_resource type="Shader" path="res://world/papyrus_near.gdshader" id="108"]
+[ext_resource type="Shader" path="res://world/pelagic.gdshader" id="109"]
+[ext_resource type="Shader" path="res://world/petal.gdshader" id="110"]
+[ext_resource type="Shader" path="res://world/pilot.gdshader" id="111"]
+[ext_resource type="Shader" path="res://world/plasma.gdshader" id="112"]
+[ext_resource type="Shader" path="res://world/plume.gdshader" id="113"]
+[ext_resource type="Shader" path="res://world/polar_glass.gdshader" id="114"]
+[ext_resource type="Shader" path="res://world/power_beam.gdshader" id="115"]
+[ext_resource type="Shader" path="res://world/predator.gdshader" id="116"]
+[ext_resource type="Shader" path="res://world/pressure.gdshader" id="117"]
+[ext_resource type="Shader" path="res://world/race_light.gdshader" id="118"]
+[ext_resource type="Shader" path="res://world/ribbon.gdshader" id="119"]
+[ext_resource type="Shader" path="res://world/rivergrass.gdshader" id="120"]
+[ext_resource type="Shader" path="res://world/seabed.gdshader" id="121"]
+[ext_resource type="Shader" path="res://world/sheet_lightning.gdshader" id="122"]
+[ext_resource type="Shader" path="res://world/sprigs.gdshader" id="123"]
+[ext_resource type="Shader" path="res://world/spring.gdshader" id="124"]
+[ext_resource type="Shader" path="res://world/stamp.gdshader" id="125"]
+[ext_resource type="Shader" path="res://world/station.gdshader" id="126"]
+[ext_resource type="Shader" path="res://world/station_near.gdshader" id="127"]
+[ext_resource type="Shader" path="res://world/strata/caldera/outcrop.gdshader" id="128"]
+[ext_resource type="Shader" path="res://world/strata/canyon/outcrop.gdshader" id="129"]
+[ext_resource type="Shader" path="res://world/strata/dunes/outcrop.gdshader" id="130"]
+[ext_resource type="Shader" path="res://world/strata/forest/outcrop.gdshader" id="131"]
+[ext_resource type="Shader" path="res://world/strata/polar/outcrop.gdshader" id="132"]
+[ext_resource type="Shader" path="res://world/strata/reef/outcrop.gdshader" id="133"]
+[ext_resource type="Shader" path="res://world/strata/river/outcrop.gdshader" id="134"]
+[ext_resource type="Shader" path="res://world/strata/temple/outcrop.gdshader" id="135"]
+[ext_resource type="Shader" path="res://world/summit.gdshader" id="136"]
+[ext_resource type="Shader" path="res://world/swim.gdshader" id="137"]
+[ext_resource type="Shader" path="res://world/terminal.gdshader" id="138"]
+[ext_resource type="Shader" path="res://world/terminal_near.gdshader" id="139"]
+[ext_resource type="Shader" path="res://world/timber.gdshader" id="140"]
+[ext_resource type="Shader" path="res://world/token.gdshader" id="141"]
+[ext_resource type="Shader" path="res://world/traffic.gdshader" id="142"]
+[ext_resource type="Shader" path="res://world/tube.gdshader" id="143"]
+[ext_resource type="Shader" path="res://world/vision.gdshader" id="144"]
+[ext_resource type="Shader" path="res://world/wall_fern.gdshader" id="145"]
+[ext_resource type="Shader" path="res://world/weather.gdshader" id="146"]
+[ext_resource type="Shader" path="res://world/window.gdshader" id="147"]
+
+[sub_resource type="ShaderMaterial" id="Finish_1"]
+shader = ExtResource("1")
+
+[sub_resource type="ShaderMaterial" id="Finish_2"]
+shader = ExtResource("2")
+
+[sub_resource type="ShaderMaterial" id="Finish_3"]
+shader = ExtResource("3")
+
+[sub_resource type="ShaderMaterial" id="Finish_4"]
+shader = ExtResource("4")
+
+[sub_resource type="ShaderMaterial" id="Finish_5"]
+shader = ExtResource("5")
+
+[sub_resource type="ShaderMaterial" id="Finish_6"]
+shader = ExtResource("6")
+
+[sub_resource type="ShaderMaterial" id="Finish_7"]
+shader = ExtResource("7")
+
+[sub_resource type="ShaderMaterial" id="Finish_8"]
+shader = ExtResource("8")
+
+[sub_resource type="ShaderMaterial" id="Finish_9"]
+shader = ExtResource("9")
+
+[sub_resource type="ShaderMaterial" id="Finish_10"]
+shader = ExtResource("10")
+
+[sub_resource type="ShaderMaterial" id="Finish_11"]
+shader = ExtResource("11")
+
+[sub_resource type="ShaderMaterial" id="Finish_12"]
+shader = ExtResource("12")
+
+[sub_resource type="ShaderMaterial" id="Finish_13"]
+shader = ExtResource("13")
+
+[sub_resource type="ShaderMaterial" id="Finish_14"]
+shader = ExtResource("14")
+
+[sub_resource type="ShaderMaterial" id="Finish_15"]
+shader = ExtResource("15")
+
+[sub_resource type="ShaderMaterial" id="Finish_16"]
+shader = ExtResource("16")
+
+[sub_resource type="ShaderMaterial" id="Finish_17"]
+shader = ExtResource("17")
+
+[sub_resource type="ShaderMaterial" id="Finish_18"]
+shader = ExtResource("18")
+
+[sub_resource type="ShaderMaterial" id="Finish_19"]
+shader = ExtResource("19")
+
+[sub_resource type="ShaderMaterial" id="Finish_20"]
+shader = ExtResource("20")
+
+[sub_resource type="ShaderMaterial" id="Finish_21"]
+shader = ExtResource("21")
+
+[sub_resource type="ShaderMaterial" id="Finish_22"]
+shader = ExtResource("22")
+
+[sub_resource type="ShaderMaterial" id="Finish_23"]
+shader = ExtResource("23")
+
+[sub_resource type="ShaderMaterial" id="Finish_24"]
+shader = ExtResource("24")
+
+[sub_resource type="ShaderMaterial" id="Finish_25"]
+shader = ExtResource("25")
+
+[sub_resource type="ShaderMaterial" id="Finish_26"]
+shader = ExtResource("26")
+
+[sub_resource type="ShaderMaterial" id="Finish_27"]
+shader = ExtResource("27")
+
+[sub_resource type="ShaderMaterial" id="Finish_28"]
+shader = ExtResource("28")
+
+[sub_resource type="ShaderMaterial" id="Finish_29"]
+shader = ExtResource("29")
+
+[sub_resource type="ShaderMaterial" id="Finish_30"]
+shader = ExtResource("30")
+
+[sub_resource type="ShaderMaterial" id="Finish_31"]
+shader = ExtResource("31")
+
+[sub_resource type="ShaderMaterial" id="Finish_32"]
+shader = ExtResource("32")
+
+[sub_resource type="ShaderMaterial" id="Finish_33"]
+shader = ExtResource("33")
+
+[sub_resource type="ShaderMaterial" id="Finish_34"]
+shader = ExtResource("34")
+
+[sub_resource type="ShaderMaterial" id="Finish_35"]
+shader = ExtResource("35")
+
+[sub_resource type="ShaderMaterial" id="Finish_36"]
+shader = ExtResource("36")
+
+[sub_resource type="ShaderMaterial" id="Finish_37"]
+shader = ExtResource("37")
+
+[sub_resource type="ShaderMaterial" id="Finish_38"]
+shader = ExtResource("38")
+
+[sub_resource type="ShaderMaterial" id="Finish_39"]
+shader = ExtResource("39")
+
+[sub_resource type="ShaderMaterial" id="Finish_40"]
+shader = ExtResource("40")
+
+[sub_resource type="ShaderMaterial" id="Finish_41"]
+shader = ExtResource("41")
+
+[sub_resource type="ShaderMaterial" id="Finish_42"]
+shader = ExtResource("42")
+
+[sub_resource type="ShaderMaterial" id="Finish_43"]
+shader = ExtResource("43")
+
+[sub_resource type="ShaderMaterial" id="Finish_44"]
+shader = ExtResource("44")
+
+[sub_resource type="ShaderMaterial" id="Finish_45"]
+shader = ExtResource("45")
+
+[sub_resource type="ShaderMaterial" id="Finish_46"]
+shader = ExtResource("46")
+
+[sub_resource type="ShaderMaterial" id="Finish_47"]
+shader = ExtResource("47")
+
+[sub_resource type="ShaderMaterial" id="Finish_48"]
+shader = ExtResource("48")
+
+[sub_resource type="ShaderMaterial" id="Finish_49"]
+shader = ExtResource("49")
+
+[sub_resource type="ShaderMaterial" id="Finish_50"]
+shader = ExtResource("50")
+
+[sub_resource type="ShaderMaterial" id="Finish_51"]
+shader = ExtResource("51")
+
+[sub_resource type="ShaderMaterial" id="Finish_52"]
+shader = ExtResource("52")
+
+[sub_resource type="ShaderMaterial" id="Finish_53"]
+shader = ExtResource("53")
+
+[sub_resource type="ShaderMaterial" id="Finish_54"]
+shader = ExtResource("54")
+
+[sub_resource type="ShaderMaterial" id="Finish_55"]
+shader = ExtResource("55")
+
+[sub_resource type="ShaderMaterial" id="Finish_56"]
+shader = ExtResource("56")
+
+[sub_resource type="ShaderMaterial" id="Finish_57"]
+shader = ExtResource("57")
+
+[sub_resource type="ShaderMaterial" id="Finish_58"]
+shader = ExtResource("58")
+
+[sub_resource type="ShaderMaterial" id="Finish_59"]
+shader = ExtResource("59")
+
+[sub_resource type="ShaderMaterial" id="Finish_60"]
+shader = ExtResource("60")
+
+[sub_resource type="ShaderMaterial" id="Finish_61"]
+shader = ExtResource("61")
+
+[sub_resource type="ShaderMaterial" id="Finish_62"]
+shader = ExtResource("62")
+
+[sub_resource type="ShaderMaterial" id="Finish_63"]
+shader = ExtResource("63")
+
+[sub_resource type="ShaderMaterial" id="Finish_64"]
+shader = ExtResource("64")
+
+[sub_resource type="ShaderMaterial" id="Finish_65"]
+shader = ExtResource("65")
+
+[sub_resource type="ShaderMaterial" id="Finish_66"]
+shader = ExtResource("66")
+
+[sub_resource type="ShaderMaterial" id="Finish_67"]
+shader = ExtResource("67")
+
+[sub_resource type="ShaderMaterial" id="Finish_68"]
+shader = ExtResource("68")
+
+[sub_resource type="ShaderMaterial" id="Finish_69"]
+shader = ExtResource("69")
+
+[sub_resource type="ShaderMaterial" id="Finish_70"]
+shader = ExtResource("70")
+
+[sub_resource type="ShaderMaterial" id="Finish_71"]
+shader = ExtResource("71")
+
+[sub_resource type="ShaderMaterial" id="Finish_72"]
+shader = ExtResource("72")
+
+[sub_resource type="ShaderMaterial" id="Finish_73"]
+shader = ExtResource("73")
+
+[sub_resource type="ShaderMaterial" id="Finish_74"]
+shader = ExtResource("74")
+
+[sub_resource type="ShaderMaterial" id="Finish_75"]
+shader = ExtResource("75")
+
+[sub_resource type="ShaderMaterial" id="Finish_76"]
+shader = ExtResource("76")
+
+[sub_resource type="ShaderMaterial" id="Finish_77"]
+shader = ExtResource("77")
+
+[sub_resource type="ShaderMaterial" id="Finish_78"]
+shader = ExtResource("78")
+
+[sub_resource type="ShaderMaterial" id="Finish_79"]
+shader = ExtResource("79")
+
+[sub_resource type="ShaderMaterial" id="Finish_80"]
+shader = ExtResource("80")
+
+[sub_resource type="ShaderMaterial" id="Finish_81"]
+shader = ExtResource("81")
+
+[sub_resource type="ShaderMaterial" id="Finish_82"]
+shader = ExtResource("82")
+
+[sub_resource type="ShaderMaterial" id="Finish_83"]
+shader = ExtResource("83")
+
+[sub_resource type="ShaderMaterial" id="Finish_84"]
+shader = ExtResource("84")
+
+[sub_resource type="ShaderMaterial" id="Finish_85"]
+shader = ExtResource("85")
+
+[sub_resource type="ShaderMaterial" id="Finish_86"]
+shader = ExtResource("86")
+
+[sub_resource type="ShaderMaterial" id="Finish_87"]
+shader = ExtResource("87")
+
+[sub_resource type="ShaderMaterial" id="Finish_88"]
+shader = ExtResource("88")
+
+[sub_resource type="ShaderMaterial" id="Finish_89"]
+shader = ExtResource("89")
+
+[sub_resource type="ShaderMaterial" id="Finish_90"]
+shader = ExtResource("90")
+
+[sub_resource type="ShaderMaterial" id="Finish_91"]
+shader = ExtResource("91")
+
+[sub_resource type="ShaderMaterial" id="Finish_92"]
+shader = ExtResource("92")
+
+[sub_resource type="ShaderMaterial" id="Finish_93"]
+shader = ExtResource("93")
+
+[sub_resource type="ShaderMaterial" id="Finish_94"]
+shader = ExtResource("94")
+
+[sub_resource type="ShaderMaterial" id="Finish_95"]
+shader = ExtResource("95")
+
+[sub_resource type="ShaderMaterial" id="Finish_96"]
+shader = ExtResource("96")
+
+[sub_resource type="ShaderMaterial" id="Finish_97"]
+shader = ExtResource("97")
+
+[sub_resource type="ShaderMaterial" id="Finish_98"]
+shader = ExtResource("98")
+
+[sub_resource type="ShaderMaterial" id="Finish_99"]
+shader = ExtResource("99")
+
+[sub_resource type="ShaderMaterial" id="Finish_100"]
+shader = ExtResource("100")
+
+[sub_resource type="ShaderMaterial" id="Finish_101"]
+shader = ExtResource("101")
+
+[sub_resource type="ShaderMaterial" id="Finish_102"]
+shader = ExtResource("102")
+
+[sub_resource type="ShaderMaterial" id="Finish_103"]
+shader = ExtResource("103")
+
+[sub_resource type="ShaderMaterial" id="Finish_104"]
+shader = ExtResource("104")
+
+[sub_resource type="ShaderMaterial" id="Finish_105"]
+shader = ExtResource("105")
+
+[sub_resource type="ShaderMaterial" id="Finish_106"]
+shader = ExtResource("106")
+
+[sub_resource type="ShaderMaterial" id="Finish_107"]
+shader = ExtResource("107")
+
+[sub_resource type="ShaderMaterial" id="Finish_108"]
+shader = ExtResource("108")
+
+[sub_resource type="ShaderMaterial" id="Finish_109"]
+shader = ExtResource("109")
+
+[sub_resource type="ShaderMaterial" id="Finish_110"]
+shader = ExtResource("110")
+
+[sub_resource type="ShaderMaterial" id="Finish_111"]
+shader = ExtResource("111")
+
+[sub_resource type="ShaderMaterial" id="Finish_112"]
+shader = ExtResource("112")
+
+[sub_resource type="ShaderMaterial" id="Finish_113"]
+shader = ExtResource("113")
+
+[sub_resource type="ShaderMaterial" id="Finish_114"]
+shader = ExtResource("114")
+
+[sub_resource type="ShaderMaterial" id="Finish_115"]
+shader = ExtResource("115")
+
+[sub_resource type="ShaderMaterial" id="Finish_116"]
+shader = ExtResource("116")
+
+[sub_resource type="ShaderMaterial" id="Finish_117"]
+shader = ExtResource("117")
+
+[sub_resource type="ShaderMaterial" id="Finish_118"]
+shader = ExtResource("118")
+
+[sub_resource type="ShaderMaterial" id="Finish_119"]
+shader = ExtResource("119")
+
+[sub_resource type="ShaderMaterial" id="Finish_120"]
+shader = ExtResource("120")
+
+[sub_resource type="ShaderMaterial" id="Finish_121"]
+shader = ExtResource("121")
+
+[sub_resource type="ShaderMaterial" id="Finish_122"]
+shader = ExtResource("122")
+
+[sub_resource type="ShaderMaterial" id="Finish_123"]
+shader = ExtResource("123")
+
+[sub_resource type="ShaderMaterial" id="Finish_124"]
+shader = ExtResource("124")
+
+[sub_resource type="ShaderMaterial" id="Finish_125"]
+shader = ExtResource("125")
+
+[sub_resource type="ShaderMaterial" id="Finish_126"]
+shader = ExtResource("126")
+
+[sub_resource type="ShaderMaterial" id="Finish_127"]
+shader = ExtResource("127")
+
+[sub_resource type="ShaderMaterial" id="Finish_128"]
+shader = ExtResource("128")
+
+[sub_resource type="ShaderMaterial" id="Finish_129"]
+shader = ExtResource("129")
+
+[sub_resource type="ShaderMaterial" id="Finish_130"]
+shader = ExtResource("130")
+
+[sub_resource type="ShaderMaterial" id="Finish_131"]
+shader = ExtResource("131")
+
+[sub_resource type="ShaderMaterial" id="Finish_132"]
+shader = ExtResource("132")
+
+[sub_resource type="ShaderMaterial" id="Finish_133"]
+shader = ExtResource("133")
+
+[sub_resource type="ShaderMaterial" id="Finish_134"]
+shader = ExtResource("134")
+
+[sub_resource type="ShaderMaterial" id="Finish_135"]
+shader = ExtResource("135")
+
+[sub_resource type="ShaderMaterial" id="Finish_136"]
+shader = ExtResource("136")
+
+[sub_resource type="ShaderMaterial" id="Finish_137"]
+shader = ExtResource("137")
+
+[sub_resource type="ShaderMaterial" id="Finish_138"]
+shader = ExtResource("138")
+
+[sub_resource type="ShaderMaterial" id="Finish_139"]
+shader = ExtResource("139")
+
+[sub_resource type="ShaderMaterial" id="Finish_140"]
+shader = ExtResource("140")
+
+[sub_resource type="ShaderMaterial" id="Finish_141"]
+shader = ExtResource("141")
+
+[sub_resource type="ShaderMaterial" id="Finish_142"]
+shader = ExtResource("142")
+
+[sub_resource type="ShaderMaterial" id="Finish_143"]
+shader = ExtResource("143")
+
+[sub_resource type="ShaderMaterial" id="Finish_144"]
+shader = ExtResource("144")
+
+[sub_resource type="ShaderMaterial" id="Finish_145"]
+shader = ExtResource("145")
+
+[sub_resource type="ShaderMaterial" id="Finish_146"]
+shader = ExtResource("146")
+
+[sub_resource type="ShaderMaterial" id="Finish_147"]
+shader = ExtResource("147")
+
+[resource]
+metadata/materials = [SubResource("Finish_1"), SubResource("Finish_2"), SubResource("Finish_3"), SubResource("Finish_4"), SubResource("Finish_5"), SubResource("Finish_6"), SubResource("Finish_7"), SubResource("Finish_8"), SubResource("Finish_9"), SubResource("Finish_10"), SubResource("Finish_11"), SubResource("Finish_12"), SubResource("Finish_13"), SubResource("Finish_14"), SubResource("Finish_15"), SubResource("Finish_16"), SubResource("Finish_17"), SubResource("Finish_18"), SubResource("Finish_19"), SubResource("Finish_20"), SubResource("Finish_21"), SubResource("Finish_22"), SubResource("Finish_23"), SubResource("Finish_24"), SubResource("Finish_25"), SubResource("Finish_26"), SubResource("Finish_27"), SubResource("Finish_28"), SubResource("Finish_29"), SubResource("Finish_30"), SubResource("Finish_31"), SubResource("Finish_32"), SubResource("Finish_33"), SubResource("Finish_34"), SubResource("Finish_35"), SubResource("Finish_36"), SubResource("Finish_37"), SubResource("Finish_38"), SubResource("Finish_39"), SubResource("Finish_40"), SubResource("Finish_41"), SubResource("Finish_42"), SubResource("Finish_43"), SubResource("Finish_44"), SubResource("Finish_45"), SubResource("Finish_46"), SubResource("Finish_47"), SubResource("Finish_48"), SubResource("Finish_49"), SubResource("Finish_50"), SubResource("Finish_51"), SubResource("Finish_52"), SubResource("Finish_53"), SubResource("Finish_54"), SubResource("Finish_55"), SubResource("Finish_56"), SubResource("Finish_57"), SubResource("Finish_58"), SubResource("Finish_59"), SubResource("Finish_60"), SubResource("Finish_61"), SubResource("Finish_62"), SubResource("Finish_63"), SubResource("Finish_64"), SubResource("Finish_65"), SubResource("Finish_66"), SubResource("Finish_67"), SubResource("Finish_68"), SubResource("Finish_69"), SubResource("Finish_70"), SubResource("Finish_71"), SubResource("Finish_72"), SubResource("Finish_73"), SubResource("Finish_74"), SubResource("Finish_75"), SubResource("Finish_76"), SubResource("Finish_77"), SubResource("Finish_78"), SubResource("Finish_79"), SubResource("Finish_80"), SubResource("Finish_81"), SubResource("Finish_82"), SubResource("Finish_83"), SubResource("Finish_84"), SubResource("Finish_85"), SubResource("Finish_86"), SubResource("Finish_87"), SubResource("Finish_88"), SubResource("Finish_89"), SubResource("Finish_90"), SubResource("Finish_91"), SubResource("Finish_92"), SubResource("Finish_93"), SubResource("Finish_94"), SubResource("Finish_95"), SubResource("Finish_96"), SubResource("Finish_97"), SubResource("Finish_98"), SubResource("Finish_99"), SubResource("Finish_100"), SubResource("Finish_101"), SubResource("Finish_102"), SubResource("Finish_103"), SubResource("Finish_104"), SubResource("Finish_105"), SubResource("Finish_106"), SubResource("Finish_107"), SubResource("Finish_108"), SubResource("Finish_109"), SubResource("Finish_110"), SubResource("Finish_111"), SubResource("Finish_112"), SubResource("Finish_113"), SubResource("Finish_114"), SubResource("Finish_115"), SubResource("Finish_116"), SubResource("Finish_117"), SubResource("Finish_118"), SubResource("Finish_119"), SubResource("Finish_120"), SubResource("Finish_121"), SubResource("Finish_122"), SubResource("Finish_123"), SubResource("Finish_124"), SubResource("Finish_125"), SubResource("Finish_126"), SubResource("Finish_127"), SubResource("Finish_128"), SubResource("Finish_129"), SubResource("Finish_130"), SubResource("Finish_131"), SubResource("Finish_132"), SubResource("Finish_133"), SubResource("Finish_134"), SubResource("Finish_135"), SubResource("Finish_136"), SubResource("Finish_137"), SubResource("Finish_138"), SubResource("Finish_139"), SubResource("Finish_140"), SubResource("Finish_141"), SubResource("Finish_142"), SubResource("Finish_143"), SubResource("Finish_144"), SubResource("Finish_145"), SubResource("Finish_146"), SubResource("Finish_147")]

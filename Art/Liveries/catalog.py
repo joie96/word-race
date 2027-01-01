@@ -1,0 +1,97 @@
+"""Print shop. Keys are the permanent door numbers, including 00 and 36.
+
+Each swatch is base coat, supporting ink, highlight ink, outline, and pearl.
+Every car gets its own quartet. No two prints share both drawing and inks.
+"""
+INKS = {
+    "tide":   "0bb7aa 06519d fdbd30 052042 f2fff9",
+    "gulf":   "aff3fc 1477aa ff531d 073051 fffff7",
+    "atoll":  "052862 008cbc 40ebdc 040e32 fff0cd",
+    "coral":  "fe6851 c32c63 34eadd 1c1d47 fff6dc",
+    "frost":  "eef9ff 3874da 16d8fa 132756 e2feff",
+    "depth":  "242559 084991 0df9ff 0d1033 a7eaff",
+    "berry":  "dd195a 7b103c ffca77 2d0b32 fff4fa",
+    "plum":   "461574 a62bbb ffbf40 160c3b fff7d5",
+    "iris":   "b995ff 6c3fd4 00ffb7 231348 f6ffff",
+    "vapor":  "240c58 b120cb ff558b 0b0e2e 59faff",
+    "laser":  "0b1643 2139a4 2bfefe 040a26 ff388c",
+    "cyber":  "291752 7835fc b4ff13 130a30 eaffff",
+    "soda":   "ffaecc e34183 45ecfd 241249 fffdfa",
+    "sakura": "fffcf6 cc1555 fb749c 270f2c ffd597",
+    "ruby":   "970a2b e62640 f2b557 270f1e fff9ea",
+    "red":    "e52429 9b1125 ffc728 1e1321 fff6ea",
+    "chili":  "ff5921 d41e13 ffd71f 221329 fff9dd",
+    "ember":  "251524 c21d16 ff8d0d 0c0b12 fff59d",
+    "coal":   "262934 525563 ff3517 0c101d ffeec8",
+    "dawn":   "fcb52f f3511c fff67b 422051 fff6df",
+    "bronze": "ad481e 6a2220 ffb849 27192a ffeaca",
+    "gold":   "f3b135 a3650f dc1730 17162c fffff0",
+    "honey":  "ffdc31 ff8d18 2476c7 171625 fffde6",
+    "night":  "141e36 35467c f5b742 080e1b fff0d6",
+    "forest": "005349 098177 fbc249 03242c fff4cf",
+    "jade":   "107445 26b870 fcee78 052431 f9ffea",
+    "toxic":  "101b27 166551 a4fb15 071018 daffec",
+    "mint":   "adfaaf 24b998 f4464d 063147 fffded",
+    "acid":   "caf017 63ab25 fc3b38 122128 fcffda",
+    "olive":  "78883b 354c37 ff9734 181f2b ffe5aa",
+    "dune":   "f1d293 b2602a 13bebe 2d2030 fffbe1",
+    "bone":   "fff1cf d39751 f94222 3c1722 fffff6",
+    "polar":  "f8fcff 92a4bc e30f35 111e38 ffd049",
+    "cherry": "faf0ed 1d387f f62137 19152d ffbe26",
+    "steel":  "9bafc0 466087 f8f62e 14283f f9ffff",
+    "alloy":  "444653 818ab3 2ce1dc 151324 f4faff",
+    "sprint": "1645bd 052777 ff571f 081532 fffff6",
+    "royal":  "221675 4748c5 ffd034 160d40 fffff5",
+    "reef":   "10cde1 117abb fc1364 170f40 fffcdd",
+    "lunar":  "191728 373348 eefaef 080814 e2b15c",
+    "orchid": "652376 ab36b0 4cffe8 2b083a f9d4ff",
+    "clay":   "c82b2a 771d40 f6822f 291930 ffedaa",
+}
+
+# The sequence is the order in the garage, independent of the order earned.
+SERIES = {
+     1: "surf.tide High Tide|sun.dawn Malibu|fin.polar Reef Hunter|orbit.vapor Moon Pool",
+     2: "peak.steel Avalanche|rally.acid Hill Runner|thorn.berry Wild Rose|surf.atoll Tidal Bore",
+     3: "bolt.chili Heat Flash|grid.gulf Lifeguard|blaze.depth Cold Fire|sun.plum Last Light",
+     4: "sun.coral Coast Ride|peak.forest Timberline|tech.royal Deep Scan|petal.sakura Kyoto Bay",
+     5: "wave.reef Bass Line|grid.coal Side Pipes|bolt.cyber Ion Flow|fin.honey Sawtooth",
+     6: "deco.forest Gatsby|surf.bone Driftwood|rally.ruby Riviera|wing.lunar Silver Gull",
+     7: "wing.gulf Crosswind|arrow.berry Red Shift|deco.night Golden Hour|orbit.orchid Polaris",
+     8: "bolt.laser Strike Point|rally.polar Pit Lane|fang.toxic Night Viper|grid.berry Apex Rush",
+     9: "petal.plum Night Bloom|blaze.atoll Blue Heat|tech.acid Live Wire|retro.soda Bubblegum",
+    10: "tech.alloy Vector 12|peak.depth Ice Code|arrow.cherry Slipstream|orbit.gold Helios",
+    11: "retro.vapor Night Drive|tiger.bone Snow Leopard|petal.jade Spring Meet|crown.coal Midnight Club",
+    12: "grid.honey Launch Pad|arrow.sprint Jet Wash|orbit.ember Red Planet|wing.frost Skyflash",
+    13: "wing.mint Mistral|bolt.red Sky Strike|retro.cyber Ultraviolet|deco.plum Starlet",
+    14: "rally.cherry Thoroughbred|wave.toxic Echo Run|thorn.gold Stampede|blaze.iris Ghost Rider",
+    15: "thorn.olive Jungle Raid|arrow.gulf Ricochet|fang.plum Venom|tech.ember Lock On",
+    16: "fin.red Razorback|tiger.iris Prism Cat|deco.jade Serpentine|crown.lunar Nero",
+    17: "blaze.ember Afterburn|tiger.honey Bengal|wing.royal Twin Comet|fang.mint Sidewinder",
+    18: "bolt.gulf Thunderhead|grid.jade Green Light|wave.berry Heartbeat|crown.night Gold Rush",
+    19: "wing.coal Condor|sun.dune Badlands|tiger.toxic Prowler|thorn.sakura Bone Collector",
+    20: "orbit.sprint Blast Off|tech.reef Plasma Core|blaze.red Starburn|retro.lunar Dark Matter",
+    21: "arrow.olive Torque|fin.steel Barracuda|fang.ruby King Cobra|bolt.frost White Noise",
+    22: "grid.mint Double Eight|wave.vapor Feedback|tiger.chili Sand Cat|orbit.forest Eclipse",
+    23: "petal.berry Plum Circuit|rally.steel Silver Stage|surf.royal Blue Crest|fang.gold Kintsugi",
+    24: "tiger.cherry Akatora|blaze.toxic Radium|retro.reef Bayside|petal.lunar Sakura Drift",
+    25: "rally.dune Baja Crew|bolt.iris Storm Chaser|tech.olive Recon|sun.ember Red Mesa",
+    26: "deco.berry Candy Cane|grid.frost Snow Cone|petal.soda Sweet Tooth|crown.orchid Royal Flush",
+    27: "wave.acid Punchline|fin.orchid Cheshire|retro.red High Roller|crown.cherry Wild Card",
+    28: "peak.gulf Snow Patrol|thorn.bronze Outback|rally.chili Dustwall|sun.night Black Dunes",
+    29: "blaze.gold Inferno|grid.sprint Track Day|bolt.forest Green Thunder|tiger.ruby Red Claw",
+    30: "rally.night Quarter King|deco.red Streamline|wing.dune Salt Flats|wave.cyber Jet Pulse",
+    31: "sun.honey Hot Sunset|blaze.berry Cherry Bomb|thorn.atoll Black Coral|deco.lunar Black Tie",
+    32: "surf.orchid Riptide Run|fin.tide Great White|orbit.royal Blue Vortex|fang.ember Fire Serpent",
+    33: "grid.bone Stock Club|bolt.gold High Voltage|tiger.jade Emerald Fang|crown.berry Velvet",
+    34: "retro.dawn Sunset Strip|peak.plum Violet Peak|wave.gulf Sonic Boom|deco.ember Copperline",
+    35: "arrow.ruby Redline|rally.royal Grand Sport|blaze.forest Wildfire|wing.gold Phoenix",
+    36: "arrow.toxic Phantom|tech.red Overload|fang.frost White Fang|orbit.lunar Void Edge",
+     0: "wave.red Amped Up|sun.reef Beach Party|fin.acid Shark Bite|retro.night Backstage",
+}
+
+
+def editions(number):
+    for text in SERIES[number].split('|'):
+        kind, title = text.split(' ', 1)
+        drawing, ink = kind.split('.')
+        yield drawing, title, INKS[ink].split()

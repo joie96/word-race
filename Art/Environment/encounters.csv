@@ -1,0 +1,5 @@
+asset,artist,source,license,url,sha256,bytes,file
+t-rex,Grab3D,https://grab3d.com/models/creatures/t-rex/,CC0-1.0,https://grab3d.com/dl/t-rex/t-rex.glb,8447182d7e767b990eedf63c1f87a5ae52d9168cb5e6f69737d6c8aab1377651,28870476,Art/Environment/Models/t-rex.glb
+humpback-whale,Mint,https://mint.gg/free-3d-models/humpback-whale,CC0-1.0,https://mint.gg/free-3d-models/download/humpback-whale.glb?direct=1,15371e6bf962790eb06713664655f40f49f628273e8f7a3aa93671193fa3b193,1388156,Art/Environment/Models/humpback-whale.glb
+tentacled-sea-monster,Mint,https://mint.gg/free-3d-models/tentacled-sea-monster,CC0-1.0,https://mint.gg/free-3d-models/download/tentacled-sea-monster.glb?direct=1,8da8ec718b896223c023de82d59cfe9dbf396fb496cb6d920fa6253ddebafb73,1846280,Art/Environment/Models/tentacled-sea-monster.glb
+volcano-with-lava-streams,Mint,https://mint.gg/free-3d-models/volcano-with-lava-streams,CC0-1.0,https://mint.gg/free-3d-models/download/volcano-with-lava-streams.glb?direct=1,869d077f8b43d660906712dbeaa48052ad3846e85bd954a7f42b6574f94abadf,618348,Art/Environment/Models/volcano-with-lava-streams.glb

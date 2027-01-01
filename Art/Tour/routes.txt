@@ -1,0 +1,182 @@
+# @Family code | Working title | Color | Classic track IDs | Motif
+# World | Planned length in meters | Name | Events and position in % | Racing tip
+# Control polygon in the map plane. The third value is elevation. The route closes at the origin.
+# s ramp, h high route, b shortcut, l/r wall ride, t gallery, q corkscrew.
+# +Meters after a ramp sets the straight approach length before the lip.
+# Uppercase B/L/R indicates a fire wheel. Order is fixed. Placement adapts to the corners.
+
+@w|Cloud Rush|72caff|1 3|Between the towers
+1|2540|Skybound|s41|Jump from the highest rooftop onto the wide runway below.
+0,0 5,0 7,1,1 8,4,2 6,6,2 1,6,1 -1,5 -4,6 -6,4 -5,1 -3,0
+3|2910|Skyport Nine|b28 s74+54|Take the short inside line before the long run back.
+0,0 4,0 7,-2,-1 10,-1,-1 11,2 9,5,1 5,4,2 1,4,2 -2,7,1 -5,6 -6,2 -3,0
+1|3810|Chrome Peaks|s18+54 r45 b56 s78+64|Follow the rings along the right wall. Look for snowy peaks beyond the fork.
+0,0 5,0 7,2,1 6,5,3 3,6,3 0,4,1 -3,6 -6,6,-1 -8,4,-1 -7,1 -4,0
+3|4340|Cloud Eight|t15 b28 h42 b75|The departure hall splits after the loop. The ramp is on the left at the second fork.
+0,0 6,0 9,3,-2 7,6,-2 4,5 1,2,2 -3,-2,3 -6,-3,3 -8,-1,2 -7,3,1 -4,4 -2,1 -1,0
+3|4850|Cumulus Cut|s13 B33 l59 b68 s85+46|Both ramps are on the right. Look for the second fire wheel as soon as you land.
+0,0 5,0 8,3,2 8,6,3 5,7,4 1,5,4 -2,2,4 -5,-2,4 -8,-3,3 -10,0,1 -9,4 -6,5 -4,1 -3,0
+1|5450|Stormline|s12+64 h34 R55 b66 t71 s88|Go left to the weather station or jump over the freight line to the rail yard on the right.
+0,0 5,0 7,-3,2 10,-4,4 12,-2,4 11,3,2 8,6 5,5,-2 2,7,-2 1,10 -3,10,1 -6,6,2 -5,3 -3,0
+3|5920|Slipstream Pass|b12 q31 s48 b58 h68 l87|The long route takes you upside down. The shortcut takes you under your rivals.
+0,0 4,0 6,3,2 10,4,4 13,1,4 12,-3,3 7,-4,1 3,-2 0,-4,-1 -3,-7 -7,-6,2 -8,-3,2 -5,0
+1|6450|Cyclone Row|s10+46 L24 b33 h42 s60+110 B74 s90|The first vertical hairpin drops away. Stay left for both ramps at the storm terminal.
+0,0 6,0 8,2,-2 8,7,-2 4,9 2,7,3 4,4,4 2,1,5 -2,-3,5 -6,-4,3 -10,-1,2 -11,4,1 -8,7 -5,6 -4,2 -2,0
+1|7050|Freefall|t9 s21 b28 h37 q54 B67 r80 s92+54|After the drop shaft, the left lane runs under the return track through the loading bridge.
+0,0 5,0 9,-4,2 13,-3,4 14,0,5 11,3,5 7,4,4 4,8,2 1,9 -3,6,-2 -6,6,-3 -8,9,-2 -12,8 -13,5,2 -10,2,2 -7,3,1 -4,0
+3|7740|Ember Skyline|s9+110 b16 h22+46 R35 B49 s62 q73 b80 h88|Go right through the night cargo terminal. Stay centered for the double loop.
+0,0 6,0 9,2,2 10,6,5 8,9,5 4,9,4 1,6,2 -3,2,-3 -6,-2,-4 -7,-6,-3 -3,-8 1,-6,2 1,-3,4 -2,1,5 -6,6,5 -10,7,3 -12,3,1 -10,0 -6,0
+
+@u|Ocean Surge|38e5db|7 12|From sunlight to the depths
+7|2890|Breakwater|t25 b39 s69+54|A turtle circles beyond the fork. Line up early for the ramp.
+0,0 4,0 7,2,-3 7,6,-5 4,8,-5 1,7,-4 -3,7,-3 -5,5,-3 -5,2,-1 -3,0
+12|3370|Razor Shoals|s23+64 b52 t83|Follow the jellyfish to the first ramp. The reef shortcut comes later.
+0,0 6,0 9,2,-2 8,5,-3 4,6,-4 1,9,-3 -3,9,-2 -4,6,-2 -7,4,-3 -6,1,-1 -3,0
+7|3810|Crest Rider|s16+110 l39 b55 s74+54|The fire wheel beyond the wall opens the left ramp at the coral gate. The right lane stays open.
+0,0 5,0 8,-2,-3 11,0,-4 10,4,-6 6,6,-6 4,4,-5 0,5,-3 -3,8,-3 -6,7,-2 -6,3 -3,0
+12|4330|Lost Lagoon|h19+110 t44 b55 R72 s89+54|The fire wheel opens the right ramp. After the diving turn, jump over the return route.
+0,0 4,0 8,2,-2 10,6,-4 8,8,-3 4,8,-2 1,5 -1,2,1 -4,1 -7,4,-1 -9,1,-2 -7,-3,-1 -4,-3 -2,0
+7|4880|Riptide Run|t12 b18 s27 B51 h76|Jump left out of the airlock, then switch to the right. The second ramp stays open.
+0,0 6,0 9,2,-4 10,5,-6 8,8,-7 5,8,-7 2,5,-6 -2,3,-5 -5,5,-5 -5,8,-4 -8,10,-3 -11,8,-2 -11,4,-1 -7,0
+12|5400|Kraken Coil|s11+110 r25 b35 h46 t66 b76 s84|Surface at the harbor on the left, or stay deep on the right to save about 150 m.
+0,0 5,0 8,2,-2 7,5,-5 3,6,-6 1,3,-5 -1,-2,-4 -3,-6,-2 -6,-7 -9,-5,1 -10,-2,1 -8,2 -5,3 -3,0
+7|4760|Blue Vortex|t10 q25 s40 L55 b72 s89|Hold your line through the corkscrew. The shortcut comes after the wall ride.
+0,0 6,0 8,-3,-2 12,-4,-5 15,-1,-7 14,3,-8 11,5,-8 7,4,-7 4,6,-6 5,9,-5 2,11,-4 -3,10,-3 -6,7,-2 -6,3 -3,0
+7|5020|Blackwater Rift|s10+54 h24 B43 r59 s74 t89|The climb out of the trench begins under the long bridge.
+0,0 5,0,-1 8,2,-3 9,6,-5 7,10,-7 3,11,-9 0,9,-8 -1,6,-7 2,3,-6 5,-1,-5 6,-5,-4 3,-7,-3 -2,-6,-2 -6,-8,-2 -10,-6 -9,-2 -6,0
+12|7080|Tidal Spin|s9+46 B23 h40 t53 q65 l77 b80 h90+72|The track splits upside down after the octopus. Pick your lane before the next twist.
+0,0 5,0 8,3,-2 9,8,-4 5,10,-5 1,9,-5 -1,5,-3 -4,5,-1 -6,8 -10,8,1 -12,5 -11,2,-2 -9,0,-4 -10,-4,-4 -7,-7,-2 -4,-6 -5,-3 -3,0
+7|7820|Pressure Point|t8 h20+62 b26 R33 s46 b51 q57 B70 h83 s94+54|Take the left ramp at the seaplane base. Turn right after the drop shaft to drive upside down.
+0,0 5,0 8,3,-4 8,7,-7 5,9,-9 1,8,-9 -2,5,-8 -6,3,-7 -9,5,-6 -9,9,-5 -6,12,-4 0,12,-3 4,8,-2 5,2,-3 4,-3,-5 0,-6,-5 -5,-6,-4 -8,-3,-2 -6,0
+
+@e|Glacier Storm|abe3ff|9 13|From drifting ice to the drilling rig
+9|2920|Rime Inlet|b21 s56+64|The frozen lake signals slippery roads. Brake before the surface turns light blue.
+0,0 6,0 9,2,1 9,4,2 7,7,2 3,7,1 0,5 -4,4 -5,2 -3,0
+13|3380|White Drift|r28 b46 s64+54|Your tires lose grip on the first ice patch. Grip returns before the right wall.
+0,0 6,0 10,2,2 9,5,3 5,6,2 2,5,1 -1,7,2 -5,7,2 -8,4,1 -7,1 -4,0
+9|3880|Quartz Gorge|s16 b30 t45 b67|The ramp is left at the glacier gate. The right shortcut has dry lines between the ice patches.
+0,0 6,0 9,3,-2 7,6,-3 3,6,-2 0,7 -2,10,2 -6,9,3 -8,5,2 -7,2,1 -4,0
+13|4380|Outpost Zero|b18 s39 L61 s84+108|Brake before the ice. Look for a ramp between the wide and tight vertical hairpins.
+0,0 5,0 8,-2,2 11,-2,3 13,1,3 11,4,2 6,4 3,6,-2 -2,6,-2 -5,4 -4,1 -2,0
+9|4900|Floe Splitter|s14+64 b25 h38+110 t60 b69 R79|The half-width ramp is on the right inside the icebreaker station. Straighten up before the frozen lake.
+0,0 5,0 8,2,2 9,6,5 7,10,5 4,9,3 3,5,1 0,3,-1 -3,4,-2 -7,7,-2 -10,5 -9,1,1 -5,0
+9|5400|Twin Summit|s12 B29 t48 s64+46 b73 h84+54|The fire wheel opens the ice cave on the left. The right lane passes the cable car.
+0,0 6,0 9,2,3 9,5,5 5,6,6 1,4,5 -2,5,4 -3,8,2 -6,10,1 -10,8,-2 -11,5,-2 -9,1 -6,-2,1 -3,0
+13|5930|Borealis Bay|q14 s29 r44 b53 h62+54 B82|Turn in before the ice. Grab the fire wheel on the left for the second ramp at the north gate.
+0,0 7,0 10,2,2 9,6,4 5,7,4 1,4,3 -3,1,3 -6,-3,3 -9,-4,2 -12,-1 -11,3,-2 -8,6,-2 -5,5 -3,0
+13|5140|Slick Divide|s11 B24 s37 L53 h72 t88|Two fire wheels lead to the upper route. Build up enough boost on the wall.
+0,0 6,0 10,-3,2 13,-3,3 14,0,1 12,4 7,5,-2 4,8,-2 1,8 0,5,2 -3,3,4 -7,6,4 -10,6,2 -12,3,1 -10,-1 -6,0
+9|5700|Sawtooth Ice|h11 l24 t36 s48 B61 h75 s90|Move from the high ridge to the left wall and cut across the far hairpin.
+0,0 6,0 9,3,2 9,7,4 6,10,7 1,11,7 -2,8,6 0,5,5 4,4,4 4,1,4 0,-3,3 -5,-4,1 -9,-7 -13,-5,-1 -12,-1 -9,0
+13|7780|Deep Freeze|s8 q19 b23 B33 h47+121 b52 R61 s71+64 h84 s94|Brake before the ice. Follow the arrows through the tight right turn by the ice wall.
+0,0 6,0 10,3,-2 10,7,-3 7,11,-4 2,12,-3 -1,9,-2 0,6 4,6,3 8,8,4 12,6,4 13,1,3 10,-4,3 4,-6,2 -2,-5,2 -6,-7,3 -10,-4,1 -8,0
+
+@s|Desert Heat|ffbc5c|8 11|Following the sun
+8|2940|Sunwell|b31 s72|Fly over the oasis after the fork. Straighten the car before takeoff.
+0,0 6,0 9,1,1 9,4,2 6,6,1 0,6 -4,5 -6,3 -5,0
+8|3430|Dune Drift|s21 b35 s63+54|Two ramps carry you over the long dune ridges.
+0,0 5,0 8,-2,1 11,0,2 11,4 7,5,-1 4,4 0,7,2 -4,7,2 -6,4,1 -4,0
+11|3920|Monolith Mile|t14 b23 l37 b71|The lanes switch sides at the gate. Take the right ramp after the loop.
+0,0 5,0 8,3,1 6,6,2 2,7,1 0,10 -3,12 -6,10,-1 -6,6 -4,3,1 -3,0
+8|4450|Nile Skyline|h24 b35 s55 R81|Jump left toward the royal tomb or take the canyon past the oasis on the right.
+0,0 6,0 10,2,3 11,5,4 8,7,2 4,6,1 1,3 -4,3 -7,5,-1 -10,3 -9,0 -5,0
+11|4960|Solar Eye|s12 B32 t56 b65 h81|Pick one of three lanes in the Hall of Three Eyes. The middle one leads to the spring.
+0,0 5,0 8,3,2 8,7,4 5,9,4 1,8,2 -1,4,-1 -1,-2,-4 -3,-6,-3 -6,-6,-2 -9,-3 -8,1,1 -5,2 -3,0
+8|4320|Dustwall|s11 l25 h46+46 B64 s85+54|Collect the rings on the left wall for the upper route.
+0,0 5,0 9,-3,2 12,-3,3 14,1,2 12,4 7,5,-1 3,8,-2 0,11,-1 -4,10,1 -4,7,3 -7,4,3 -6,1 -3,0
+11|6010|Sentinel Vale|t9 B20 h44 R61 b69 s77+46 t91|The first ramp is on the right in Guardian Gorge. The second is just ahead on the left.
+0,0 5,0 9,3,-2 10,7,-3 8,11,-3 5,11,-1 3,7,2 1,5,3 -3,7,3 -8,6,2 -10,2,1 -9,-2 -6,-4,-1 -3,0
+8|5210|Anubis Pass|s10 b24 s39 h54+46 L69 B86|The last shortcut comes after the left wall. Open it with the second fire wheel.
+0,0 6,0 8,2,2 7,6,3 4,8,3 1,6,2 1,2,3 4,-3,4 8,-6,3 6,-9,2 1,-10 -3,-7,-2 -7,-8,-2 -11,-5,-1 -10,-2 -6,0
+11|7090|Solar Veil|h10+64 b16 t24 s36+102 q50 B64 r77 s91|The track climbs vertically after the loop. Cut right through the star chamber.
+0,0 6,0 10,3,1 10,7,4 6,10,4 1,9,3 -2,6,1 -5,6 -9,10,-1 -13,9,-2 -15,6,-1 -13,2 -8,2,1 -5,-2,2 -2,0
+11|7880|Tomb of Kings|s8 B20 h35+108 b44 t48 L60 s70+90 h81 b86 s93|The upper route runs upside down through the throne room. A fire wheel opens the left ramp before the finish.
+0,0 6,0 9,3,2 9,6,3 6,9,4 2,9,3 -1,7,2 -4,9,1 -8,9 -11,6,-2 -10,2,-3 -6,1,-3 -2,4,-2 2,3,-4 3,-2,-4 0,-6,-3 -5,-7,-2 -10,-6 -12,-3,1 -9,0
+
+@j|Jungle Roar|7bea8e|6 14|Through the canopy
+6|2950|Petal Bay|s24 b62|After the first landing, follow the shore for the shorter route.
+0,0 6,0 8,3,1 7,7,2 5,8,2 2,7,1 -1,8 -4,7 -6,4 -5,1 -3,0
+14|3480|Riot in Bloom|l24 b38 s57 t82|The covered section starts beyond the ramp at the end of the valley.
+0,0 4,0 8,1,1 9,5,3 5,7,2 2,6 -2,5,-1 -5,7 -8,5 -7,1 -4,0
+6|3910|Verdant Delta|s17 b40 b65 s80+110|The ramp is on the right at the Jade Gate. Watch for the T. rex on the last jump.
+0,0 5,0 7,-2,1 10,-1,2 10,2,2 7,5,1 6,9 3,10 -1,7,1 -4,6,2 -6,3 -4,0
+14|4400|Crown Chase|h22+54 b33 r50 B78|Head left into the treetops or take the right ramp beneath the hanging roots in the valley.
+0,0 6,0 9,2,3 10,5,5 8,8,5 4,7,4 1,4,3 -3,5,2 -7,8,1 -10,6 -9,2 -5,0
+6|4090|Fern Hollow|s13+54 L31 s50 h76|Open the left wall in the dip and save some boost for the exit.
+0,0 6,0 8,3,-2 7,7,-4 3,8,-4 0,7,-3 -2,4,-3 -6,2,-2 -10,3,-2 -12,0 -10,-3,2 -6,-3,2 -4,0
+14|5390|Canopy Clash|t11 B29 h47 s69 b77 r86|The track splits in the Dawn Sanctuary. The shortcut on the right runs under the inverted track.
+0,0 5,0 8,-3,2 11,-2,3 13,2,4 11,6,5 6,6,5 1,3,4 -3,-2,4 -7,-4,3 -10,-1,2 -10,4 -7,7,-1 -4,5 -3,0
+6|4800|Emerald Rim|s10 h28 t46 b61 L76 s90|Take the tight hairpin after the covered section and follow the left wall to the jump.
+0,0 7,0 10,3,4 10,7,6 7,9,6 5,7,5 2,6,5 -2,8,3 -3,11,2 -7,12,2 -11,9,1 -12,4 -9,1 -6,-2,1 -3,0
+14|6530|Vine Whiplash|B11 s25+64 q39 s54+54 b61 R68 h85+122|Both early ramps are on the right. The temple splits three ways after the second vertical hairpin.
+0,0 5,0 9,3,2 9,7,4 5,9,5 1,7,5 -3,3,4 -7,3,2 -10,6,1 -12,4 -11,0,-1 -7,-4,-1 -3,-5,-2 0,-3,-4 2,2,-4 -1,4,-2 -4,2 -2,0
+6|7120|Roaring Falls|h9 s21 B36 t49 h64 b70 l78 s92|Choose your level in the Hall of Thunder. A T. rex waits by the jump over the approach.
+0,0 6,0 9,3,5 11,7,7 8,11,7 4,11,6 2,8,4 3,4,2 0,3,-1 -3,6,-3 -7,8,-3 -11,7,-2 -13,3 -12,0,1 -8,-3,2 -4,-3,1 -3,0
+14|8100|Raptor Rush|s8+60 L19 b23 h31 s43 B55 q67 h81 s93|Jump over the approach on the left by the waterfall. The next ramp is at the vine bridge.
+0,0 6,0 10,-3,3 14,-2,4 15,2,3 12,5,2 9,5 5,3,-2 2,5,-3 3,9,-2 8,11 9,7,4 7,2,5 4,-2,4 1,-5,3 -4,-6,2 -9,-4,1 -10,0 -7,3 -4,0
+
+@o|Space Raiders|bc98ff|2 4|In the pull of the space station
+2|2910|Starline City|t18 b34 r54|Look right for the first wall ride at the end of the glass tunnel.
+0,0 5,0 8,2,2 8,6,2 4,8 0,8,-1 -4,6,-2 -5,3,-1 -3,0
+4|2960|Lunar Launch|s25 b59|The inside lane runs between sections of the station.
+0,0 5,0 9,3,-1 9,6,-2 6,9,-1 2,9,1 -1,6,2 -5,5,2 -7,2,1 -4,0
+2|3880|Photon Gardens|l18 s45 b58 t77|Pick up a charge on the wall before jumping over the gardens.
+0,0 5,0 8,-2,2 12,0,3 11,4,2 7,6 3,5,-2 -2,6,-2 -6,4 -5,1 -3,0
+4|3730|Port Nebula|t12 h36 b64 s85|Land on the upper track to cut the next outside bend.
+0,0 6,0 11,2,3 12,6,5 10,9,5 6,10,3 3,8 0,4,-2 -4,4,-2 -7,1 -6,-2,1 -3,0
+2|4950|Drift Zero|s14+64 b22 q32 B54 R78|Jump right after the downward spiral. The right lane turns upside down at Zero Point.
+0,0 5,0 8,2,-2 9,7,-3 6,10,-2 2,9 1,5,3 -2,1,5 -6,-3,5 -10,-2,3 -11,2 -8,5,-1 -5,4 -3,0
+4|5500|Binary Blaze|h15 b24 s36 t52 q68 b77 s88|Go left across the sun deck or take the right ramp through the shadows to save about 180 m.
+0,0 6,0 10,3,2 9,7,4 6,9,5 2,7,3 -1,3,2 -4,-2,4 -7,-6,5 -11,-6,4 -13,-2,2 -11,2 -7,3,-1 -4,0
+4|6100|Halo Circuit|s12 B26 q43 h60 b68 l76 t90|Stay right for both ramps. The lanes switch sides at the salvage port.
+0,0 6,0 9,-3,-3 12,-4,-4 15,-2,-3 14,3,-2 9,7,2 5,6,4 1,9,4 -4,10,2 -7,7 -6,4,-1 -9,1 -7,-2,2 -4,0
+2|6580|Gravity Sink|q11 s25 b31 h40+72 R54 s68+110 b85|The middle airlock leads to the supply platform. A double loop closes out the lap.
+0,0 6,0 10,2,3 11,6,5 8,10,6 4,11,4 0,9,1 -4,4,-2 -5,-1,-5 -2,-5,-5 3,-5,-3 5,-2,-4 3,3,-5 -1,5,1 -6,5,3 -9,2,2 -6,0
+4|7190|Spiral Pair|t8 h21+46 b27 q35 B48 s62+46 q75 b78 h90|Downhill first, then uphill. Look up in the mirror airlock to see the second track.
+0,0 6,0 9,3,-2 11,8,-4 7,11,-4 2,11,-2 -2,8,1 -2,4,4 -5,1,5 -10,3,6 -14,1,4 -14,-4,2 -10,-8 -5,-7,-2 -6,-4,-2 -7,-1,-1 -4,0
+2|7980|Void Edge|s8 q19 h32+46 b37 L46 B58 s69 b74 q80 h92|The ramp is on the left after the vertical hairpin. The two lanes cross at the rift.
+0,0 6,0 11,3,3 12,7,6 10,11,7 6,12,6 2,9,4 1,5,2 4,2,-2 8,-1,-5 8,-6,-5 4,-9,-3 -1,-9 -5,-6,3 -8,-3,5 -13,-2,4 -15,2,2 -12,6 -8,6,-1 -5,2 -3,0
+
+@v|Volcano Run|ff774c|5 10|From the misty pass to the volcano
+5|3010|Vapor Vale|s33 b52 t68|Coast over the first crest and follow the covered route into the valley.
+0,0 6,0 8,2,2 7,5,3 4,7,3 0,7,1 -3,5 -6,4 -6,1 -3,0
+5|3510|Haze Basin|b24 s51 l76|The inside line leads to the ramp before the long left wall.
+0,0 6,0 8,3,3 6,6,4 1,7,4 -2,5,2 -6,6,1 -9,4,-1 -8,0 -5,0
+10|3940|Ashen Ridge|s16+64 r45 b59 s77|The first jump is at the volcano. After the wall, jump right out of the hall.
+0,0 5,0 9,2,2 10,6,2 8,9,1 5,9 3,5,-1 0,4 -5,5,1 -7,2 -5,0
+5|4440|Inferno Pass|t11 B30 h57+92 b70 s85|The fire wheel opens the right ramp at Devil’s Gate. A tight double loop follows.
+0,0 6,0 9,-2,3 12,0,5 11,4,6 8,7,6 4,7,4 0,4,2 -4,6 -7,4 -6,1 -3,0
+10|4990|Molten Mill|s13 b22 h35+46 L57 b80|Go left through the magma chamber or right to the rolling mill. The track climbs vertically after the wall.
+0,0 6,0 9,3,-2 8,6,-3 5,7,-2 1,5,1 -2,7,3 -5,10,4 -9,9,4 -11,5,2 -8,2 -7,-1 -4,0
+5|5500|Razorback|h13 t27 b33 R44 s63 B82|The track narrows at the bottleneck. Take the right ramp out of the mine after the wall.
+0,0 5,0 8,3,4 8,8,7 6,11,8 3,10,7 1,6,6 -3,5,4 -6,8,2 -10,7 -12,4,-2 -11,0 -7,-3,1 -4,0
+10|6080|Cinder Coil|s9+64 b24 s40+64 q56 h72 b79 r89|The left lane runs upside down in the twin shafts. Three paths lead from the rotary junction to the spiral.
+0,0 6,0 9,4,1 8,9,3 4,10,3 0,8,1 -3,4,-1 -6,0,-4 -6,-5,1 -2,-7,5 1,-4,6 1,1,7 -2,4,7 -6,6,6 -10,3,3 -9,0 -5,0
+5|5300|Boulder Rush|s10 L24 h40 t53 s65+54 B77 s91|Split your boost between the jump over the pass and the two descents.
+0,0 6,0 10,2,2 11,5,5 8,8,8 4,8,9 0,6,7 -2,9,6 -6,11,5 -9,8,5 -7,5,4 -8,1,3 -12,-1,2 -11,-5 -7,-6,-2 -4,-3 -3,0
+10|5710|Drake Ridge|h11 R24 s36+54 B48 h62 q75 s90|The inside line leads to the second raised bridge and into the corkscrew.
+0,0 6,0 10,-3,3 14,-2,6 14,3,6 10,7,4 6,6,2 3,3 -1,5,-2 -3,9,-3 -1,12,-2 -5,14 -10,11,2 -12,7,2 -11,3,1 -8,1 -4,0
+10|7860|Mount Havoc|s8+88 b13 h20+64 B33 s46 q56 L68 b70 h80 s93|The ramp is on the right in the foundry. Grab a second fire wheel for the mine junction.
+0,0 6,0 10,3,4 10,8,7 6,12,8 1,12,7 -4,10,6 -8,6,8 -9,1,8 -6,-3,5 -1,-6,2 4,-6,-1 6,-3,-4 3,2,-6 -1,6,-4 -6,7,-3 -11,4,-3 -13,0,-1 -10,-3 -6,0
+
+@c|Voltage Canyon|ff9080|0|The canyon proving ground
+0|3090|First Spark|s30 b68|Accelerate through the glowing gates and take the short line on the way back.
+0,0 6,0 9,2,1 10,5,2 7,7,2 3,6,1 -1,7 -4,5 -4,2 -2,0
+0|3570|Copper Gorge|s16 r39 b54 s73+64|Jump over the approach at the rock arch. Ride the right wall after landing.
+0,0 6,0 8,3,-1 7,7,-2 4,9,-1 0,8,1 -2,5,2 -6,4,1 -7,1 -4,0
+0|3420|Grid Sector|B20 s44 t76|Grab the fire wheel early to open the first gated shortcut.
+0,0 5,0 9,-3,1 12,-1,1 12,2,-1 8,4,-2 3,4,-2 0,7 -5,7,2 -7,3,1 -4,0
+0|4500|Voltage Spike|l17 b29 h42+64 s66 b84|The left wall gives you the boost to reach the upper bridge deck.
+0,0 6,0 9,2,2 9,6,3 7,10,2 3,10 1,7,-2 -3,6,-3 -7,7,-2 -9,4 -7,1 -4,0
+0|5030|Flux Shield|s13 R32 b39 q53 s70+46 B87|The ramp is on the left at the storm bridge after the loop. Grab the fire wheel to open it.
+0,0 6,0 8,3,-3 7,7,-4 3,8,-3 0,6,-1 -2,3,2 -3,-2,4 -7,-4,4 -11,-2,2 -12,2 -9,6,-2 -5,5 -3,0
+0|5560|Circuit Blitz|h12+64 b19 s29 t43 B58 L71 s88|The lanes cross in the fissure. The left wall then leads to the last vertical hairpin.
+0,0 6,0 10,3,3 9,6,5 5,7,5 2,10,3 -1,9,1 -1,5,-1 -4,3,-3 -9,5,-4 -12,2,-3 -11,-2,-1 -7,-3,1 -4,0
+0|6160|Redstone Rush|s9 q23 h40+64 b48 r55 B70 s88|Choose one of three lanes in the gorge. You’ll jump back across it later.
+0,0 6,0 10,3,-3 11,7,-6 8,11,-6 4,10,-4 1,7,-3 -3,6,-2 -5,2,-3 -3,-3,-4 1,-5,1 3,-2,4 0,3,5 -5,7,6 -10,6,7 -12,2,6 -8,0,6 -4,0,4
+0|6720|Thunder Fork|B11 s23 h38+110 b39 t51 L64 h77+48 b82 s91+54|Turn left through the control room and the substation coils, or head right into the glowing canyon.
+0,0 6,0 10,-2,2 13,1,4 12,6,5 8,8,5 4,7,3 1,4,1 -3,6,-2 -5,10,-4 -8,12,-4 -12,10,-2 -13,6 -10,2,1 -7,3,2 -4,0
+0|7350|Phase Jump|s9+64 q20 b26 h34+64 R46 B59 s70 q82 s94|Two ramps are on the right after the wall. Each has its own fire wheel.
+0,0 7,0 12,3,4 13,7,6 9,10,6 4,10,5 0,7,3 -5,6 -9,9,-2 -13,8,-4 -14,4,-3 -11,0 -7,-4,3 -2,-5,5 3,-3,5 3,2,5 -1,5,5 -6,4,4 -8,1,2 -6,0
+0|8580|Reactor Zero|s8+54 B19 h31 q42 R53 h65 b68 s76 q85 s94+64|The core airlock leads through the double loop. Brake before the tight vertical hairpin.
+0,0 7,0 11,3,-3 11,8,-6 8,12,-7 3,12,-6 -2,9,-2 -4,5,2 -1,2,5 3,2,6 6,6,6 8,10,4 13,11,3 16,7,3 15,2,4 8,-3,4 -1,-7,3 -6,-7,-5 -11,-3,-4 -13,2,-2 -10,5 -7,4,1 -4,0

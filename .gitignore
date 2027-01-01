@@ -1,0 +1,83 @@
+# Local references, test reports, recordings and installed tools
+/Original/
+/Reference/
+/Build/
+/README-Lokal.md
+/.vscode/
+/.idea/
+/.vs/
+/.venv/
+/.env
+/.env.*
+__pycache__/
+*.py[cod]
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Godot inputs and import settings live on the independent assets branch.
+# Only their pinned checksum index belongs on main.
+/Game/assets/
+.godot/
+.import/
+export_credentials.cfg
+*.translation
+*.tmp
+*.log
+*.out
+*.key
+*.pfx
+*.dpapi
+*.wrpart
+WorldRace.update
+WorldRace-*.bin
+*.pem
+
+# Keep source generators, plans, licences and tests. The Blender workshop,
+# vendor downloads, audition sessions and generated galleries stay local.
+/Art/**/*
+!/Art/**/
+!/Art/**/*.py
+!/Art/**/*.gd
+!/Art/**/*.glsl
+!/Art/**/*.mjs
+!/Art/**/*.cjs
+!/Art/**/*.md
+!/Art/**/*.csv
+!/Art/**/*.txt
+!/Art/**/*.json
+# Source templates for the offline track and audio tools
+!/Art/Tour/atlas.html.in
+!/Art/Tour/laps.html.in
+!/Art/Tour/shortcuts.html.in
+!/Art/Tour/terrain_review.html.in
+!/Art/Tour/showcase.html.in
+!/Art/Audio/album.html.in
+/Art/Tracks/
+/Art/Artwork/
+/Art/Audio/*/
+/Art/Audio/sources.json
+/Art/Tour/films.json
+/Art/Tour/Klassikstudie.md
+/Art/**/__pycache__/
+/Art/**/node_modules/
+
+# No compiled games, engine binaries, archives or recording outputs
+*.exe
+*.pck
+*.dll
+*.so
+*.dylib
+*.pdb
+*.msi
+*.zip
+*.7z
+*.rar
+*.tpz
+*.blend
+*.blend[0-9]*
+*.mp4
+*.mkv
+*.mov
+*.webm

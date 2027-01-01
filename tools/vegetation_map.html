@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World Race · Plants and reefs in 4K</title>
+<style>
+:root{color-scheme:dark;--bg:#08152a;--tile:#10233c;--line:#294464;--ice:#a9c2dd;--paper:#f6f9ff;--aqua:#63f1df;--gold:#ffce57;--soft:#182f4b}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 20% 5%,#142e4e,transparent 58%),var(--bg);color:var(--paper);font:15px/1.43 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1360px,95vw);padding:clamp(16px,2.1vw,36px) 0 42px;margin:auto}
+header,.row,.ride,.line,nav,.legend,.total,.stepper{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.row,.ride,.line,.total{justify-content:space-between}
+header{margin-bottom:20px}
+h1,h2,h3,p,dl,dd,figure,ul{margin:0}
+h1,h2,h3,strong,.metric{font-family:"Bahnschrift",Arial,sans-serif;line-height:1.04;letter-spacing:-.025em}
+h1{font-size:clamp(30px,3vw,44px);font-style:italic}
+h2{font-size:clamp(23px,2.15vw,32px)}
+h3{font-size:21px}
+small,.small,.fine{color:var(--ice);font-size:13px}
+.eyebrow,label span{display:block;color:var(--aqua);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;margin-bottom:6px}
+label span{color:var(--ice)}
+em{color:var(--gold);font-style:normal}
+select,button,a.btn{border:1px solid #3d5979;background:var(--soft);border-radius:8px;color:var(--paper);font:inherit;font-weight:600;min-height:40px;padding:8px 13px;cursor:pointer;line-height:1.2}
+select{width:100%;text-overflow:ellipsis}
+button:hover,a.btn:hover,select:hover{background:#23435f;border-color:var(--aqua)}
+button:disabled,select:disabled{opacity:.52;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+a{color:var(--aqua);text-underline-offset:3px}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+[hidden]{display:none!important}
+.sheet{border:1px solid var(--line);border-radius:16px;background:var(--tile);overflow:hidden}
+.filters{display:grid;grid-template-columns:1.14fr 1fr 1fr;gap:16px;padding:15px 20px 17px;border-bottom:1px solid var(--line)}
+label{min-width:0}
+.work{display:grid;grid-template-columns:1.97fr 1fr}
+.route{padding:18px 22px 16px;min-width:0}
+.graph{position:relative;background:radial-gradient(ellipse at 48% 50%,#132b46,#0a1a31);border-radius:10px;margin-top:12px;border:1px solid #274565;overflow:hidden}
+canvas{display:block;width:100%;height:auto;aspect-ratio:840/472;cursor:crosshair;touch-action:manipulation}
+#count{color:var(--ice);font-weight:600}
+.legend{gap:9px;font-size:12px;color:var(--ice);padding:0 12px 10px}
+.ramp{height:6px;width:clamp(36px,10vw,119px);border-radius:3px;background:linear-gradient(to right,#6282b2,#50ddd5,#96f26c,#ffce57)}
+.legend b{display:inline-block;width:10px;height:10px;border:2px solid white;border-radius:50%;margin-right:4px}
+.legend i{display:inline-block;width:21px;border-top:3px solid #6884a2;vertical-align:middle;margin-right:4px}
+#start{margin-left:auto}
+input[type=range]{width:100%;min-width:0;accent-color:var(--aqua);cursor:pointer}
+.ride{flex-wrap:nowrap;margin-top:13px}
+.ride button{font-size:21px;width:44px;min-width:44px;padding:0}
+.ride input{flex:1}
+.pin{font-size:13px;margin-top:6px;color:var(--ice)}
+.detail{padding:20px 22px;background:#0d2039;border-left:1px solid var(--line);min-width:0}
+.detail .stepper{margin:10px 0 14px;gap:8px}
+.stepper b{padding:3px 8px;border-radius:5px;font-weight:600;color:#c5d5e9;font-size:12px;background:#1f3a5b}
+.stepper b:first-child{color:var(--aqua)}
+.metric{font-size:clamp(38px,3.8vw,54px);color:var(--gold);font-weight:700}
+.photo{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.photo a{font-weight:600}
+.photo p{margin-top:4px}
+#top{font-size:13px;color:var(--gold);min-height:33px;padding:7px 10px}
+h3.rule{border-top:1px solid var(--line);padding-top:15px;margin-top:18px;font-size:17px}
+ul{list-style:none;padding:0}
+#species{margin-top:7px}#species:not(.full) li:nth-child(n+6){display:none}#expand{padding:0 6px;font-size:13px;font-weight:600;color:var(--aqua);min-height:32px;margin-top:8px}
+#species li{padding:5px 5px 5px 0}
+#species .line{font-size:14px;gap:5px}
+#species .sel{color:var(--aqua)}
+.mini{height:4px;border-radius:3px;overflow:hidden;margin-top:5px;background:#203d59}
+.mini div{height:100%;background:var(--aqua)}
+.empty{padding:12px 0;color:var(--ice)}
+.total{gap:6px;min-height:65px;padding:12px 20px;border-top:1px solid var(--line);background:#102844}
+.total strong{font-size:21px;margin-right:4px}
+.total div{display:flex;align-items:baseline;gap:4px;flex-wrap:wrap}
+.total small{display:block}
+.overview{margin-top:17px;padding:18px 20px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:13px}
+th,td{text-align:right;border-top:1px solid var(--line);padding:9px 10px}
+th{color:var(--ice);font-size:12px}
+td:first-child,th:first-child{text-align:left}
+tbody tr:hover{background:#183556}
+tbody .active{background:#16334e}
+td button{font:inherit;font-weight:600;border:0;background:none;color:var(--aqua);padding:0;text-align:left;}
+td:first-child button{min-height:24px}
+td button:hover{background:none;color:var(--gold)}
+.tnum{color:var(--ice);font-size:12px;margin-right:12px;font-weight:400}
+details{margin-top:17px;padding:14px 20px}
+summary{cursor:pointer;font-weight:600}
+details p{color:#c3d6e8;margin:10px 0;max-width:96ch;font-size:14px}
+@media(max-width:980px){
+ .work{grid-template-columns:1.6fr 1fr}
+ .route,.detail{padding:14px}
+ .legend{gap:6px}
+ .photo{margin-top:9px;padding-top:10px}
+ .wide{display:none}
+}
+@media(max-width:795px){
+ .work{display:block}
+ .detail{border-left:0;border-top:1px solid var(--line)}
+ .filters{grid-template-columns:1fr 1fr;gap:11px;padding:13px}
+ .filters label:first-child{grid-column:span 2}
+ .total{display:grid;grid-template-columns:1fr 1fr;gap:13px;padding:14px}
+ .total div{display:block}
+ .overview{padding:15px 10px}
+ td,th{padding:9px 4px;font-size:13px}
+ .tnum{margin-right:5px}
+}
+@media(max-width:520px){
+ .optional,.pin .fine{display:none}
+ .sheet{border-radius:12px}
+ .route{padding:11px}
+ header{gap:13px;margin-bottom:13px}
+ select,button,a.btn{font-size:14px}
+ .legend{font-size:11px;padding:0 6px 6px}
+ .row,.line,nav{gap:8px}
+ .total strong{font-size:20px}
+ small,.small{font-size:12px}
+ .overview td,.overview th{font-size:12px}
+ .overview .fine{font-size:12px}
+ .overview td button{font-size:13px;min-height:35px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div>
+<div class="eyebrow">World Race &nbsp; / &nbsp; Track survey &nbsp; / &nbsp; 4K</div>
+<h1>Plants <em>&amp;</em> reefs</h1>
+</div>
+<nav aria-label="Survey report">
+<a class="btn" id="gallery" href="index.html" hidden>Image comparison</a>
+<a class="btn" href="#overview">All tracks</a>
+<a class="btn" href="__SURVEY_CSV__" download>CSV ↓</a>
+</nav>
+</header>
+<section class="sheet" aria-label="Interactive track map">
+<div class="filters">
+<label><span>Track</span><select id="track"></select></label>
+<label><span>Route</span><select id="filter"><option value="all">All routes</option><option value="main">Main route</option><option value="side">Branches</option><option value="flight">Jumps</option></select></label>
+<label><span>Subject</span><select id="family"></select></label>
+</div>
+<div class="work">
+<div class="route">
+<div class="row"><h2 id="name"></h2><span class="small" id="count"></span></div>
+<figure class="graph">
+<canvas id="canvas" width="1680" height="944" role="img" aria-label="Track map showing screen coverage at each sample"></canvas>
+<figcaption class="legend"><span><i></i>no hits</span><span class="ramp"></span><span id="scale"></span><span id="start"><b></b>Start</span></figcaption>
+</figure>
+<div class="ride">
+<button id="prev" aria-label="Previous sample">‹</button>
+<input type="range" min="0" max="1" value="0" id="scrub" aria-label="Sample along the selected routes">
+<button id="next" aria-label="Next sample">›</button>
+</div>
+<div class="line pin"><span id="index"></span><span class="fine">Click the map or use the arrow keys</span></div>
+</div>
+<aside class="detail">
+<div class="row"><span class="eyebrow">Race progress</span><button id="top">Peak coverage</button></div>
+<h2 id="place"></h2>
+<div class="stepper" id="lane"></div>
+<div aria-live="polite" aria-atomic="true"><div class="metric" id="value"></div>
+<p class="small" id="basis"></p></div>
+<h3 class="rule">Im Sichtfeld</h3>
+<ul id="species"></ul>
+<button id="expand" type="button" aria-controls="species" aria-expanded="false" hidden>All subjects</button>
+<div class="photo" id="photo" hidden></div>
+</aside>
+</div>
+<div class="total" id="numbers"></div>
+</section>
+<section class="overview sheet" id="overview">
+<div class="row"><h3>All tracks</h3><span class="fine" id="summary"></span></div>
+<table>
+<thead><tr><th>Track</th><th class="wide">Main route</th><th class="wide">Branches</th><th class="optional">Jump samples</th><th>Samples</th><th class="optional">With hits</th><th>Peak</th></tr></thead>
+<tbody id="list"></tbody>
+</table>
+</section>
+<details class="sheet" id="method">
+<summary>How to read the map</summary>
+<p>The test moves the chase camera along every link in the road network, sampling at intervals of at most seven meters. Each branch is measured separately. Distance refers to race progress, so two routes may have the same reading. Point numbers follow the order in the track file.</p>
+<p>Two passes at 3840 × 2160 mark the visible parts of the models. The test samples every fifth pixel in each direction for a total of 331,776 samples per position. It discards fragments with fewer than three hits per label. Lighting, fog, anti-aliasing, and post-processing are disabled. Depth testing and transparent leaf cutouts remain active.</p>
+<p>Coverage measures the share of the view occupied by the selected models, including wood, blooms, fungi, snow on branches, and reef parts. Materials on one plant may have separate entries. These percentages do not measure tree counts or perceived brightness. Fog can make objects less visible during a race. The 4K screenshots show the usual lighting and effects.</p>
+<p>Gray marks sampled positions with no hits for the selection. Dark lines indicate hidden routes. Color shows coverage relative to the peak for your selection. The Peak column shows the maximum across all subjects for each track. Filters affect the map and its four statistics. The CSV includes all measurement points and project model names.</p>
+</details>
+</main>
+<script type="application/json" id="survey">__SURVEY_DATA__</script>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const {courses, samples, labels, root} = JSON.parse(el('survey').textContent);
+const ctx = el('canvas').getContext('2d');
+const nf = new Intl.NumberFormat('en-US',{minimumFractionDigits:0});
+const fixed = (x,k=1) => x.toLocaleString('en-US',{minimumFractionDigits:k,maximumFractionDigits:k});
+const percent = n => !n ? '0 %' : n/samples<.0001 ? '< 0,01 %' : fixed(100*n/samples,2)+' %';
+const code = i => String(i+1).padStart(2,'0');
+const add = (select, value, text) => select.add(new Option(text,value));
+const sum = (items,fn) => items.reduce((x,v)=>x+fn(v),0);
+const short = dot => dot.slice(2,4);
+const combine = (a,b) => [(a[0]+b[0])/2,(a[1]+b[1])/2];
+let t, path, key, active, values, highest, pos, underlay, urlTimer;
+el('gallery').hidden=!root;
+function element(type,txt,cls=''){
+    const node=document.createElement(type);
+    node.textContent=txt;
+    if(cls) node.className=cls;
+    return node;
+}
+function asTags(dot){
+    const pairs=[];
+    for(let i=5;i<dot.length;i+=2) pairs.push([dot[i],dot[i+1]]);
+    return pairs;
+}
+function matches(c,route){
+    const [main,air]=c.routes[route];
+    return path==='all'||path==='main'&&main||path==='side'&&!main||path==='flight'&&air;
+}
+function updateMapURL(){
+    const hash=new URLSearchParams({track:t.key,route:path,subject:key,sample:active[pos]});
+    const url='#'+hash;
+    // Keep direct links useful even under file:// with no local web server.
+    clearTimeout(urlTimer);
+    urlTimer=setTimeout(()=>{
+        if(location.hash===url)return;
+        try{history.replaceState(null,'',url);}catch{location.hash=url;}
+    },160);
+}
+function selectTrack(i, filter='all', family='all', start=null){
+    if(!courses[i]) i=6;
+    t=courses[i];
+    el('track').value=i;
+    el('name').textContent=t.name;
+    [...el('list').children].forEach((row,n)=>row.classList.toggle('active',n===i));
+    const tags=[...new Set(t.dots.flatMap(dot=>asTags(dot).map(pair=>pair[0])))];
+    const menu=el('family');
+    menu.replaceChildren();
+    add(menu,'all','All subjects');
+    for(const name of tags.sort((a,b)=>labels[a].localeCompare(labels[b],'en'))) add(menu,name,labels[name]);
+    menu.disabled=!tags.length;
+    menu.value=tags.includes(family)?family:'all';
+    const routes=el('filter');
+    for(const opt of routes.options){
+        path=opt.value;
+        opt.disabled=!t.routes.some((r,id)=>matches(t,id));
+    }
+    routes.value=[...routes.options].some(o=>o.value===filter&&!o.disabled)?filter:'all';
+    update(start);
+}
+function pickValue(dot){
+    if(key==='all')return dot[4];
+    for(let i=5;i<dot.length;i+=2) if(dot[i]===key)return dot[i+1];
+    return 0;
+}
+function update(start=null){
+    path=el('filter').value;
+    key=el('family').value;
+    active=[];
+    values=t.dots.map(pickValue);
+    t.dots.forEach((v,i)=>{if(matches(t,v[0])) active.push(i);});
+    highest=active.reduce((a,b)=>values[a]>=values[b]?a:b);
+    el('top').disabled=values[highest]===0;
+    el('scale').textContent=values[highest]?'up to '+percent(values[highest]):'no hits';
+    const links=t.routes.filter((e,i)=>matches(t,i));
+    const seen=active.filter(i=>values[i]>0);
+    el('count').textContent=links.length+' of '+t.routes.length+' sections';
+    el('numbers').replaceChildren();
+    const counts=[[nf.format(active.length),'Samples'],[nf.format(seen.length),'with hits'],
+                  [percent(sum(active,n=>values[n])/active.length),'mean'],[percent(values[highest]),'peak coverage']];
+    for(const [a,b] of counts){
+        const box=element('div','');
+        box.append(element('strong',a),element('small',b));
+        el('numbers').append(box);
+    }
+    el('scrub').max=active.length-1;
+    draw();
+    select(active.indexOf(active.includes(start)?start:highest));
+}
+function color(amount){
+    if(!amount)return '#6884a2';
+    const f=3*Math.pow(amount/values[highest],.46);
+    const stops=[[98,130,178],[80,221,213],[150,242,108],[255,206,87]];
+    const k=Math.min(2,Math.floor(f));
+    return 'rgb('+stops[k].map((x,i)=>Math.round(x+(stops[k+1][i]-x)*(f-k))).join(',')+')';
+}
+function dotAt(c,[x,y],size,fill,outline,width=2){
+    c.beginPath();c.arc(x,y,size,0,Math.PI*2);c.fillStyle=fill;c.fill();
+    c.lineWidth=width;c.strokeStyle=outline;c.stroke();
+}
+function draw(){
+    underlay=document.createElement('canvas');
+    underlay.width=1680;underlay.height=944;
+    const c=underlay.getContext('2d');
+    c.scale(2,2);
+    c.lineCap=c.lineJoin='round';
+    c.strokeStyle='rgba(161,208,239,.065)';
+    c.lineWidth=1;
+    c.beginPath();
+    for(let x=20;x<840;x+=40){c.moveTo(x,0);c.lineTo(x,472);}
+    for(let y=16;y<472;y+=40){c.moveTo(0,y);c.lineTo(840,y);}
+    c.stroke();
+    const sets=t.routes.map(()=>[]);
+    t.dots.forEach((dot,id)=>sets[dot[0]].push(id));
+    const points=sets.map((ids,i)=>[t.routes[i].slice(2,4),...ids.map(n=>short(t.dots[n])),t.routes[i].slice(4,6)]);
+    for(const pts of points){
+        c.lineWidth=4;c.strokeStyle='#304761';c.beginPath();c.moveTo(...pts[0]);
+        for(const v of pts.slice(1))c.lineTo(...v);
+        c.stroke();
+    }
+    const parts=[];
+    sets.forEach((ids,i)=>{
+        if(!matches(t,i))return;
+        const pts=points[i];
+        ids.forEach((id,j)=>{
+            const a=j?combine(pts[j],pts[j+1]):pts[0];
+            const b=j+1<ids.length?combine(pts[j+1],pts[j+2]):pts[j+2];
+            parts.push([values[id],a,pts[j+1],b]);
+        });
+    });
+    parts.sort((p,q)=>p[0]-q[0]);
+    for(const [amount,a,b,d] of parts){
+        c.beginPath();c.moveTo(...a);c.lineTo(...b);c.lineTo(...d);
+        c.strokeStyle=color(amount);c.lineWidth=amount?5.8:4.25;c.stroke();
+    }
+    dotAt(c,t.start,5,'#10233c','white',2.4);
+}
+function select(n){
+    pos=Math.max(0,Math.min(active.length-1,n));
+    const id=active[pos], dot=t.dots[id], point=short(dot);
+    const [edge,m]=dot;
+    const [main,air]=t.routes[edge];
+    el('scrub').value=pos;
+    el('scrub').setAttribute('aria-valuetext',fixed(m)+' meters, '+percent(values[id]));
+    el('prev').disabled=pos===0;
+    el('next').disabled=pos+1===active.length;
+    el('place').textContent=fixed(m)+' m';
+    el('lane').replaceChildren(element('b',main?'Main route':'Branch'),element('b','Section '+(edge+1)));
+    if(air) el('lane').append(element('b','Jump'));
+    el('value').textContent=percent(values[id]);
+    el('basis').textContent=key==='all'?'Share of view':labels[key]+' in view';
+    el('index').textContent='Sample '+nf.format(pos+1)+' / '+nf.format(active.length);
+    el('species').replaceChildren();
+    const contents=asTags(dot);
+    contents.sort((a,b)=>(b[0]===key)-(a[0]===key));
+    for(const [tag,n] of contents){
+        const li=element('li','','');
+        const line=element('div','',tag===key?'line sel':'line');
+        line.append(element('span',labels[tag]),element('span',percent(n)));
+        const bar=element('div','','mini');
+        const fill=element('div','');
+        fill.style.width=(100*n/dot[4])+'%';
+        bar.append(fill);
+        li.title=tag+' · '+nf.format(n)+' samples';
+        li.append(line,bar);
+        el('species').append(li);
+    }
+    if(!dot[4])el('species').append(element('li','No plants or reef features detected.','empty'));
+    el('expand').hidden=contents.length<=5;
+    showAll(false);
+    const photo=el('photo');
+    const nearby=t.images.filter(v=>v[0]===edge&&Math.abs(v[1]-m)<120).sort((a,b)=>Math.abs(a[1]-m)-Math.abs(b[1]-m))[0];
+    photo.replaceChildren();
+    photo.hidden=!nearby;
+    if(nearby){
+        const link=element('a','4K view at '+fixed(nearby[1])+' m ↗');
+        link.href=root+nearby[2];link.target='_blank';link.rel='noopener';
+        const delta=Math.abs(nearby[1]-m);
+        photo.append(link,element('p',delta<.11?'At the selected sample':fixed(delta)+' m from the sample on the same route','small'));
+    }
+    ctx.resetTransform();ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.drawImage(underlay,0,0);
+    ctx.scale(2,2);
+    dotAt(ctx,point,11.1,'rgba(9,24,44,.68)','#09192c',3);
+    dotAt(ctx,point,10,'rgba(9,24,44,.32)','#fff',2.9);
+    dotAt(ctx,point,4.7,'#ffcc50','#17293c',1.8);
+    updateMapURL();
+}
+function showAll(show){
+    el('species').classList.toggle('full',show);
+    el('expand').textContent=show?'Show less':'Show all '+el('species').children.length+' subjects';
+    el('expand').setAttribute('aria-expanded',String(show));
+}
+el('expand').onclick=()=>showAll(!el('species').classList.contains('full'));
+el('canvas').addEventListener('click',event=>{
+    const r=el('canvas').getBoundingClientRect();
+    const x=(event.clientX-r.left)*840/r.width,y=(event.clientY-r.top)*472/r.height;
+    const dist=i=>(t.dots[i][2]-x)**2+(t.dots[i][3]-y)**2;
+    const id=active.reduce((a,b)=>dist(a)<dist(b)?a:b);
+    select(active.indexOf(id));
+});
+el('scrub').addEventListener('input',event=>select(+event.target.value));
+el('next').onclick=()=>select(pos+1);
+el('prev').onclick=()=>select(pos-1);
+el('track').onchange=event=>selectTrack(+event.target.value,path,key);
+el('top').onclick=()=>select(active.indexOf(highest));
+el('family').onchange=el('filter').onchange=()=>update();
+function loadHash(){
+    const h=new URLSearchParams(location.hash.slice(1));
+    const i=courses.findIndex(course=>course.key===h.get('track'));
+    if(i===-1&&t){clearTimeout(urlTimer);return;}
+    const point=h.has('sample')?+h.get('sample'):null;
+    selectTrack(i>=0?i:6,h.get('route')||'all',h.get('subject')||'all',point);
+    if(i===-1&&location.hash)clearTimeout(urlTimer);
+}
+function start(){
+    for(const [i,c] of courses.entries()){
+        add(el('track'),i,code(i)+'  ·  '+c.name);
+        const row=element('tr','');
+        const cell=element('td','');
+        const link=element('button',c.name);
+        link.onclick=()=>{selectTrack(i);el('track').focus({preventScroll:true});window.scrollTo(0,0);};
+        cell.append(element('span',code(i),'tnum'),link);
+        const main=c.routes.filter(e=>e[0]).length;
+        const hits=c.dots.filter(e=>e[4]).length;
+        const air=c.dots.filter(e=>c.routes[e[0]][1]).length;
+        const peak=Math.max(...c.dots.map(p=>p[4]));
+        row.append(cell,element('td',main,'wide'),element('td',c.routes.length-main,'wide'),
+                   element('td',nf.format(air),'optional'),element('td',nf.format(c.dots.length)),
+                   element('td',nf.format(hits),'optional'),element('td',percent(peak)));
+        el('list').append(row);
+    }
+    el('summary').textContent=fixed(sum(courses,t=>t.meters)/1000)+' km · '+
+        nf.format(sum(courses,t=>t.routes.length))+' sections · '+
+        nf.format(sum(courses,t=>t.dots.length))+' Samples';
+    loadHash();
+    window.addEventListener('hashchange',loadHash);
+}
+start();
+</script>
+</body>
+</html>

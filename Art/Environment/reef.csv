@@ -1,0 +1,4 @@
+asset,artist,source,license,url,sha256,bytes,channel,file
+reef-rock,tevy,https://tevy.dev/materials/reef-rock,CC0-1.0,https://tevy.dev/materials/reef-rock/v1/color-2k.ktx2,07695b8b08d376ab925b95efff61196404b8865631110abf9753ec4459d3b6a6,958852,color,Art/Environment/Specimens/reef-rock-color-2k.ktx2
+reef-rock,tevy,https://tevy.dev/materials/reef-rock,CC0-1.0,https://tevy.dev/materials/reef-rock/v1/normal-2k.ktx2,1da26bebb679b756983bb882504dd01ab1e4dc72df62f21e386b6ddbeb2b46c0,2794659,normal,Art/Environment/Specimens/reef-rock-normal-2k.ktx2
+reef-rock,tevy,https://tevy.dev/materials/reef-rock,CC0-1.0,https://tevy.dev/materials/reef-rock/v1/orm-2k.ktx2,2f973557ca135c92c0fe31cd9a9ffcc1e19dd9916a3e1e2e320bae4dc639d155,1823169,orm,Art/Environment/Specimens/reef-rock-orm-2k.ktx2

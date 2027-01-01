@@ -1,0 +1,14 @@
+# Keep UTF-8 source, Godot resource IDs and project files stable across clones.
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.gd text
+*.gdshader text
+*.gdshaderinc text
+*.tscn text
+*.tres text
+*.godot text
+*.uid text
+*.svg text
+*.import text

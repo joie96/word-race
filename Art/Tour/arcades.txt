@@ -1,0 +1,272 @@
+# Track  Road  Start  End  Construction  Open side  Light  Name
+# The optional +road is an inverted upper deck inside the same room.
+# Negative start = start this many metres before the fork. End is
+# measured along each outgoing branch. All other spans use local metres.
+
+# Cloud city
+w04 3 -92 82 terminal both 61dcff Departure Hall
+w04 13 225 555 atrium left ffac51 Skyway Terminal
+w05 10 -77 138 atrium right ffda80 Traffic Control
+w05 16 620 893 dock both 5bcaff Cargo Pier
+w05 22 -79 64 terminal sky 6ae9ff West Tower Airlock
+w06 4 661 869 station left 589fff Storm Radar
+w06 12 -111 79 dock right ffaf39 Cargo Lock
+w06 24 174 538 terminal none ffb737 Freight Yard
+w06 12 795 1092 atrium sky a0f7ff Weather Station
+w08 7 -85 62 dock both 85fff3 Eye of the Storm
+w08 6 810 1005 relay right 4ee6ff Lightning Rod
+w08 19 -117 71 terminal left ffd153 Storm Terminal
+w08 25 390 677 atrium sky fbd5ee Plasma Arc
+w09 6 84 324 terminal none 9caaff Express Station
+w09 17 -118 116 atrium both 6effea Double Deck
+w09 18+17 224 477 dock left ffbc54 Loading Bridge
+w09 19 577 956 terminal right fed673 Panorama Express
+w10 5 -103 64 atrium both ffb255 Solar Gateway
+w10 15 -102 82 terminal left e481ff High Station
+w10 16 183 550 dock none ff8844 Night Freight
+w10 17 718 873 relay sky ebb1ff Observatory
+w10 26 717 895 atrium both ffc357 Afterglow
+
+# Ocean
+u03 0 204 346 dock both ffb865 Coastal Terminal
+u03 7 -79 62 reef right 5ceeff Coral Gate
+u03 13 371 547 atrium left 5ccaff Lookout Quay
+u04 8 -41 73 quay right 50dbff Atlantis Lock
+u04 20 73 233 reef left 45efae Turtle Reef
+u04 12 863 1150 vent both ff8b34 Hot Springs
+u04 16 198 364 reef none a0daff The Blue Grotto
+u05 3 -134 94 reef none 89bbff Twin Reefs
+u05 10 -102 68 quay both ffa749 Current Lock
+u05 12 1964 2205 vent right fa7d2a Vent Chain
+u05 22 1 77 reef sky 4effc0 Reef Bridge
+u06 7 -99 76 quay left 36ecff Dive Base
+u06 7 534 697 dock both ffd597 Rescue Harbor
+u06 8 329 674 vent none ef752d Vent Canyon
+u06 8 777 955 reef left 418bff Glowing Reef
+u06 19 96 233 reef both 63bcff Floodgate
+u09 5 -118 61 reef right bdb7ff Kraken Reef
+u09 30 201 408 vent none ffa14f Lava Field
+u09 16 378 582 quay left 6ba5ff Pressure Station
+u09 19 -46 73 reef both 57edff Light Shaft
+u09 19 422 557 vent left ef7d41 Black Smokers
+u10 7 194 455 vent left ff7d4a Sulfur Trench
+u10 8 -126 77 quay both 43edd9 Drilling Rig
+u10 17 -120 61 dock right ffb359 Seaplane Terminal
+u10 17 251 486 atrium left ffd57e Harbor Gallery
+u10 23+22 558 748 reef sky 4ed5fa Blue Rift
+u10 29 92 299 vent none ff7946 Last Vent
+
+# Glaciers
+e03 0 174 295 sapphire both 79eaff Prism
+e03 5 -103 73 ice left 57bcff Glacier Gate
+e03 11 164 368 snowbreak right ffa04b Avalanche Shelter
+e04 1 -84 98 station both ffc658 Platform Seven
+e04 2 349 647 ice none 8acaff Ice Cavern
+e04 14 226 411 snowbreak sky ff9749 Weather Channel
+e04 13 395 604 sapphire left 55ebfc Glacier Mirror
+e05 5 -108 74 snowbreak right ffd944 Crusher Station
+e05 7 415 623 sapphire left 6de0ff Ice Window
+e05 14 79 284 ice right 73c6ff Ground Moraine
+e05 16 214 515 snowbreak both fd9752 Pier
+e06 4 754 921 ice left abc3ff Ice Curtain
+e06 5 -107 83 station left 83fbff Summit Station
+e06 6 346 657 sapphire none 77e8ff Crevasse
+e06 6 845 1275 ice right aecfff Blue Gorge
+e06 5 871 1110 snowbreak both ffc550 Ridge Gallery
+e06 13 322 515 ice left 74d0ff Snowdrift
+e07 2 566 839 sapphire sky 70ffd5 Aurora
+e07 9 -43 91 terminal both ed9dff City Gate
+e07 9 217 439 station left ffcb7c Ice Palace
+e07 16 236 409 ice none b6e7ff Frost Rift
+e07 17 -71 67 snowbreak right ff9846 North Gate
+e07 19 772 822 station sky 75ebff Roof Terrace
+e10 4 344 485 ice both 79d8fa Glacier Arch
+e10 7 -85 61 station both ff9b34 Last Camp
+e10 10 -109 107 snowbreak none 62cdff Pressure Gate
+e10 11+10 297 545 sapphire left 58e4ff Crystal Dome
+e10 12 211 366 ice right 63bbea Ice Tube
+e10 19 153 353 sapphire none e8abff Amethyst Shaft
+e10 26 734 887 snowbreak both ffc147 Emergency Station
+
+# Desert
+s03 3 -85 133 sun left ffd64f Gate of Obelisks
+s03 7 367 539 mesa right e77441 Wind Tunnel
+s03 7 1407 1541 tomb sky ffa654 Night Temple
+s04 6 -85 66 tomb none ffc768 Lock Gate
+s04 6 405 655 wadi right 65fbe0 The Sunken City
+s04 18 257 564 tomb left ffc966 Royal Crypt
+s04 18 728 954 mesa both fc8955 Sandstone Arch
+s04 8 822 989 sun sky ffc94a Sun Quay
+s05 5 -96 72 tomb left e1c349 Chamber Gate
+s05 10 -42 97 sun both ffc948 Hall of Three Eyes
+s05 22 149 319 wadi left 69ffd7 Rock Spring
+s05 11 159 343 mesa right ff7749 Side Gorge
+s05 17 976 1212 tomb none ffa433 The Hidden Eye
+s07 3 -38 65 mesa none feb453 Guardian Gorge
+s07 5 178 421 sun both ffb14a Avenue of Statues
+s07 31 -109 69 tomb right ed8e46 Chamber of Winds
+s07 15 794 848 sun sky ffc147 Sun Gate
+s07 15 987 1138 wadi both f5c967 Spring Arch
+s09 6 -47 111 tomb left f39750 Twilight Gate
+s09 7 200 337 mesa sky d8664e Ember Ridge
+s09 14 976 1149 wadi right ffb039 Shaft of Light
+s09 17 -44 68 sun right ffcb4b Star Chamber
+s09 17 403 654 tomb none 68e7ff Dark Chamber
+s09 19 247 512 mesa left ffc878 Dustwall Gallery
+s10 0 338 599 wadi right e99358 Sphinx Road
+s10 5 -118 126 tomb none ffb145 Cursed Gateway
+s10 6+5 288 545 sun both 56ffe7 Throne Room
+s10 13 -46 94 mesa left e6903b Scarab Canyon
+s10 14 232 351 wadi none 57d3d4 Watery Grave
+s10 28 314 419 sun sky ffce46 Royal Steps
+s10 28 713 906 tomb left e97437 Antechamber
+s10 29 -94 64 sun both ffd546 Final Seal
+
+# Jungle
+j03 0 658 811 roots left 5fe59a Delta Spring
+j03 5 -111 73 ruins right ffc854 Jade Gate
+j03 9 141 222 gorge right 4bdcea Water Cave
+j04 6 -95 105 gorge left 7cfeba Valley of Giants
+j04 10 683 809 roots both fbaf66 Canopy Walk
+j04 11 -86 69 ruins sky a2ffc5 Hanging Gardens
+j04 17 263 556 roots none 57e8c6 Aerial Roots
+j04 17 622 774 gorge left 72dfb3 Fern Hollow
+j06 0 368 463 gorge right feb358 Rock Window
+j06 3 -112 101 sanctuary left ffc150 Sunrise Sanctuary
+j06 4+3 292 547 roots both 54ffb7 The Hanging Forest
+j06 10 679 773 ruins sky ebb552 Mountain Altar
+j06 15 -102 65 gorge none 68e9ff Water Tunnel
+j08 1 -76 66 roots left 69f6a4 Root Gate
+j08 3 751 891 ruins both fbb94c Temple Steps
+j08 9 667 813 gorge none 51bbe9 Night Grotto
+j08 14 -111 109 sanctuary both 4bdaca Temple of Three Paths
+j08 28 161 249 roots left 69ef89 Twisting Vines
+j08 23 288 517 ruins right f5c160 Orangery
+j09 9 454 588 gorge left 76eeff Waterfall Cliff
+j09 10 -123 74 roots none 6de5b9 Hollow Tree
+j09 11+10 296 548 sanctuary both e4a946 Hall of Thunder
+j09 14 471 619 gorge left 67edfb Spring Tunnel
+j09 20 -56 65 ruins right ffb050 Hunter’s Gate
+j09 28 379 609 roots both 62fda4 River Bridge
+j10 0 166 321 gorge right 6feb96 Green Rift
+j10 4 706 881 roots left f6986c Tree Tunnel
+j10 7 -142 68 ruins both ffe150 Watchtower
+j10 9 787 933 sanctuary sky 6affda Sky Temple
+j10 19 -103 69 gorge left 56eeed Cascade
+j10 42 -87 62 roots both 57eb82 Vine Bridges
+j10 42 204 411 ruins left f07365 Blossom Court
+j10 32 344 525 gorge sky 7aedc3 The Sunken Bridge
+
+# Orbit
+o05 4 182 406 airlock right 42dcff Outer Hull
+o05 10 -41 112 relay sky fdae5e Zero Point
+o05 12 452 677 coil left d57afe Gravity Ring
+o05 12 1055 1197 airlock both 46daff Capsule Launch
+o06 0 307 514 relay sky ffda67 Solar Array
+o06 6 -122 78 airlock right 68edff Transfer Station
+o06 6 556 878 atrium both ffc23d Sun Deck
+o06 27 249 614 relay none c892ff Shadow Station
+o06 27 974 1161 airlock left b672ff Eclipse
+o07 4 352 615 relay left 3cceeb Ice Belt
+o07 4 1055 1198 coil both b9a6ff Power Feed
+o07 5 -103 64 airlock none 45d2ff Distributor
+o07 15 -77 78 dock left ffb641 Salvage Harbor
+o07 19 763 872 reactor right ef8d68 Solar Wind
+o08 7 -97 69 reactor right f98749 Cooling Ring
+o08 20 116 382 coil sky 5bffe2 Particle Accelerator
+o08 21 -99 48 airlock both 7ad5ff Triple Airlock
+o08 28 329 542 dock left ffb531 Supply Deck
+o08 23 1224 1501 relay none d36df9 Pulse Shaft
+o08 23 1868 2098 coil right 37daff Polar Circle
+o09 8 -47 73 relay sky 6eeacc Drop Zone
+o09 13 -96 111 coil none e463ff Ion Switch
+o09 14+13 315 563 airlock left 8fdbff Mirror Airlock
+o09 19 212 436 dock both ffac36 Outer Platform
+o09 22 -41 68 reactor both f26551 Reactor Junction
+o09 29 69 204 coil right 7aabff Exit Ring
+o10 0 166 359 airlock left 84c4ff Launch Base
+o10 12 -121 66 coil right f7a93f Accretion Ring
+o10 14 114 279 relay both 4addff Observation Post
+o10 17 -157 76 reactor none f86831 Radiation Shield
+o10 41 147 401 airlock right 5cecff Escape Shaft
+o10 23 765 919 coil sky f883ff Ion Loop
+o10 24 -106 78 relay left b082ff Space Rift
+
+# Volcanoes
+v03 4 290 526 basalt right ffa53b Ash Pass
+v03 7 -122 74 foundry left ffb844 Loading Station
+v03 17 112 282 rift none e85935 Smelter
+v03 13 412 553 basalt both 72dafa Mist Ridge
+v04 3 -103 77 mesa right ffb460 Devil’s Gate
+v04 3 247 504 mine left ffcc6a Ore Tunnel
+v04 5 251 430 wadi sky 50f1f8 Blue Chasm
+v04 11 -83 83 basalt none f8a15b Rock Maze
+v04 13 128 318 foundry both ea972e Steel Viaduct
+v05 4 211 437 basalt right ff8b4e Ashfall
+v05 5 -103 72 foundry both ff892c Blast Furnace
+v05 6 236 482 rift right ff922e Magma Chamber
+v05 6 623 943 basalt none e85f33 Slag Tunnel
+v05 5 529 927 mine left fbbc42 Rolling Line
+v05 14 178 347 foundry sky 58d7ff Cooling Tower
+v06 8 -47 92 basalt both 93deff Cliff Gate
+v06 9 228 516 wadi left 5fdaff Water Rift
+v06 10 611 716 mine right ffb65c Inclined Lift
+v06 10 849 1027 mesa both ff9141 Needle’s Eye
+v06 17 -98 67 mine none ffc55c Ore Vein
+v07 5 -102 126 basalt right f96945 Twin Shafts
+v07 6+5 288 541 rift left f96b32 Lava Basin
+v07 11 345 636 mine none edac37 Mine Shaft
+v07 19 -112 101 foundry both ffa533 Rotary Distributor
+v07 20 137 263 basalt left ff8055 Ember Walk
+v07 21 217 355 rift sky f5762b Volcano Rim
+v10 5 -117 66 basalt left ffab4d Cave-In
+v10 7 931 1112 rift none fe7c33 Magma Reservoir
+v10 13 -81 63 foundry right ff983c Foundry
+v10 45 -101 64 mine left ffbb58 Mine Junction
+v10 45 172 347 basalt none ee7040 Red Chimney
+v10 24 -53 98 mesa right f88354 Mountain Pass
+v10 25 218 388 rift both ff853d Crater Bridge
+v10 35 112 310 foundry both ffc147 Slag Lift
+
+# Copper canyon and reactor grid
+c02 0 691 906 mesa right ffb651 Ore Pass
+c02 7 -113 79 mine left eb944b Copper Hall
+c02 17 130 317 wadi sky 50eddf Green River
+c05 0 615 894 wadi left fdac4d Breakthrough
+c05 7 -44 76 relay right 4debf5 Field Station
+c05 8 217 517 coil none 6ab7ff Charging Channel
+c05 16 -106 68 mesa both ffa957 Storm Bridge
+c06 6 -85 74 coil right 68edff Switchgear
+c06 12 197 354 relay sky a3ffb2 Circuit
+c06 15 -102 52 wadi none 56f4e3 Rock Fissure
+c06 16 195 502 reactor left ee7a46 Overvoltage
+c06 23 1086 1181 mesa left ffb355 Return Line
+c07 6 465 648 wadi right ff963f Plasma Arc
+c07 12 -94 57 mesa left f9b250 Triple Gorge
+c07 16 117 336 mine both f48f3e Narrow Gauge
+c07 17 -85 94 coil both 5effbd Polarity Reversal
+c07 19 186 367 mesa both fb823f Rock Steps
+c08 1 -118 72 coil sky 37faff Flying Sparks
+c08 7 961 1104 mesa right fc9149 Lightning Canyon
+c08 13 -108 92 mine both ffc461 Control Room
+c08 14 255 662 reactor none 59c3ff Substation
+c08 14 853 1259 coil right c57bff Superconductor
+c08 13 653 907 wadi sky 5befe1 Light Canyon
+c08 25 -43 65 relay left ffb743 Rectifier
+c08 31 293 545 basalt right ff8d39 Discharge
+c09 6 762 900 coil left 55eaff Phase Gate
+c09 7 -121 78 relay both 4ac0ff Frequency Switch
+c09 8 218 459 reactor sky ec6fb9 Crown Field
+c09 17 -103 71 mesa right ffaf6b First Gorge
+c09 35 -77 62 mine none ef8043 Ignition Chamber
+c09 23 688 793 wadi both ff925e Dust Cloud
+c09 29 603 752 coil both 41dfff Absorber
+c10 0 779 986 mesa right e79362 Halo Circuit
+c10 4 1036 1176 mine left f9a347 Feed Line
+c10 5 -118 123 reactor none fb7629 Core Airlock
+c10 6+5 353 629 coil both 5cdcff Twin Coils
+c10 7 232 431 relay sky 3ef2ee Energy Ridge
+c10 22 -41 69 wadi left f58c5a Sandfall
+c10 22 182 359 basalt right ff9252 Return Tunnel
+c10 29 113 318 reactor none ffb145 Combustion Chamber
+c10 34 69 241 airlock both 48deff Decoupling

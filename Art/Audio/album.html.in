@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>World Race · Race music</title>
+<style>
+:root{color-scheme:dark;--gold:#ffb860;--ink:#07101e;--soft:#aabed2;--line:#25374c;--tile:#101f31}
+*{box-sizing:border-box}
+body{margin:0 auto;width:min(1440px,100%);padding:24px clamp(16px,4.2vw,72px);color:#f4f8ff;background:var(--ink);font:500 15px/1.45 'Segoe UI',sans-serif}
+button,input,select{font:inherit;color:inherit;cursor:pointer;accent-color:var(--gold)}
+button,a,select{transition:background .15s,color .15s,border-color .15s}
+button{border:0;background:none;padding:0}
+a{text-decoration:none;color:var(--gold)}
+button:hover,a:hover{color:white}
+:focus-visible{outline:2px solid white;outline-offset:3px}
+h1,h2,p{margin:0}
+header,footer,.row,.top,.player,.tabs,nav{display:flex;align-items:center}
+header,footer{justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{margin-bottom:26px}
+.logo,.flag,h1,.kicker,nav button,#mode button{font-weight:800;letter-spacing:.065em;text-transform:uppercase}
+.logo{font:1000 italic 24px/1 'Arial',sans-serif;letter-spacing:-.8px;display:flex;align-items:center}
+.logo:before{content:'';display:inline-block;background:repeating-linear-gradient(90deg,var(--gold) 0 5px,transparent 5px 8px);width:22px;height:20px;transform:skew(-24deg);margin:0 12px 0 5px}
+header .flag{color:var(--soft);font-size:11px;margin-left:12px;padding-left:13px;border-left:1px solid var(--line);font-style:normal}
+header a{font-size:14px;font-weight:650}
+#mode{display:flex;gap:18px;border-bottom:1px solid var(--line);align-items:end}
+#mode button{color:var(--soft);font-size:12px;border-bottom:3px solid transparent;padding:8px 0}
+#mode button[aria-pressed=true]{color:white;border-color:var(--gold)}
+#total{margin-left:auto;font-size:13px;color:var(--soft);padding-bottom:10px;font-variant-numeric:tabular-nums}
+nav{flex-wrap:wrap;gap:6px;padding:17px 0 24px}
+nav button{background:var(--tile);border:1px solid var(--line);border-radius:4px;padding:9px clamp(11px,1.15vw,22px);font-size:12px;color:#d4e5f4}
+nav button[aria-current=true]{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+nav button:hover,.aux:hover{border-color:var(--gold)}
+main{display:grid;grid-template-columns:1.04fr 1fr;gap:clamp(22px,3vw,54px);align-items:start}
+article{position:sticky;top:15px;min-width:0}
+.cover{position:relative;overflow:hidden;border-radius:12px 12px 0 0;background:#142236;isolation:isolate;display:flex;align-items:end;aspect-ratio:16/9}
+.cover img,.cover:after{position:absolute;width:100%;height:100%;object-fit:cover;inset:0;z-index:-1}
+.cover:after{content:'';background:linear-gradient(0deg,#101f31,rgba(8,16,30,.76) 18%,rgba(8,16,30,0) 73%)}
+.cover div{padding:18px 23px 4px;max-width:100%}
+.kicker{font-size:12px;color:var(--gold)}
+h1{font:900 italic clamp(26px,3.3vw,46px)/.99 'Arial Narrow','Segoe UI',sans-serif;letter-spacing:-.03em;margin:7px 0 12px;overflow-wrap:anywhere;text-wrap:balance}
+#location{display:block;color:white;text-shadow:0 1px 5px #000;font-size:clamp(14px,1.2vw,17px)}
+.deck{background:var(--tile);padding:12px 23px 20px;border-radius:0 0 12px 12px}
+.row{justify-content:space-between;gap:9px;flex-wrap:wrap}
+.sub{color:var(--soft);font-size:13px}
+#clock,.time{font-variant-numeric:tabular-nums}
+#signal{position:relative;height:57px;margin:12px 0 10px}
+#signal svg{width:100%;height:100%;color:#52657a}
+#signal input{position:absolute;inset:0;width:100%;height:100%;opacity:.001;margin:0}
+#signal:focus-within{outline:1px solid var(--gold);outline-offset:3px}
+.player{gap:12px;flex-wrap:wrap;margin:8px 0 17px}
+svg{display:block;fill:currentColor}
+.player button{display:grid;place-items:center;width:34px;height:42px}
+.player button:hover{color:var(--gold)}
+.player svg{width:23px;height:23px}
+#toggle{width:54px;height:54px;border-radius:50%;background:var(--gold);color:var(--ink)}
+#toggle:hover{background:white}
+#volume{margin-left:auto;display:flex;gap:8px;align-items:center;color:var(--soft)}
+#volume input{width:clamp(72px,8vw,130px)}
+#volume svg{width:18px}
+.aux,.filters{font-size:13px}
+.aux{border-radius:5px;padding:7px 11px;background:#1a2e45;border:1px solid #344962}
+.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid #243952;padding-top:15px}
+.controls a{margin-left:auto;font-weight:bold;font-size:13px}
+#toggleLoop[aria-pressed=true]{color:var(--gold)}
+#toggleLoop:disabled{opacity:.55;cursor:default}
+.sampler{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+#samples{color:var(--gold);font-weight:650;flex-shrink:0}
+#samples[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.sampler span{font-size:12px;color:var(--soft)}
+#err{margin:12px 0 0;color:#ffb694}
+#sources:not([hidden]){display:flex;gap:6px;align-items:center;margin:0 0 12px}
+#sources button{font-weight:650;border-radius:4px;padding:6px 12px;color:var(--soft);font-size:13px;border:1px solid var(--line);background:var(--ink)}
+#sources button[aria-pressed=true]{color:var(--ink);background:var(--gold);border-color:var(--gold)}
+#sources button:hover{border-color:var(--gold)}
+#entryLabel[hidden]{display:none}
+#segment{font-size:13px;color:var(--soft)}
+aside{min-width:0}
+.top{justify-content:space-between;gap:10px}
+h2{font-size:clamp(22px,2.1vw,30px);letter-spacing:-.04em}
+#text{font-size:14px;margin:4px 0 14px;color:var(--soft)}
+label.filters{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.filters select{background:#12243a;border:1px solid #314a61;border-radius:6px;padding:8px;font-size:13px}
+#tracks{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.item{display:grid;grid-template-columns:33px minmax(0,1.25fr) minmax(0,1fr) 42px;gap:11px;padding:13px 10px;text-align:left;align-items:center;border-bottom:1px solid var(--line)}
+.item:hover{background:#13253b}
+.num{font-size:13px;font-variant-numeric:tabular-nums;color:#879db6;text-align:center}
+.item svg{height:20px;width:20px;margin:auto}
+.item strong,.item small{display:block;overflow-wrap:anywhere}
+.item strong{font-size:15px}
+.item small,.time{font-size:12px;color:var(--soft);line-height:1.6}
+.time{text-align:right;font-size:13px}
+.item[aria-current=true]{background:color-mix(in srgb,var(--gold) 9%,#0a1422);box-shadow:inset 3px 0 var(--gold)}
+.item[aria-current=true] .num,.item[aria-current=true] strong{color:var(--gold)}
+.item .race{font-size:14px}
+.themes{font-size:13px;color:#b8cbdd;margin:17px 0 0}
+.themes a{display:inline-block;margin-left:6px}
+footer{padding:17px 0 0;border-top:1px solid var(--line);margin:27px 0 10px;color:var(--soft);font-size:13px}
+@media(max-width:1030px){body{padding:20px}main{grid-template-columns:1fr 1fr;gap:18px}.item{gap:6px;grid-template-columns:25px minmax(0,1fr) minmax(0,.82fr) 35px;padding:11px 6px}.cover div,.deck{padding-left:16px;padding-right:16px}}
+@media(max-width:820px){body{max-width:640px}main{display:block}article{position:static;margin-bottom:23px}.logo{font-size:20px}header{margin-bottom:16px}nav{padding:14px 0;gap:5px}nav button{font-size:11px}h1{font-size:clamp(23px,6.1vw,38px)}#total{display:none}.cover{aspect-ratio:1.94}#signal{height:36px}.controls a{margin-left:0}}
+@media(max-width:490px){body{padding:14px}header .flag{font-size:10px}header a{font-size:12px}.kicker{font-size:10px}header{gap:9px}.cover{aspect-ratio:1.66}.deck{padding:9px 13px 15px}.player{gap:7px}.item .race{font-size:13px}.item strong{font-size:14px}.top{align-items:flex-start;flex-wrap:wrap}#mode{gap:13px}#mode button{font-size:11px}#volume{gap:4px}.top h2{flex:1}.filters select{max-width:155px}.cover div{padding:10px 13px 2px}}
+</style>
+<body>
+<header><div class="logo">WORLD RACE <span class="flag">Race music</span></div><a href="TrackAtlas.html">Track atlas ↗</a></header>
+<div id="mode"><button id="world" aria-pressed="true">By environment</button><button id="cup" aria-pressed="false">By cup</button><span id="total"></span></div>
+<nav id="groups" aria-label="Choose a playlist"></nav>
+<main>
+<article>
+  <div class="cover"><img id="photo" alt=""><div><p class="kicker" id="placement"></p><h1 id="song"></h1><span id="location"></span></div></div>
+  <div class="deck">
+    <div id="sources" role="group" aria-label="Audio source" hidden><button id="solo" aria-pressed="true">Music only</button><button id="mix" aria-pressed="false" title="Recorded gameplay with five rivals, starting four seconds in">In race · 20 s</button></div>
+    <div class="row sub"><span id="genre"></span><span id="clock"></span></div>
+    <div id="signal"><svg viewBox="0 0 720 100" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="progress"><rect id="amount" height="100" width="0"></rect></clipPath></defs><path id="wave"/><use href="#wave" clip-path="url(#progress)" fill="var(--gold)"></use></svg><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Playback position"></div>
+    <div class="player">
+      <button id="prev" title="Previous track" aria-label="Previous track"><svg viewBox="0 0 24 24"><path d="M4 4h3v16H4zm16 0L8 12l12 8z"/></svg></button>
+      <button id="toggle" aria-label="Play"></button>
+      <button id="next" title="Next track" aria-label="Next track"><svg viewBox="0 0 24 24"><path d="M17 4h3v16h-3zM4 4l12 8-12 8z"/></svg></button>
+      <label id="volume"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9v6h4l6 5V4L6 9zm13-1a5 5 0 010 8v-2a3 3 0 000-4zm2.5-4A9.5 9.5 0 0117.5 20l-1-1.6a7.6 7.6 0 000-12.8z"/></svg><input id="gain" aria-label="Volume" type="range" min="0" max="100" value="60"></label>
+    </div>
+    <div class="controls"><button id="outro" class="aux">Last 6 seconds</button><button id="toggleLoop" class="aux" aria-pressed="true">↻ Loop on</button><a id="open" href="TrackAtlas.html">View track ↗</a></div>
+    <audio id="audio" preload="metadata" loop></audio>
+    <p id="err" role="status" hidden></p>
+  </div>
+  <p class="themes" id="match"></p>
+</article>
+<aside>
+ <div class="top"><h2 id="land"></h2><span id="segment" hidden></span><label class="filters" id="entryLabel">Start at <select id="entry"><option value="0">Beginning</option><option value="20">0:20</option><option value="45">0:45</option><option value="-1">Same position</option></select></label></div>
+ <p id="text"></p>
+ <div class="sampler"><button class="aux" id="samples" aria-pressed="false" title="Play the list once from the selected track">8 bars per track</button><span>Preview every track in this list</span></div>
+ <div id="tracks"></div>
+</aside>
+</main>
+<footer><span>Choose “Same position” to compare tracks at the same point.</span><span>During a race the selected track loops until the finish.</span></footer>
+<script>
+'use strict'
+const album=/*RECORDS*/;
+const $=id=>document.getElementById(id)
+const audio=$('audio'),entry=$('entry')
+const play='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l15 9-15 9Z"/></svg>'
+const pause='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg>'
+const pad=num=>String(num).padStart(2,'0')
+function time(seconds){const n=Math.max(0,Math.floor(seconds));return Math.floor(n/60)+':'+pad(n%60)}
+const catalog=album.tracks,groups=album.groups
+const cups=[...new Set(catalog.map(t=>t.artist))]
+const byId=code=>catalog.find(t=>t.code===code)
+const keyFor=(t,order)=>order==='world'?t.code[0]:t.artist
+const choices=(key,mode)=>catalog.filter(t=>keyFor(t,mode)===key)
+const label=(key,mode)=>mode==='world'?groups[key].name:key
+const family=t=>groups[t.code[0]]
+const here=t=>'TrackAtlas.html#'+(t.code[0]==='h'?'classic/':'')+t.code.slice(1)
+let order='world',list=[],selected,index,revision=0,waiting=null
+$('total').textContent=catalog.length+' tracks   ·   '+(catalog.reduce((s,t)=>s+t.seconds,0)/60).toFixed(1)+' min'
+audio.volume=Number($('gain').value)/100
+// Both files share the same master timeline. The recorded race begins
+// four seconds in. Only the selected file plays, so engines are never
+// overlaid on music which already contains the same backing.
+const race=album.races
+let mixed=false
+const span=(t=selected)=>mixed?race.seconds:t.seconds
+function sourceMode(want){
+ if(!race||mixed===want)return
+ stopSampler()
+ const playing=!audio.paused&&!audio.ended
+ const clock=waiting??audio.currentTime
+ mixed=want
+ const point=mixed?(clock>=race.start&&clock<race.start+race.seconds-.25?clock-race.start:0):clock+race.start
+ $('solo').setAttribute('aria-pressed',String(!mixed))
+ $('mix').setAttribute('aria-pressed',String(mixed))
+ $('entryLabel').hidden=mixed
+ $('segment').hidden=!mixed
+ choose(selected,playing,point)
+}
+if(race){
+ $('sources').hidden=false
+ $('solo').onclick=()=>sourceMode(false)
+ $('mix').onclick=()=>sourceMode(true)
+ $('segment').textContent=time(race.start)+' – '+time(race.start+race.seconds)+' · Reefline GT'
+}
+// A single pass through the current group, starting at the selected row.
+// Follow playback time so a pause, a slow disk or a tab change cannot skip a piece.
+let sampler=null,frame=0
+const samplerButton=$('samples')
+function fade(){
+ let level=1
+ if(sampler){
+  const pos=waiting??audio.currentTime
+  level=Math.min(1,Math.max(0,(pos-sampler.from)/.12),Math.max(0,(sampler.until-pos)/.26))
+ }
+ audio.volume=Number($('gain').value)*level/100
+}
+function stopSampler(){
+ if(!sampler)return
+ audio.loop=sampler.loop
+ sampler=null
+ if(frame)cancelAnimationFrame(frame)
+ frame=0
+ samplerButton.setAttribute('aria-pressed','false')
+ samplerButton.textContent='8 bars per track'
+ $('toggleLoop').disabled=false
+ fade()
+}
+function excerpt(){
+ const t=sampler.order[sampler.at]
+ const block=4*240/t.bpm
+ // Nearest complete phrase to the chosen entry, with room for eight bars.
+ const available=Math.round(t.seconds/block)-2
+ sampler.from=mixed?block-race.start:Math.max(0,Math.min(available,Math.round(sampler.point/block)))*block
+ sampler.until=sampler.from+2*block
+ samplerButton.textContent='Stop preview · '+(sampler.at+1)+'/'+sampler.order.length
+ choose(t,true,sampler.from)
+ fade()
+}
+function follow(){
+ if(!sampler||(audio.paused&&!audio.ended)||waiting!==null)return
+ if(audio.ended||audio.currentTime+.012>=sampler.until){
+  if(++sampler.at<sampler.order.length)excerpt()
+  else{audio.pause();stopSampler()}
+ }else fade()
+}
+function animate(){
+ frame=0
+ follow()
+ if(sampler&&!audio.paused&&!frame)frame=requestAnimationFrame(animate)
+}
+samplerButton.onclick=()=>{
+ if(sampler){audio.pause();stopSampler();return}
+ samplerButton.setAttribute('aria-pressed','true')
+ $('toggleLoop').disabled=true
+ const point=+entry.value<0?(waiting??audio.currentTime):Number(entry.value)
+ sampler={at:0,order:list.slice(index).concat(list.slice(0,index)),point,loop:audio.loop}
+ audio.loop=false
+ excerpt()
+}
+function tick(){
+ if(!selected)return
+ const d=span()
+ const at=Math.min(d,waiting??audio.currentTime)
+ const p=at/d
+ $('amount').setAttribute('width',(720*p).toFixed(2))
+ $('seek').value=Math.round(p*1000)
+ $('seek').setAttribute('aria-valuetext',time(at)+' of '+time(d))
+ $('clock').textContent=time(at)+' / '+time(d)
+}
+function arrange(){
+ const key=keyFor(selected,order)
+ list=choices(key,order)
+ index=list.indexOf(selected)
+ const byWorld=order==='world'
+ $('world').setAttribute('aria-pressed',String(byWorld))
+ $('cup').setAttribute('aria-pressed',String(!byWorld))
+ $('land').textContent=label(key,order)
+ $('text').textContent=byWorld?groups[key].sound:'Race '+pad(index+1)+' of '+list.length+'   ·   '+family(selected).name
+ const types=byWorld?Object.keys(groups):cups
+ $('groups').replaceChildren(...types.map(g=>{
+   const btn=document.createElement('button')
+   btn.textContent=label(g,order)
+   btn.setAttribute('aria-current',String(key===g))
+   btn.onclick=()=>{
+    if(key===g)return
+    choose(choices(g,order)[0],!audio.paused)
+    $('groups').children[types.indexOf(g)].focus({preventScroll:true})
+   }
+   return btn
+ }))
+ $('tracks').replaceChildren(...list.map((t,i)=>{
+   const btn=document.createElement('button')
+   btn.className='item'
+   btn.setAttribute('aria-current',String(t===selected))
+   const where=byWorld?t.artist:family(t).name
+   btn.innerHTML='<span class="num">'+pad(i+1)+'</span><span><strong></strong><small></small></span><span class="race"><span></span><small></small></span><span class="time">'+time(t.seconds)+'</span>'
+   btn.children[1].children[0].textContent=t.title
+   btn.children[1].children[1].textContent=t.voice+' · '+t.bpm+' BPM'
+   btn.children[2].children[0].textContent=t.race
+   btn.children[2].children[1].textContent=where
+   btn.onclick=()=>{
+    if(t===selected)toggle()
+    else choose(t,true)
+    $('tracks').children[i].focus({preventScroll:true})
+   }
+   return btn
+ }))
+ indicate()
+}
+function indicate(){
+ const isOn=!audio.paused&&!audio.ended
+ $('toggle').setAttribute('aria-label',isOn?'Pause':'Play')
+ $('toggle').innerHTML=isOn?pause:play
+ const row=$('tracks').children[index]
+ if(!row)return
+ row.children[0].innerHTML=isOn?pause:play
+ row.setAttribute('aria-label',(isOn?'Pause ':'Play ')+selected.title+' · '+selected.race)
+}
+function position(at){
+ at=Math.max(0,Math.min(span()-.05,at))
+ if(audio.readyState>=1){
+   waiting=null
+   audio.currentTime=at
+ }else waiting=at
+ tick()
+}
+function failed(){
+ stopSampler()
+ $('err').textContent=mixed?'Look for the race mix in the “In-Race” folder beside the track photos.':'Could not load the recording. Check the Ogg files in Game/assets/audio/cups/.'
+ $('err').hidden=false
+}
+function start(){
+ const id=revision
+ audio.play().catch(e=>{if(id===revision&&e.name!=='AbortError')failed()})
+}
+function toggle(){if(audio.paused||audio.ended)start();else audio.pause()}
+function choose(t,listen,from=null){
+ if(!t)return
+ if(from===null)stopSampler()
+ const was=selected?(waiting??audio.currentTime):0
+ const offset=mixed?0:Number(entry.value)
+ revision++
+ audio.pause()
+ selected=t
+ $('err').hidden=true
+ document.documentElement.style.setProperty('--gold',family(t).accent)
+ $('photo').src=t.art
+ $('song').textContent=t.title
+ $('location').textContent=t.race
+ $('genre').textContent=t.voice+'   ·   '+t.bpm+' BPM'
+ $('placement').textContent=t.artist+'   /   Race '+pad(t.n)
+ $('wave').setAttribute('d',(mixed?t.mix:t.levels).map((v,i)=>'M'+(4*i)+' '+(50-v*.5)+'h3v'+v+'h-3Z').join(''))
+ $('open').href=here(t)
+ document.title=t.title+' · '+t.race+' · World Race'
+ const other=catalog.find(v=>v.code!==t.code&&v.code.slice(1)===t.code.slice(1))
+ $('match').hidden=!other
+ if(other){
+  const button=document.createElement('a')
+  button.href='#'+other.code
+  button.textContent=other.title+' ↗'
+  button.onclick=e=>{e.preventDefault();choose(other,true)}
+  $('match').textContent='Same track in '+other.artist+'  ·  '
+  $('match').appendChild(button)
+ }
+ arrange()
+ waiting=from??(offset===-1?Math.min(was,span()-6):offset)
+ audio.src=(mixed?race.base:'../Game/assets/audio/cups/')+t.code+'.ogg'
+ audio.load()
+ tick()
+ if(listen)start()
+ if(location.hash!=='#'+t.code){
+   try{history.replaceState(null,'','#'+t.code)}catch{location.hash=t.code}
+ }
+}
+function step(n){choose(list[(index+n+list.length)%list.length],true)}
+audio.onloadedmetadata=()=>{if(waiting!==null)position(waiting);fade()}
+audio.onplay=()=>{indicate();if(sampler&&!frame)frame=requestAnimationFrame(animate)}
+audio.onpause=indicate
+audio.ontimeupdate=()=>{tick();follow()}
+audio.onerror=()=>{if(audio.error)failed()}
+audio.onended=()=>{if(sampler)follow();else if(!audio.loop)step(1)}
+$('prev').onclick=()=>step(-1)
+$('next').onclick=()=>step(1)
+$('toggle').onclick=toggle
+$('gain').oninput=fade
+$('seek').oninput=e=>{stopSampler();position(Number(e.target.value)*span()/1000)}
+entry.onchange=()=>{if(sampler){sampler.point=+entry.value<0?(waiting??audio.currentTime):Number(entry.value);excerpt()}else if(+entry.value>=0)position(+entry.value)}
+$('outro').onclick=()=>{stopSampler();position(span()-6);start()}
+$('toggleLoop').onclick=()=>{
+ audio.loop=!audio.loop
+ $('toggleLoop').setAttribute('aria-pressed',String(audio.loop))
+ $('toggleLoop').textContent='↻ Loop '+(audio.loop?'on':'off')
+}
+for(const mode of ['world','cup'])$(mode).onclick=()=>{if(order!==mode)stopSampler();order=mode;arrange()}
+window.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&sampler){audio.pause();stopSampler();return}
+ if(e.altKey||e.ctrlKey||e.metaKey||['INPUT','SELECT','A','BUTTON'].includes(e.target.tagName))return
+ if(e.key==='ArrowLeft')step(-1)
+ else if(e.key==='ArrowRight')step(1)
+ else if(e.code==='Space')toggle()
+ else return
+ e.preventDefault()
+})
+window.addEventListener('hashchange',()=>{const t=byId(location.hash.slice(1));if(t&&t!==selected)choose(t,!audio.paused)})
+choose(byId(location.hash.slice(1))||byId('ss04'),false)
+</script>
+</body></html>

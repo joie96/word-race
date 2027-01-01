@@ -1,0 +1,221 @@
+# Individual chase camera views. Use --hunt to include animal encounters.
+# Track | Progress in m | Road | solo or race | Car | File | Subject
+w04|1719|2|solo|16|Cloud-Eight.jpg|Open roof trusses in the departure hall
+w04|3665|11|solo|16|Cloud-Eight-2.jpg|Between the elevated tracks toward the half ramp
+w04|4897|13|solo|16|Cloud-Eight-3.jpg|Off the glass bridge and into the bend under the elevated track
+w05|1620|31|race|0|Cumulus-Cut.jpg|The right gate leaves the left lane open above the city
+w05|1682|6|solo|16|Cumulus-Cut-2.jpg|The fire wheel opens the first ramp
+w05|2186|23|solo|16|Cumulus-Cut-3.jpg|The second ramp follows the West Tower airlock
+w05|3169|9|solo|16|Cumulus-Cut-4.jpg|The next lane climbs behind Traffic Control
+w05|3293|11|solo|16|Cumulus-Cut-5.jpg|Out of Traffic Control and under the rising arch
+w05|4926|16|solo|16|Cumulus-Cut-6.jpg|From the cargo pier into the storm clouds
+w05|1573|31|race|16|Cumulus-Cut-Fire-Wheel.jpg|The fire wheel on the right opens the first half ramp. The main lane stays open on the left.
+w06|2071|4|solo|16|Stormline.jpg|Under the elevated track above the clouds
+w06|2523|5|solo|16|Stormline-2.jpg|Flying over the bend between the towers
+w06|5382|24|solo|16|Stormline-3.jpg|The alternate route runs through the freight yard
+w06|5659|12|solo|16|Stormline-4.jpg|The upper lane crosses the glass weather station
+w08|2250|6|solo|16|Cyclone-Row.jpg|The next banked turn crosses overhead by the lightning rod
+w08|4653|18|solo|16|Cyclone-Row-2.jpg|Past the turbine toward the ramp in the storm terminal
+w08|6492|25|solo|16|Cyclone-Row-3.jpg|The lane to the plasma arc swings above the bend
+w09|1113|6|solo|16|Freefall.jpg|From the acceleration lane under the elevated track
+w09|2112|26|solo|16|Freefall-2.jpg|Jumping over the lower curve
+w09|4761|30|solo|16|Freefall-3.jpg|Under the second track through the loading bridge
+w09|6263|19|solo|16|Freefall-4.jpg|Along the glass road toward the cloud bank
+w10|2986|12|solo|16|Ember-Skyline.jpg|The road disappears into the storm beyond the boost pad
+w10|3493|14|solo|16|Ember-Skyline-2.jpg|The high station opens onto the city
+w10|5793|18|solo|16|Ember-Skyline-3.jpg|Rising through the clouds above the return lane
+u03|423|0|solo|16|Crest-Rider.jpg|First dive off the coast
+u03|1727|4|solo|16|Crest-Rider-2.jpg|The steep climb passes back under the same tube
+u03|1993|4|solo|16|Crest-Rider-3.jpg|Through the vertical hairpin over the sea
+u03|2092|4|solo|16|Crest-Rider-4.jpg|Diving back into the depths after the hairpin
+u03|2922|6|solo|16|Crest-Rider-5.jpg|The half ramp at the coral gate exit
+u04|678|3|solo|16|Lost-Lagoon.jpg|Diving by the sunken city
+u04|3687|12|solo|16|Lost-Lagoon-2.jpg|Crossing the water surface mid-turn
+u04|3976|13|solo|16|Lost-Lagoon-3.jpg|Back above the sea toward the tube
+u04|4470|16|solo|16|Lost-Lagoon-4.jpg|The tubes cross after the jump
+u05|2448|9|solo|16|Riptide-Run.jpg|Past the fire wheel to the first ramp on the left
+u05|2457|9|race|0|Riptide-Run-2.jpg|A red gate blocks the left jump inside the current lock
+u05|2917|22|solo|16|Riptide-Run-3.jpg|The second ramp sits on the right after the merge
+u05|3782|12|solo|16|Riptide-Run-4.jpg|The other tube cuts through the reef between stony corals
+u05|4148|12|solo|16|Riptide-Run-5.jpg|The wall of the loop rises directly ahead
+u05|5451|12|solo|16|Riptide-Run-6.jpg|Under the glowing fissures along the vent chain
+u05|5881|13|solo|16|Riptide-Run-7.jpg|From deep water to open sky
+u06|1869|6|solo|16|Kraken-Coil.jpg|The lower route runs through the dive base
+u06|2388|8|solo|16|Kraken-Coil-2.jpg|Cracks in the rock glow along the lower passage
+u06|2470|7|solo|16|Kraken-Coil-3.jpg|The upper lane opens to the sky above the harbor
+u06|2621|7|solo|16|Kraken-Coil-5.jpg|The left route surfaces above the sea
+u06|3185|8|solo|16|Kraken-Coil-6.jpg|The surface still filters the sky on the right route
+u06|4438|15|solo|16|Kraken-Coil-4.jpg|The kraken’s arms curl around the outside of the glass
+u06|2803|7|solo|16|Kraken-Coil-7.jpg|The tube dives from the harbor back under the elevated track
+u09|1011|4|solo|16|Tidal-Spin.jpg|Rays of light at the end of the reef
+u09|1347|30|solo|16|Tidal-Spin-2.jpg|Another tube crosses the climb
+u09|2359|8|solo|16|Tidal-Spin-3.jpg|The kraken appears on the left between the spherical towers
+u10|2135|7|solo|16|Pressure-Point.jpg|Light strips guide the way out of the pressure lock
+u10|4600|16|solo|16|Pressure-Point-2.jpg|The next corkscrew begins beyond the seaplane terminal
+u10|6870|22|solo|16|Pressure-Point-3.jpg|Down into the depths under the second tube
+e03|518|0|solo|16|Quartz-Gorge.jpg|Under the bridge toward the first climb
+e03|797|0|solo|16|Quartz-Gorge-Bend.jpg|The outside of the turn stays dry beside the drilling rigs
+e03|1507|1|solo|16|Quartz-Gorge-2.jpg|Jumping over the approach between ice towers
+e03|4006|11|solo|16|Quartz-Gorge-Ice.jpg|A line of rings leads onto the ice under the avalanche shelter
+e04|159|0|solo|16|Outpost-Zero.jpg|The road passes the valley station beneath red gables
+e04|494|2|solo|16|Outpost-Zero-Pass.jpg|Meltwater freezes before the cave at the top of the pass
+e04|573|2|solo|16|Outpost-Zero-Cavern.jpg|The lane on the left stays clear below the icicles
+e04|1615|3|solo|16|Outpost-Zero-2.jpg|Back into the valley from the first vertical hairpin
+e04|2704|7|solo|16|Outpost-Zero-3.jpg|At the apex of the second hairpin
+e04|4173|13|solo|16|Outpost-Zero-4.jpg|The return lane hangs over the bend between ice walls
+e04|4384|13|solo|16|Outpost-Zero-Ice.jpg|The return lane follows the ice under a rock arch
+e05|1804|7|solo|16|Floe Splitter.jpg|Through the blue ice cave by the ice window
+e05|2514|7|solo|16|Floe Splitter-2.jpg|In the shadow of the overpass
+e05|2784|8|solo|16|Floe Splitter-3.jpg|View of the frozen lake from the jump
+e05|5081|16|solo|16|Floe Splitter-4.jpg|The frozen pier
+e06|711|4|solo|16|Twin-Summit-Valley.jpg|Rings lead around the ice on the right
+e06|824|4|solo|16|Twin-Summit.jpg|The next hairpin hangs high above the ice
+e06|1967|4|solo|16|Twin-Summit-2.jpg|The paths split inside the summit station
+e06|2230|6|solo|16|Twin-Summit-Descent.jpg|Under the cable car pylons the road drops toward the grotto
+e06|2496|6|solo|16|Twin-Summit-Grotto.jpg|The inside of the bend is the dry line in the crevasse
+e06|2990|5|solo|16|Twin-Summit-5.jpg|Past the red gondolas in the ridge gallery
+e06|4397|10|solo|16|Twin-Summit-4.jpg|Looking down on the bend during the jump
+e06|4688|13|solo|16|Twin-Summit-Turbo.jpg|The dry line crosses the boost pad
+e07|657|1|solo|16|Borealis-Bay.jpg|The drop leads straight to the spiral
+e07|3574|9|solo|16|Borealis-Bay-Ice.jpg|Between the puddles to the boost pad in the ice palace
+e07|6483|23|solo|16|Borealis-Bay-3.jpg|Out of the shadow beneath the elevated track
+e07|6648|23|solo|16|Borealis-Bay-Valley.jpg|On the descent the rings lead around the ice
+e10|987|4|solo|16|Deep-Freeze-Valley.jpg|Staggered ice patches between ice towers
+e10|2938|9|solo|16|Deep-Freeze.jpg|The pressure gate before the fork
+e10|3689|10|solo|16|Deep-Freeze-2.jpg|The view of the return lane tilts with the car
+e10|4200|12|solo|16|Deep-Freeze-Rock.jpg|An icy bend leads to the fire wheel by the rock window
+e10|4980|13|solo|16|Deep-Freeze-3.jpg|Over the bend into the aurora
+e10|5586|19|solo|16|Deep-Freeze-Lights.jpg|The first puddle reflects the ice tunnel lights
+e10|7010|26|solo|16|Deep-Freeze-Vertical-Hairpin.jpg|On the vertical climb, arrows point right into the tight hairpin.
+s03|1084|4|solo|16|Monolith-Mile.jpg|The routes split onto different levels at the gate
+s03|2363|7|solo|16|Monolith-Mile-2.jpg|Under the bridge and through the rock gate
+s04|2073|18|solo|16|Nile-Skyline.jpg|One path runs through the royal crypt
+s04|2437|6|solo|16|Nile-Skyline-5.jpg|The bend follows the canyon rim from the oasis
+s04|3108|8|solo|16|Nile-Skyline-2.jpg|Downhill between the obelisks after the merge
+s04|3843|8|solo|16|Nile-Skyline-3.jpg|Through the colonnade by Sun Quay
+s04|4417|9|solo|16|Nile-Skyline-4.jpg|Jumping over the road in the valley
+s04|3473|8|solo|16|Nile-Skyline-6.jpg|From the dark gorge under the elevated track into daylight
+s05|1224|4|solo|16|Solar-Eye.jpg|Three lanes at the chamber gate
+s05|2614|11|solo|16|Solar-Eye-2.jpg|The path through the red rock
+s05|2818|22|solo|16|Solar-Eye-3.jpg|From the upper bend down to the temples
+s07|602|2|race|0|Sentinel-Vale.jpg|The first ramp sits on the right at the cave exit
+s07|1161|32|solo|16|Sentinel-Vale-2.jpg|The second ramp is on the left behind the columns
+s07|5013|15|solo|16|Sentinel-Vale-3.jpg|The bridge between the guardians
+s07|5700|16|solo|16|Sentinel-Vale-4.jpg|Over the lower arch toward the landing
+s09|917|5|solo|16|Solar-Veil.jpg|The fork at Twilight Gate
+s09|1090|6|solo|16|Solar-Veil-2.jpg|Back into the light after the arch
+s09|3378|14|solo|16|Solar-Veil-3.jpg|Looking down at the valley bend from the high route
+s10|1600|1|solo|16|Tomb-of-Kings.jpg|In flight above the desert road
+s10|2455|40|solo|16|Tomb-of-Kings-2.jpg|The paths run side by side through the throne room
+s10|7042|28|solo|16|Tomb-of-Kings-3.jpg|The elevated track crosses the valley in front of the pyramids
+j03|2233|4|solo|16|Verdant-Delta.jpg|The courtyard at Jade Gate
+j03|3307|9|solo|16|Verdant-Delta-2.jpg|A turn high above the blooms
+j03|4010|11|solo|16|Verdant-Delta-3.jpg|The T. rex snaps its jaws just before touchdown
+j04|1492|5|solo|16|Crown-Chase.jpg|Aerial roots span the track in the valley
+j04|4098|10|solo|16|Crown-Chase-2.jpg|Under the hanging gardens toward the next fork
+j04|4292|12|solo|16|Crown-Chase-3.jpg|Jumping from the edge of the forest onto the valley road
+j04|4808|17|solo|16|Crown-Chase-6.jpg|The lower track winds between aerial roots
+j04|4937|11|solo|16|Crown-Chase-5.jpg|The sunlit path runs through the treetops
+j04|5227|17|solo|16|Crown-Chase-4.jpg|Out of the shade of Fern Hollow and into the light
+j04|3239|10|solo|16|Crown-Chase-7.jpg|Inside the loop the lower route appears upside down on the left
+j04|3653|10|solo|16|Crown-Chase-8.jpg|The turn below the loop cuts through the spray
+j06|480|0|solo|16|Canopy-Clash.jpg|The upper bend sweeps across the clearing
+j06|1841|2|solo|16|Canopy-Clash-2.jpg|The path splits in the sunrise sanctuary
+j06|2278|4|solo|16|Canopy-Clash-3.jpg|The underside of the elevated track between the trunks
+j08|1873|3|solo|16|Vine-Whiplash.jpg|Open stepped arches among the trees
+j08|4243|10|solo|16|Vine-Whiplash-2.jpg|Over the approach between the treetops
+j08|6641|22|solo|16|Vine-Whiplash-3.jpg|Among the blooms on the lower lane
+j09|2512|11|solo|16|Roaring-Falls.jpg|The track leaves the hollow tree for the waterfalls
+j09|2765|33|solo|16|Roaring-Falls-2.jpg|Under the second path through the Hall of Thunder
+j09|4582|14|solo|16|Roaring-Falls-3.jpg|In the shade of the roots in the spring tunnel
+j09|5164|15|solo|16|Roaring-Falls-4.jpg|A midair attack above the trees
+j10|321|0|solo|16|Raptor-Rush.jpg|The elevated track passes between giant trees
+j10|2707|6|solo|16|Raptor-Rush-2.jpg|The ramp behind the gate
+j10|5812|37|solo|16|Raptor-Rush-3.jpg|The next high bend follows the jump
+j10|8126|24|solo|16|Raptor-Rush-4.jpg|The T. rex lurks next to the landing
+o05|2385|11|solo|16|Drift-Zero.jpg|The upper lane glows over the return route
+o05|3557|12|solo|16|Drift-Zero-2.jpg|Through the airlock at Zero Point
+o06|1575|1|solo|16|Binary-Blaze.jpg|The shaded path crosses back above the blue bend
+o06|2635|6|solo|16|Binary-Blaze-2.jpg|A solar system beside the upper lane
+o06|3456|6|solo|16|Binary-Blaze-5.jpg|The bright track climbs in front of the ringed planet
+o06|3509|27|solo|16|Binary-Blaze-3.jpg|Back to the planets from the dark passage
+o06|6758|23|solo|16|Binary-Blaze-4.jpg|The lanes meet just before the transfer
+o07|852|4|solo|16|Halo-Circuit.jpg|Boosting under a second ring of track
+o07|5565|15|solo|16|Halo-Circuit-2.jpg|Ramp on the left and an open turn on the right in Salvage Harbor
+o07|5663|15|solo|16|Halo-Circuit-3.jpg|An arch rises above the next deck
+o08|2703|13|solo|16|Gravity-Sink.jpg|The track changes elevation in front of the planet
+o08|3053|15|solo|16|Gravity-Sink-2.jpg|From the boost pad onto the wall
+o08|4846|28|solo|16|Gravity-Sink-3.jpg|The ramp on the supply platform
+o09|3334|34|solo|16|Spiral-Pair.jpg|The other lane hangs overhead inside the mirror airlock
+o09|4433|16|solo|16|Spiral-Pair-2.jpg|Jumping over the lower bend
+o09|7709|28|solo|16|Spiral-Pair-3.jpg|Landing approach toward the ringed planet
+o10|3390|11|solo|16|Void-Edge.jpg|Electric arcs at the accretion ring
+o10|6358|42|solo|16|Void-Edge-2.jpg|The exit from the escape shaft
+o10|6747|20|solo|16|Void-Edge-3.jpg|Above the crossing in the asteroid field
+v03|2022|6|solo|16|Ashen-Ridge.jpg|Past the ore hauler into the open
+v03|3550|13|solo|16|Ashen-Ridge-2.jpg|The upper bend at the edge of the mountain pass
+v04|1213|22|solo|16|Inferno-Pass.jpg|Through the ore tunnel
+v04|3793|12|solo|16|Inferno-Pass-2.jpg|Out of the rock maze onto the open mountain road
+v04|4326|13|solo|16|Inferno-Pass-3.jpg|Boost pads in the steel viaduct
+v04|5493|14|solo|16|Inferno-Pass-4.jpg|Jumping over the canyon hairpin
+v04|4597|13|solo|16|Inferno-Pass-5.jpg|Arrows lead through the mist at the waterfall
+v05|2512|6|solo|16|Molten-Mill.jpg|The other path skirts the magma chamber
+v05|2714|6|solo|16|Molten-Mill-2.jpg|In the steam below the high bend
+v05|2822|5|solo|16|Molten-Mill-3.jpg|Gears at the edge of the rolling mill
+v05|3349|6|solo|16|Molten-Mill-4.jpg|From the magma chamber onto the open ridge
+v06|1927|7|solo|16|Razorback.jpg|Out of the rock tunnel and under the bridge
+v06|3397|10|solo|16|Razorback-2.jpg|Past the machinery in the inclined lift
+v06|3810|10|solo|16|Razorback-3.jpg|Between the hairpin and the upper road
+v07|1577|25|solo|16|Cinder-Coil.jpg|The upper lane in the lava basin
+v07|5099|24|solo|16|Cinder-Coil-2.jpg|Spirals between lava towers
+v10|3366|8|solo|16|Mount-Havoc.jpg|Over the approach before the next volcano
+v10|6883|25|solo|16|Mount-Havoc-2.jpg|The approach runs beneath the foundry
+v10|7235|26|solo|16|Mount-Havoc-3.jpg|Through the glowing bend at the vent
+c02|632|0|solo|16|Copper-Gorge.jpg|A sandstorm before Ore Pass
+c02|2210|1|solo|16|Copper-Gorge-2.jpg|Flying over the return lane between the towers
+c02|3012|7|solo|16|Copper-Gorge-3.jpg|Out of Copper Hall into the night
+c05|2401|8|solo|16|Flux-Shield.jpg|The ramp rises behind the energy gate
+c05|5339|15|solo|16|Flux-Shield-2.jpg|The storm bridge emerges from the red rock
+c05|5763|22|solo|16|Flux-Shield-3.jpg|The turn runs under the bridge to the switchyard
+c06|2492|12|solo|16|Circuit-Blitz.jpg|The coil in the switching bend
+c06|3093|14|solo|16|Circuit-Blitz-2.jpg|A bright concrete tunnel leads into the open
+c06|6022|23|solo|16|Circuit-Blitz-3.jpg|The rock fissure lies below the elevated track
+c07|961|5|solo|16|Redstone-Rush.jpg|The overpass connects both sides of the canyon
+c07|5138|25|solo|16|Redstone-Rush-2.jpg|Under the second track through the storm
+c07|5234|17|solo|16|Redstone-Rush-3.jpg|In the sandstorm beneath the second track
+c07|6341|20|solo|16|Redstone-Rush-4.jpg|Jumping over the gorge
+c08|513|34|solo|16|Thunder-Fork.jpg|Lightning above the elevated track
+c08|2480|7|solo|16|Thunder-Fork-2.jpg|Sand blows through Lightning Canyon
+c08|3532|8|solo|16|Thunder-Fork-3.jpg|Above the bend on the canyon rim
+c08|4521|14|solo|16|Thunder-Fork-4.jpg|Coils inside the substation
+c08|4868|13|solo|16|Thunder-Fork-5.jpg|The other branch leads through Light Canyon
+c08|4992|14|solo|16|Thunder-Fork-6.jpg|Toward the upper bend in the superconductor
+c09|2936|7|solo|16|Phase-Jump.jpg|The upper arch above the energy field
+c09|4806|16|solo|16|Phase-Jump-2.jpg|From the rock into the switchyard
+c09|6119|20|solo|16|Phase-Jump-3.jpg|Jumping over the approach
+c10|1229|0|solo|16|Reactor-Zero.jpg|Sand sweeps across the lower ramp
+c10|3395|39|solo|16|Reactor-Zero-2.jpg|Beneath the second lane through the twin coils
+c10|6564|17|solo|16|Reactor-Zero-3.jpg|Looking across the final loop
+c10|1842|4|solo|16|Reactor-Zero-Double-Loop.jpg|The two loops sit close together before the climb.
+clng|288|0|solo|16|Volt-Vault.jpg|Through the canyon toward the first ramp
+vc2|1476|2|solo|16|Nimbus-Rise.jpg|Dropping between the towers
+vc1|1627|3|solo|16|Cirrus-Heights.jpg|On glass toward the right ramp
+sc1|161|0|solo|16|Sunken-Grid.jpg|The first drop into the whirlpool
+sc1|362|0|solo|16|Sunken-Grid-2.jpg|Boosting at the lowest point of the tube
+sc1|1861|3|solo|16|Sunken-Grid-3.jpg|Upside down just before a two-way fork
+sc1|2511|7|solo|16|Sunken-Grid-4.jpg|The steep climb inside the tower
+sc1|3049|17|solo|16|Sunken-Grid-5.jpg|The ramp is on the right, and the path around the tower is on the left
+sc2|343|0|solo|16|Abyss-Run.jpg|Rolling through the first shaft
+sc2|551|0|solo|16|Abyss-Run-2.jpg|Between the reef and the towers after the spiral
+ic2|2790|19|solo|16|Frostfall-Rim.jpg|The vertical hairpins stand side by side
+ic2|2976|19|solo|16|Frostfall-Rim-2.jpg|Steer left at the apex
+ic1|792|13|solo|16|Polar-Towers.jpg|Between the barrier blocks and the right wall
+ed1|2084|10|solo|16|Sphinx-Sands.jpg|The two paths around the glowing column
+ed2|964|1|solo|16|Pyramid-Dash.jpg|Through the gallery
+ed2|2864|5|solo|16|Pyramid-Dash-2.jpg|The ramp beneath the archway
+vj2|486|0|solo|16|Jade-Caldera.jpg|The lanes split on the steep climb
+vj1|3990|29|solo|16|Wildwood.jpg|Two ramps in the jungle
+sp1|315|0|solo|16|Orbit-Break.jpg|Through the greenhouse in space
+sp2|1323|2|solo|16|Relay-City.jpg|The glass tube in front of the planet
+om1|1511|5|solo|16|Mistfall-Pass.jpg|The jump lane starts at the cave exit
+om2|1124|10|solo|16|Magma-Switch.jpg|The road banks above the canyon

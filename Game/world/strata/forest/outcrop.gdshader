@@ -1,0 +1,4 @@
+shader_type spatial;
+render_mode cull_disabled, diffuse_lambert;
+#define GEOLOGY 6
+#include "res://world/outcrop.gdshaderinc"

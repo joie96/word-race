@@ -1,0 +1,59 @@
+# Feature, classic, additional venue | English label
+# Route choices and gates
+fork clng j03 | Fork with separate paths in 3D
+triple vj1 j08 | Three exits from one fork
+nested ic1 v07 | Second fork before the merge
+tilted_fork om2 v05 | Fork on a banked road
+sloped_fork sc1 w09 | Uphill or downhill fork
+upside_fork ed1 w10 | Inverted fork
+inverted_branch vj2 c07 | At least one inverted branch
+gate_at_fork om1 s10 | Gated exit at a fork
+multi_gate sc1 e10 | One fire wheel opens several gates
+next_lap ed2 w08 | Gate beyond the finish line
+wall_choice om2 c10 | Optional wall ride
+
+# Jumps and landings
+jump vc2 w05 | Ramp with airborne travel
+early_ramp vc1 v03 | Ramp less than 174 m after a fork
+half om1 u05 | Ramp lip narrower than 13.2 m
+short_jump ic1 s03 | Short jump under 95 m
+long_jump clng c06 | Long jump over 155 m
+two_levels vj2 o08 | Two landing zones over 5 m apart vertically
+land_to_ramp sc2 j10 | Next launch in under 150 m
+land_to_fork ed2 s04 | Next fork in under 150 m
+ramp_pair sc1 e06 | Separate ramp on each branch
+
+# Road and steering
+camber sp1 c08 | Sustained banked turn
+hairpin vj1 c09 | Hairpin changing direction by at least 135°
+steep ic2 e03 | Steep climb or descent
+rising_turn vj2 j04 | Tight uphill bend
+diving_turn sp2 o07 | Tight downhill bend
+rise_fall om2 v04 | Short crest between a climb and a descent
+kicker vc1 e04 | Rapid change in gradient
+wide vj1 c02 | Road wider than 23 m
+neck om2 v10 | Bottleneck under 15.2 m wide for at least 42 m
+narrow_lane sp1 o09 | Narrow lane at least 105 m long
+pinch ed1 e07 | Noticeable change in road width
+marker_0 clng j09 | Loose traffic cones
+marker_1 clng s07 | Heavier movable obstacles
+glass vc2 w06 | Translucent road
+
+# Walls, elevation, and water
+wall om1 u03 | Drivable side wall
+wall_left sp2 v05 | Left wall ride
+wall_right ed1 c02 | Right wall ride
+wall_gate ed2 s10 | Temporarily gated wall
+wall_pad vj2 c07 | Boost pads on the wall
+wall_rings ic1 u10 | Rings on the wall
+wall_fork sc2 u09 | Fork just after a wall ride
+sideways ic2 j09 | Entire road sideways for at least 70 m
+inverted ed2 c10 | Inverted for at least 100 m
+ceiling vc2 o06 | Inverted for at least 230 m
+loop sp1 u05 | Loop with vertical entry and exit
+double_loop vc1 v04 | Consecutive loops on one lane
+vertical sp2 o10 | Nearly vertical for at least 45 m
+cliff ic2 v10 | Hairpin between vertical ascent and descent
+shaft sc1 s09 | Steep reversal in a shaft
+deep sc1 u06 | Submerged section in the ocean
+waterline sc2 u03 | Crossing the water surface

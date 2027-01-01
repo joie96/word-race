@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World Race · Surface comparison</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#080e17;--panel:#101924;--edge:#283446;--sub:#a9bdd1;--accent:#70d7f0;--paper:#edf4fc;--split:50%}
+body{margin:0 auto;padding:18px clamp(14px,2.4vw,48px) 25px;max-width:1980px;background:var(--bg);color:var(--paper);font:15px/1.45 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+header,.row,.switches,.top,.caption,.foot,.steps{display:flex;align-items:center;gap:12px}
+header,.top,.foot,.caption{justify-content:space-between}
+header{margin-bottom:20px;border-bottom:1px solid var(--edge);padding-bottom:14px}
+b.logo{font-size:23px;font-weight:900;font-style:italic;letter-spacing:-.7px;line-height:1}
+small,h2,.tag,.onpic{font-size:11px;letter-spacing:1.55px;font-weight:700;text-transform:uppercase}
+small,.tag,h2,.foot,.caption span,.sub{color:var(--sub)}
+button,select{cursor:pointer;border:none;background:none;color:inherit;font:inherit;border-radius:6px;touch-action:manipulation}
+button:hover,a:hover{color:white;background:#203347}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid white;outline-offset:1px}
+a{color:var(--accent);font-weight:600;text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+main{display:grid;grid-template-columns:clamp(196px,16vw,270px) minmax(0,1fr);gap:clamp(16px,2.4vw,48px)}
+nav h2{margin:21px 0 7px 10px}
+nav h2:first-child{margin-top:5px}
+nav button{display:flex;gap:12px;align-items:center;padding:clamp(5px,.8vh,10px) 10px;width:100%;text-align:left}
+nav button span{font-size:12px;letter-spacing:.5px;color:var(--sub)}
+nav button[aria-current="true"]{font-weight:700;color:var(--accent);background:#162e3e;box-shadow:inset 3px 0 var(--accent)}
+nav button[aria-current="true"] span{color:var(--accent)}
+select{display:none;background:var(--panel);border:1px solid var(--edge);padding:10px;width:100%}
+h1{font-size:clamp(23px,2vw,34px);line-height:1.12;margin:3px 0 0;letter-spacing:-.55px}
+#category{color:var(--accent)}
+.top{flex-wrap:wrap;margin-bottom:15px;gap:12px 16px}
+.steps{gap:7px;flex-wrap:wrap}
+.switches,.steps>button{padding:3px;background:var(--panel);border:1px solid var(--edge);border-radius:8px;gap:2px}
+.steps button{padding:7px 14px;font-size:14px;font-weight:600}
+.steps>button{min-width:42px;padding:10px}
+.steps button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+.steps>button:hover{background:#203347}
+#well{overflow:auto;background:#05090f;border:1px solid var(--edge);border-radius:12px;display:grid;grid-template-columns:minmax(0,1fr);align-items:center;justify-items:center;max-height:calc(100svh - 273px);min-height:180px;position:relative}
+#stage{aspect-ratio:var(--ratio);width:min(100%, max(181px, (100svh - 278px) * var(--ratio)));overflow:hidden;position:relative;user-select:none;isolation:isolate;background:#0d1520}
+#stage.tree{background:radial-gradient(closest-side,#537595,#1b324c 92%,#15293e 175%)}
+#stage.big{width:var(--px);justify-self:safe center}
+#stage img{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
+#stage.tree:not(.big) img{inset:-39%;width:178%;height:178%}
+#oldpart{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.onpic{position:absolute;top:15px;padding:7px 11px;background:#081021e8;border:1px solid #ffffff36;border-radius:5px;pointer-events:none}
+#oldtag{left:15px;color:#ffe4b6}
+#newtag{right:15px;color:#92effb}
+#handle{position:absolute;pointer-events:none;background:white;width:2px;height:100%;left:var(--split);transform:translateX(-1px);box-shadow:0 0 4px #071326aa}
+#handle:before{content:'‹  ›';display:flex;align-items:center;justify-content:center;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:100%;background:white;color:#0b283b;white-space:pre;font:700 22px/1 "Segoe UI",sans-serif;box-shadow:0 1px 5px #07132688}
+#divider{opacity:0;position:absolute;display:block;inset:0;margin:0;width:100%;height:100%;cursor:ew-resize;touch-action:pan-y}
+#divider:focus-visible + #handle:before{outline:4px solid var(--accent);outline-offset:3px}
+#stage.single #divider{touch-action:pan-x pan-y;cursor:default}
+#stage.single #handle{display:none}
+.caption{margin-top:16px;align-items:baseline;gap:15px;flex-wrap:wrap}
+.caption strong{font-size:17px}
+.caption span{font-size:13px;font-weight:600}
+p{margin:6px 0 12px;max-width:93ch;line-height:1.5;color:#d0dfed}
+.foot{border-top:1px solid var(--edge);padding-top:12px;flex-wrap:wrap;font-size:13px;gap:7px}
+kbd{font:600 12px/1.6 "Segoe UI",sans-serif;background:#192739;padding:2px 6px;border-radius:4px;color:#ebf6ff}
+#status{padding:8px 0;color:#ffba99}
+[hidden]{display:none!important}
+@media (min-width:881px) and (max-height:719px){#well{max-height:64vh}#stage{width:min(100%,64vh * var(--ratio))}nav button{padding:5px 10px}nav h2{margin-top:13px}}
+@media(max-width:880px){
+  body{padding-top:14px}main{display:block}nav{display:none}select{display:block;margin-bottom:14px}
+  .top{margin:0 0 12px}.row .sub,.row small,.foot span:last-child{display:none}
+  #well{max-height:74svh;min-height:0}#stage{width:min(100%,74svh * var(--ratio))}
+  .caption{margin-top:12px;gap:4px 10px}header{margin-bottom:12px}.onpic{font-size:9px;top:8px;padding:4px 7px;letter-spacing:.75px}
+  #oldtag{left:8px}#newtag{right:8px}#handle:before{width:30px;height:30px}
+}
+@media(max-width:510px){.steps{gap:4px}.steps button{padding:7px 9px;font-size:13px}.steps>button{padding:10px 6px;min-width:29px}b.logo{font-size:20px}a{font-size:13px}}
+</style>
+</head>
+<body>
+<header><div class="row"><b class="logo">WORLD RACE</b><span class="sub">/</span><small>Surface comparison · 3.1.0</small></div><a id="atlas" href="TrackAtlas.html">Track atlas ↗</a></header>
+<main>
+<nav id="list" aria-label="Choose a comparison"></nav>
+<section>
+<select id="pick" aria-label="Choose a comparison"></select>
+<div class="top">
+<div aria-live="polite"><small id="category"></small><h1 id="title"></h1></div>
+<div class="steps">
+<button id="prev" title="Previous example" aria-label="Previous example">←</button>
+<div class="switches" role="group" aria-label="View">
+<button id="before" aria-keyshortcuts="B">Before</button>
+<button id="compare" aria-keyshortcuts="C">Compare</button>
+<button id="after" aria-keyshortcuts="A">After</button>
+</div>
+<button id="zoom" aria-pressed="false" title="Full size" aria-label="Toggle full size">1:1</button>
+<button id="next" title="Next example" aria-label="Next example">→</button>
+</div>
+</div>
+<div id="well">
+<div id="stage">
+<img id="now" alt="">
+<div id="oldpart"><img id="old" alt=""></div>
+<span id="oldtag" class="onpic">Before</span><span id="newtag" class="onpic">After</span>
+<input id="divider" type="range" min="0" max="100" step="1" value="50" aria-label="Portion of the original image">
+<div id="handle" aria-hidden="true"></div>
+</div>
+</div>
+<div id="status" role="alert" hidden>Could not load the two images.</div>
+<div class="caption"><strong id="feature"></strong><span id="source"></span></div>
+<p id="note"></p>
+<div class="foot"><span id="tip">Drag the divider or change the view.</span>
+<span><kbd>B</kbd> Before · <kbd>C</kbd> Compare · <kbd>A</kbd> After · <kbd>↑</kbd> <kbd>↓</kbd> example</span></div>
+</section>
+</main>
+<script id="pairs" type="application/json">/*PAIRS*/</script>
+<script>
+'use strict'
+const items=JSON.parse(document.getElementById('pairs').textContent)
+const $=id=>document.getElementById(id)
+const group=['On track','Level of detail','Material under neutral light']
+const sources=['Driving camera · Same track and viewpoint','Single model · Same camera and lighting','Sample surface · Same scale and light direction']
+const nodes=[], modes=['before','compare','after']
+const pad=n=>String(n).padStart(2,'0')
+let current=-1, mode=1, split=50, zoom=false
+let options
+items.forEach((item,i)=>{
+  if(item.group!==items[i-1]?.group){
+    const head=document.createElement('h2')
+    head.textContent=group[item.group]
+    $('list').append(head)
+    options=document.createElement('optgroup')
+    options.label=head.textContent
+    $('pick').append(options)
+  }
+  const button=document.createElement('button')
+  const number=document.createElement('span')
+  number.textContent=pad(i+1)
+  button.append(number,item.title)
+  button.addEventListener('click',()=>selectPair(i))
+  $('list').append(button)
+  options.append(new Option(number.textContent+' · '+item.title,i))
+  nodes.push(button)
+})
+function paint(){
+  const v=mode===0?100:mode===2?0:split
+  $('stage').style.setProperty('--split',v+'%')
+  $('divider').value=split
+  $('divider').disabled=mode!==1
+  $('divider').setAttribute('aria-valuetext',v+' percent before, '+(100-v)+' percent after')
+  $('stage').classList.toggle('single',mode!==1)
+  $('oldtag').hidden=v<20
+  $('newtag').hidden=v>80
+  modes.forEach((id,i)=>$(id).setAttribute('aria-pressed',mode===i))
+}
+function frame(){
+  $('stage').classList.toggle('big',zoom)
+  $('zoom').setAttribute('aria-pressed',zoom)
+  $('zoom').title=zoom?'Fit image':'Full size'
+  const box=$('well')
+  box.scrollTop=(box.scrollHeight-box.clientHeight)/2
+  box.scrollLeft=(box.scrollWidth-box.clientWidth)/2
+  $('tip').textContent=zoom?'Full size. Select 1:1 again to fit the image.':mode===1?'Drag the divider or change the view.':'Select Compare to show the divider.'
+}
+function selectPair(index,write=true){
+  current=(index+items.length)%items.length
+  const p=items[current]
+  $('category').textContent=pad(current+1)+' / '+pad(items.length)+'   ·   '+group[p.group]
+  $('title').textContent=p.title
+  $('feature').textContent=p.label
+  $('source').textContent=sources[p.group]+'   ·   '+p.size.join(' × ')+' px'
+  $('note').textContent=p.text
+  $('atlas').href='TrackAtlas.html#'+p.track
+  $('pick').value=current
+  $('stage').style.setProperty('--ratio',p.size[0]/p.size[1])
+  $('stage').style.setProperty('--px',p.size[0]+'px')
+  $('stage').classList.toggle('tree',p.group===1)
+  $('status').hidden=true
+  $('old').alt=p.title+' before'
+  $('now').alt=p.title+' after'
+  $('old').src=p.frames[0]
+  $('now').src=p.frames[1]
+  nodes.forEach((el,i)=>el.setAttribute('aria-current',i===current))
+  document.title=p.title+' · World Race · Surface comparison'
+  if(write){try{history.replaceState(null,'','#'+p.key)}catch{}}
+  frame()
+  paint()
+}
+function locationPair(){
+  const pos=items.findIndex(v=>v.key===location.hash.slice(1))
+  selectPair(Math.max(0,pos),false)
+}
+function change(next){
+  mode=next
+  if(mode===1&&(split<3||split>97))split=50
+  paint()
+  frame()
+}
+for(const id of ['old','now']) $(id).onerror=()=>{$('status').hidden=false}
+$('prev').onclick=()=>selectPair(current-1)
+$('next').onclick=()=>selectPair(current+1)
+$('pick').onchange=e=>selectPair(Number(e.target.value))
+$('zoom').onclick=()=>{zoom=!zoom;frame()}
+modes.forEach((id,i)=>$(id).onclick=()=>change(i))
+$('divider').oninput=e=>{split=Number(e.target.value);paint()}
+window.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey||e.target===$('pick'))return
+  const key=e.key.toLowerCase(), which=['b','c','a'].indexOf(key)
+  if(which>=0) change(which)
+  else if(key==='escape'&&zoom){zoom=false;frame()}
+  else if(e.target!==$('divider')&&['arrowdown','arrowup'].includes(key)) selectPair(current+(key==='arrowdown'?1:-1))
+  else return
+  e.preventDefault()
+})
+window.addEventListener('hashchange',locationPair)
+locationPair()
+</script>
+</body>
+</html>
