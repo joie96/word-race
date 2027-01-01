@@ -13,7 +13,7 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("World Race")]
 [assembly: AssemblyDescription("World Race Launcher")]
 [assembly: AssemblyProduct("World Race")]
-[assembly: AssemblyVersion("1.0.3.0")]
+[assembly: AssemblyVersion("1.0.4.0")]
 
 namespace WorldRace
 {
@@ -471,7 +471,8 @@ namespace WorldRace
                 bool missing = WindowsInstall.NeedsLauncher(target);
                 if (!missing && latest.Same(installed) && Installation.Matches(folder, installed, token, report))
                 {
-                    if (!new WindowsInstall(folder).Registered)
+                    var app = new WindowsInstall(folder);
+                    if (!app.Registered || !app.HasShortcuts)
                         Machine.Invoke(folder, Maintenance.Register, null, null, token, report);
                     return;
                 }
@@ -502,7 +503,7 @@ namespace WorldRace
                 return;
             }
             if (fresh && MessageBox.Show(this,
-                L("Install World Race and add it to Start?", "World Race installieren und ins Startmenü aufnehmen?") + "\n\n" + folder + "\n\n" +
+                L("Install World Race and add the game and launcher to Start?", "World Race installieren und Spiel und Launcher ins Startmenü aufnehmen?") + "\n\n" + folder + "\n\n" +
                 L("Download  ", "Download  ") + FormatSize(amount) + "\n" +
                 L("Space needed during setup  ", "Während der Installation benötigt  ") +
                 FormatSize(amount + latest.files.Sum(f => f.size) + 32*1024*1024),
@@ -517,8 +518,8 @@ namespace WorldRace
                 if (verify && canPlay) notice = L("Files verified", "Dateien geprüft");
                 if (fresh && canPlay && !closing)
                 {
-                    string message = L("World Race is ready. Open it from the Start menu next time.",
-                        "World Race ist bereit. Öffne es künftig über das Startmenü.");
+                    string message = L("In Start, choose World Race to play directly or World Race Launcher for updates.",
+                        "Wähle im Startmenü „World Race“ zum direkten Spielen oder „World Race Launcher“ für Updates.");
                     if (!Machine.Same(self, folder))
                         message += "\n\n" + L("You can now delete the downloaded launcher.",
                             "Du kannst den heruntergeladenen Launcher jetzt löschen.");

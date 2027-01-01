@@ -51,7 +51,7 @@ def launcher_samples(root, key):
     newer = ".".join(parts)
     (root / "next.txt").write_text(newer, encoding="ascii")
     compiler = Path(os.environ["WINDIR"])/"Microsoft.NET/Framework64/v4.0.30319/csc.exe"
-    for number in ("1.0.2", current, newer):
+    for number in ("1.0.2", "1.0.3", current, newer):
         output = root / ("launcher-" + number)
         output.mkdir()
         source = output/"test.cs"

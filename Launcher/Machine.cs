@@ -208,7 +208,7 @@ namespace WorldRace
         {
             if (!WindowsInstall.NeedsLauncher(target)) return delegate { };
             var proof = LauncherUpdate.Verify(signed);
-            if (proof.Number != LauncherUpdate.ImageVersion(image) || proof.Number < new Version(1, 0, 3))
+            if (proof.Number != LauncherUpdate.ImageVersion(image) || proof.Number < WindowsInstall.MenuVersion)
                 throw new InvalidDataException("Unexpected setup version.");
             var bootstrap = File.ReadAllBytes(image);
             proof.CheckBytes(bootstrap);

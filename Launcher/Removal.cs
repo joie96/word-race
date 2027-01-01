@@ -140,7 +140,7 @@ namespace WorldRace
             string id = Guid.NewGuid().ToString("N");
             string retired = game.Launcher + "." + id + ".remove";
             bool launchedHere = Machine.Same(Assembly.GetExecutingAssembly().Location, game.Launcher);
-            var moved = new List<string>();
+            var moved = new List<KeyValuePair<string, string>>();
             Process finalizer = null;
             bool committed = false;
             try
@@ -149,15 +149,18 @@ namespace WorldRace
                 {
                     if (!launchedHere) CheckFree(game.Launcher);
                     File.Move(game.Launcher, retired);
-                    moved.Add(game.Launcher);
+                    moved.Add(new KeyValuePair<string, string>(game.Launcher, retired));
                     if (launchedHere) finalizer = WaitForExit(game.Root, id, retired);
                 }
                 // Renaming next to each original file preflights delete access,
                 // even on redirected Start menus. Roll back any failed rename.
                 foreach (var path in files)
                 {
-                    File.Move(path, path + "." + id + ".remove");
-                    moved.Add(path);
+                    // Interrupted downloads already have long SHA-256 names.
+                    // Give staged files a short sibling name, even on deep paths.
+                    string staged = Path.Combine(Path.GetDirectoryName(path), id + "." + moved.Count + ".remove");
+                    File.Move(path, staged);
+                    moved.Add(new KeyValuePair<string, string>(path, staged));
                 }
                 game.Unregister();
                 committed = true;
@@ -166,8 +169,8 @@ namespace WorldRace
                     finalizer.StandardInput.WriteLine("commit");
                     finalizer.StandardInput.Close();
                 }
-                foreach (var path in moved)
-                    if (finalizer == null || path != game.Launcher) File.Delete(path + "." + id + ".remove");
+                foreach (var item in moved)
+                    if (finalizer == null || item.Key != game.Launcher) File.Delete(item.Value);
                 RemoveEmpty(Path.Combine(game.Root, Installation.Work));
                 if (finalizer == null) RemoveEmpty(game.Root);
             }
@@ -180,7 +183,7 @@ namespace WorldRace
                 }
                 if (!committed)
                     for (int i = moved.Count - 1; i >= 0; --i)
-                        File.Move(moved[i] + "." + id + ".remove", moved[i]);
+                        File.Move(moved[i].Value, moved[i].Key);
             }
         }
     }

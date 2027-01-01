@@ -206,7 +206,7 @@ namespace WorldRace
             register.Text = L("Add to Windows", "In Windows einrichten");
             register.Shield = Machine.Protected(folder);
             Tip(remove, L("Uninstall World Race", "World Race deinstallieren"));
-            Tip(register, L("Add World Race to Start and installed apps", "World Race im Startmenü und als installierte App eintragen"));
+            Tip(register, L("Add the game and launcher to Start and register World Race", "Spiel und Launcher im Startmenü eintragen und World Race registrieren"));
             main.Enabled = busy ? phase != Phase.Switch && operation != null && !operation.IsCancellationRequested :
                 canPlay || !checking;
             other.Visible = !busy;

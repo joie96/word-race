@@ -172,7 +172,7 @@ namespace WorldRace
                 var app = new WindowsInstall(folder);
                 removable = app.Registered;
                 if (!canPlay || installed == null) return;
-                if (removable && !WindowsInstall.NeedsLauncher(app.Launcher)) return;
+                if (removable && !WindowsInstall.NeedsLauncher(app.Launcher) && app.HasShortcuts) return;
                 app.CheckGame();
                 removable = needsRegistration = true;
                 // Upgrade an old per-user installation in place. Never show a

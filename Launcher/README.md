@@ -1,6 +1,6 @@
 # World Race launcher
 
-[**Download WorldRaceLauncher.exe for Windows x64**](https://github.com/joie96/world-race/releases/download/launcher-v1.0.3/WorldRaceLauncher.exe) · [Build from source](../docs/Build.md)
+[**Download WorldRaceLauncher.exe for Windows x64**](https://github.com/joie96/world-race/releases/download/launcher-v1.0.4/WorldRaceLauncher.exe) · [Build from source](../docs/Build.md)
 
 ![World Race with patch notes, update status, Play, file verification and Uninstall](../docs/screenshots/launcher.png)
 
@@ -10,11 +10,15 @@ minimize, maximize and close the window as usual.
 ## Install and play
 
 1. Open `WorldRaceLauncher.exe`. Select **Choose folder** to change the destination.
-2. Select **Install** and confirm the location. The game downloads **4.91 GiB**.
+2. Select **Install** and confirm the location. The game downloads **5.17 GiB**.
    Allow **13 GiB** of free space during setup. If your connection drops,
    select **Install** again to resume.
-3. Select **Play**. Next time, open **World Race** from Start. You can now
-   delete the original download. Keep the launcher in the game folder.
+3. Select **Play**. You can now delete the original download.
+   Keep the launcher in the game folder.
+
+Use **World Race** in the Start menu to play immediately without an update
+check. Open **World Race Launcher** to check for updates, verify files or
+uninstall the game.
 
 | Installation | Location |
 | --- | --- |
@@ -38,8 +42,10 @@ can play offline after installation.
 **Have an earlier installation?** Open the launcher in the game folder.
 If it cannot update itself, close it and replace just `WorldRaceLauncher.exe`
 with the download above. Keep `WorldRace.update` and your game files.
-If **Add to Windows** appears, select it to add the existing installation
-to Start and the Windows app list without downloading the game again.
+The installed launcher adds both Start entries when it updates a personal
+installation. If **Add to Windows** appears, select it to register the game
+and both shortcuts without downloading the game again. A shared installation
+may require Windows approval.
 
 ## Repair
 
@@ -56,7 +62,7 @@ Close the game. Choose any one of these options.
 - In **Control Panel → Programs and Features**, select **World Race → Uninstall**.
 
 Confirm the folder in the dialog. This removes the game, its launcher,
-the Start menu shortcut and the Windows app entry. A shared installation
+both Start menu shortcuts and the Windows app entry. A shared installation
 is removed for everyone. Files you added yourself are left in place.
 
 Your **settings, saved games, unlocks and shader cache** are kept by default.

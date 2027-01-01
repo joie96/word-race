@@ -4,23 +4,24 @@ An arcade racer for Windows with **37 cars, 56 tracks and nine cups**.
 Race solo or play with up to three friends on one screen. Use NitroX to
 reach upper routes, chain tricks in midair and unlock cars and body kits.
 
-[**Download the Windows launcher**](https://github.com/joie96/world-race/releases/download/launcher-v1.0.3/WorldRaceLauncher.exe) · [Build from source](#build-and-play) · [Screenshots](#screenshots)
+[**Download the Windows launcher**](https://github.com/joie96/world-race/releases/download/launcher-v1.0.4/WorldRaceLauncher.exe) · [Build from source](#build-and-play) · [Screenshots](#screenshots)
 
 [![The Reefline GT follows five rivals between giant turbines on the glass track at Nimbus Rise](docs/screenshots/nimbus-rise.webp)](docs/screenshots/nimbus-rise.webp)
 
 ## Play on Windows
 
-1. Download [WorldRaceLauncher.exe](https://github.com/joie96/world-race/releases/download/launcher-v1.0.3/WorldRaceLauncher.exe).
+1. Download [WorldRaceLauncher.exe](https://github.com/joie96/world-race/releases/download/launcher-v1.0.4/WorldRaceLauncher.exe).
    This is the only file you need to download yourself.
 2. Select **Install** for your account or use **Choose folder → All users ·
-   Program Files** for a shared installation. The game downloads **4.91 GiB**.
+   Program Files** for a shared installation. The game downloads **5.17 GiB**.
    Allow **13 GiB** during setup and **6.3 GiB** for the installed game.
-3. Select **Play**. The installer puts a copy of the launcher in the game
-   folder and adds **World Race** to Start. Once setup finishes, you can
-   delete the downloaded EXE.
+3. Select **Play**. Once setup finishes, you can delete the downloaded EXE.
+   Your Start menu now has two entries.
 
-The launcher updates itself. You choose when to update the game and can
-play offline after installation. World Race runs on Windows x64 with
+   - **World Race** starts the game directly, including offline.
+   - **World Race Launcher** checks for updates and lets you repair or uninstall the game.
+
+The launcher updates itself when opened. You choose when to update the game. World Race runs on Windows x64 with
 .NET Framework 4.8.
 
 To remove the game and its launcher, select **Uninstall** in the launcher

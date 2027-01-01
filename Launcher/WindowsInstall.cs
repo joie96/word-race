@@ -10,11 +10,10 @@ using System.Text;
 
 namespace WorldRace
 {
-    // One entry per game installation. The installed launcher is both the
-    // Start menu target and the interactive Windows uninstall entry point.
+    // Two Start menu entries share one Windows installation and uninstaller.
     internal sealed class WindowsInstall
     {
-        internal readonly string Root, Launcher, Key, Command;
+        internal readonly string Root, Game, Launcher, Key, Command;
         internal readonly bool Common;
         readonly string suffix;
         const string Prefix = "WorldRace.";
@@ -67,6 +66,7 @@ namespace WorldRace
         {
             if (!Supported(folder)) throw new IOException("Choose a separate World Race installation folder.");
             Root = Path.GetFullPath(folder).TrimEnd('\\');
+            Game = Path.Combine(Root, Release.Names[0]);
             Launcher = Path.Combine(Root, Release.Launcher);
             Common = Machine.Protected(Root);
 #if TEST
@@ -118,33 +118,114 @@ namespace WorldRace
 
         internal string Link(bool alternate)
         {
-            return Path.Combine(Programs, "World Race" + (alternate ? " (" + suffix.Substring(0, 6) + ")" : "") + ".lnk");
+            return MenuPath("World Race", alternate);
+        }
+
+        internal string LauncherLink(bool alternate)
+        {
+            return MenuPath("World Race Launcher", alternate);
+        }
+
+        string MenuPath(string title, bool alternate)
+        {
+            return Path.Combine(Programs, title + (alternate ? " (" + suffix.Substring(0, 6) + ")" : "") + ".lnk");
+        }
+
+        // Do not touch a user's entry for another installation or a link
+        // with custom arguments. The previous single shortcut opened setup.
+        static bool PointsTo(string path, string target)
+        {
+            if (!File.Exists(path)) return false;
+            Installation.CheckPath(path);
+            try { return Machine.Same(Shortcut.Target(path), target); }
+            catch (COMException) { return false; }
         }
 
         internal bool IsOurLink(string path)
         {
-            if (!File.Exists(path)) return false;
-            Installation.CheckPath(path);
-            try { return Machine.Same(Shortcut.Target(path), Launcher); }
-            catch (COMException) { return false; }
+            if (Machine.Same(path, Link(false)) || Machine.Same(path, Link(true)))
+                return PointsTo(path, Game) || PointsTo(path, Launcher);
+            return (Machine.Same(path, LauncherLink(false)) || Machine.Same(path, LauncherLink(true)))
+                && PointsTo(path, Launcher);
         }
 
-        string ShortcutPath()
+        internal bool HasShortcuts
         {
-            string first = Link(false), second = Link(true);
-            if (IsOurLink(first)) return first;
-            if (IsOurLink(second)) return second;
-            if (!File.Exists(first)) return first;
-            if (!File.Exists(second)) return second;
+            get
+            {
+                return (PointsTo(Link(false), Game) || PointsTo(Link(true), Game))
+                    && (PointsTo(LauncherLink(false), Launcher) || PointsTo(LauncherLink(true), Launcher));
+            }
+        }
+
+        string ShortcutPath(bool launcher)
+        {
+            var names = launcher ? new[] { LauncherLink(false), LauncherLink(true) } : new[] { Link(false), Link(true) };
+            foreach (var name in names)
+                if (PointsTo(name, launcher ? Launcher : Game)) return name;
+            if (!launcher)
+                foreach (var name in names)
+                    if (PointsTo(name, Launcher)) return name;
+            foreach (var name in names)
+                if (!File.Exists(name) && !Directory.Exists(name)) return name;
             throw new IOException("A different shortcut already uses this name.");
         }
 
-        // Older launchers do not implement --uninstall. In particular a
-        // standalone download must not register an obsolete installed copy.
+        // Publish the launcher first. During a single-link upgrade the old
+        // shortcut stays available until its new counterpart has been saved.
+        sealed class MenuEntry
+        {
+            readonly string path, target;
+            string previous;
+            bool created;
+
+            internal MenuEntry(string path, string target)
+            {
+                this.path = path;
+                this.target = target;
+            }
+
+            internal void Install(WindowsInstall app)
+            {
+                if (PointsTo(path, target)) return;
+                string unique = Path.Combine(Path.GetDirectoryName(path), Guid.NewGuid().ToString("N"));
+                string staging = unique + ".tmp";
+                try
+                {
+                    Shortcut.Create(staging, target, app.Root);
+                    if (File.Exists(path))
+                    {
+                        if (target != app.Game || !PointsTo(path, app.Launcher))
+                            throw new IOException("The shortcut changed during setup.");
+                        File.Move(path, unique + ".old");
+                        previous = unique + ".old";
+                    }
+                    File.Move(staging, path);
+                    created = true;
+                    if (!PointsTo(path, target)) throw new IOException("Cannot verify Start menu entry.");
+                }
+                finally { if (File.Exists(staging)) File.Delete(staging); }
+            }
+
+            internal void Finish(bool committed)
+            {
+                if (committed)
+                {
+                    if (previous != null) File.Delete(previous);
+                    return;
+                }
+                if (created && PointsTo(path, target)) File.Delete(path);
+                if (previous != null && !File.Exists(path)) File.Move(previous, path);
+            }
+        }
+
+        // Register with a launcher that can remove both Start menu entries.
+        internal static readonly Version MenuVersion = new Version(1, 0, 4);
+
         internal static bool NeedsLauncher(string file)
         {
             Installation.CheckPath(file);
-            return !File.Exists(file) || LauncherUpdate.ImageVersion(file) < new Version(1, 0, 3);
+            return !File.Exists(file) || LauncherUpdate.ImageVersion(file) < MenuVersion;
         }
 
         internal Release CheckGame()
@@ -165,11 +246,13 @@ namespace WorldRace
                 if (current != null && !Owns(current)) throw new IOException("Windows entry belongs to another installation.");
             Installation.CheckPath(Programs);
             Directory.CreateDirectory(Programs);
-            string link = ShortcutPath();
-            bool created = !File.Exists(link);
-            if (created) Shortcut.Create(link, Launcher, Root);
+            var setup = new MenuEntry(ShortcutPath(true), Launcher);
+            var play = new MenuEntry(ShortcutPath(false), Game);
+            bool registered = false;
             try
             {
+                setup.Install(this);
+                play.Install(this);
 #if TEST
                 using (var key = Hive.CreateSubKey(Key, RegistryKeyPermissionCheck.ReadWriteSubTree, RegistryOptions.Volatile))
 #else
@@ -190,18 +273,19 @@ namespace WorldRace
                     key.SetValue("NoRepair", 1, RegistryValueKind.DWord);
                     key.SetValue("DisplayName", "World Race");
                 }
+                registered = true;
             }
-            catch
+            finally
             {
-                if (created && IsOurLink(link)) File.Delete(link);
-                throw;
+                try { play.Finish(registered); }
+                finally { setup.Finish(registered); }
             }
         }
 
         internal string[] OwnedLinks()
         {
             Installation.CheckPath(Programs);
-            return new[] { Link(false), Link(true) }.Where(IsOurLink).ToArray();
+            return new[] { Link(false), Link(true), LauncherLink(false), LauncherLink(true) }.Where(IsOurLink).ToArray();
         }
 
         internal void Unregister()
@@ -247,7 +331,7 @@ namespace WorldRace
             {
                 link.SetPath(exe);
                 link.SetWorkingDirectory(directory);
-                link.SetDescription("World Race");
+                link.SetDescription(Path.GetFileName(exe) == Release.Launcher ? "World Race Launcher" : "World Race");
                 ((IPersistFile)link).Save(file, true);
             }
             finally { Marshal.FinalReleaseComObject(link); }

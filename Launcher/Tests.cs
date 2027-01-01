@@ -325,8 +325,10 @@ namespace WorldRace
             var commonApp = new WindowsInstall(root);
             using (var key = commonApp.Hive.OpenSubKey(commonApp.Key))
                 Expect(commonApp.Owns(key) && (string)key.GetValue("DisplayVersion") == second.version &&
-                    commonApp.Common && commonApp.IsOurLink(commonApp.Link(false)),
-                    "Machine installation has one matching entry and shortcut after patch and repair");
+                    commonApp.Common && commonApp.HasShortcuts && commonApp.OwnedLinks().Length == 2 &&
+                    Machine.Same(Shortcut.Target(commonApp.Link(false)), commonApp.Game) &&
+                    Machine.Same(Shortcut.Target(commonApp.LauncherLink(false)), commonApp.Launcher),
+                    "Machine installation has a single Windows app and two correct shortcuts after update and repair");
             ExpectFailure(() => Send(Maintenance.Uninstall, nextProof, null, report, null),
                 "Refuse paths or extra payload in machine removal");
             Expect(commonApp.Registered && File.Exists(real), "Refused removal leaves the game registered");
@@ -341,10 +343,17 @@ namespace WorldRace
             Expect(LauncherUpdate.ImageVersion(commonApp.Launcher) == LauncherUpdate.Current,
                 "Upgrade an early launcher before adding the uninstall command");
             Send(Maintenance.Register, null, null, report, null);
-            Expect(commonApp.Registered, "Register an earlier protected installation without a download");
+            Expect(commonApp.Registered && commonApp.HasShortcuts, "Register an earlier protected installation without a download");
+            File.Delete(commonApp.Link(false));
+            File.Delete(commonApp.LauncherLink(false));
+            Shortcut.Create(commonApp.Link(false), commonApp.Launcher, root);
+            Expect(!commonApp.HasShortcuts && commonApp.OwnedLinks().Length == 1, "Recognize the original shared single shortcut");
+            Send(Maintenance.Register, null, null, report, null);
+            Expect(commonApp.HasShortcuts && commonApp.OwnedLinks().Length == 2,
+                "The protected registration worker converts an existing launcher-only shortcut");
             Send(Maintenance.Uninstall, null, null, report, null);
-            Expect(!Directory.Exists(root) && !commonApp.Registered && !File.Exists(commonApp.Link(false)),
-                "Uninstall machine fixture and shortcut from the dedicated worker");
+            Expect(!Directory.Exists(root) && !commonApp.Registered && !File.Exists(commonApp.Link(false)) &&
+                !File.Exists(commonApp.LauncherLink(false)), "Remove both Start entries from the shared installation");
         }
 
         static void WindowsTests(string store, Release first, ITransport server)
@@ -384,8 +393,32 @@ namespace WorldRace
                     (string)key.GetValue("UninstallString") == "\"" + app.Launcher + "\" --uninstall" &&
                     (int)key.GetValue("NoRepair") == 1 && (int)key.GetValue("NoModify") == 1,
                     "Windows details use game version and size, quoted installed launcher and interactive uninstall");
-            Expect(app.IsOurLink(app.Link(false)) && !File.Exists(app.Link(true)),
-                "Start menu points to installed copy and repeated registration does not duplicate it");
+            Expect(app.HasShortcuts && app.OwnedLinks().Length == 2 && !File.Exists(app.Link(true)) &&
+                !File.Exists(app.LauncherLink(true)) && Path.GetFileName(app.Link(false)) == "World Race.lnk" &&
+                Path.GetFileName(app.LauncherLink(false)) == "World Race Launcher.lnk" &&
+                Machine.Same(Shortcut.Target(app.Link(false)), Path.Combine(root, "WorldRace.exe")) &&
+                Machine.Same(Shortcut.Target(app.LauncherLink(false)), Path.Combine(root, "WorldRaceLauncher.exe")),
+                "Direct game and launcher entries target different files, without arguments or duplicates");
+            Expect(WindowsInstall.NeedsLauncher(ImagePath(store, "1.0.3")),
+                "A launcher that can only remove its old single shortcut requires an update");
+            File.Delete(app.Link(false));
+            File.Delete(app.LauncherLink(false));
+            Shortcut.Create(app.Link(false), app.Launcher, root);
+            Expect(!app.HasShortcuts && app.Registered && app.OwnedLinks().Length == 1,
+                "Single launcher shortcut is recognized as an incomplete registration");
+            using (new FileStream(app.Link(false), FileMode.Open, FileAccess.Read, FileShare.Read))
+                ExpectFailure(() => app.Register(), "Locked legacy link prevents switching the Start entries");
+            Expect(!app.HasShortcuts && !File.Exists(app.LauncherLink(false)) &&
+                Machine.Same(Shortcut.Target(app.Link(false)), app.Launcher), "Switch failure preserves the original and rolls back the new link");
+            app.Register();
+            Expect(app.HasShortcuts && app.OwnedLinks().Length == 2 && Machine.Same(Shortcut.Target(app.Link(false)), app.Game),
+                "Existing World Race link starts the game directly after upgrading the launcher");
+            File.Delete(app.LauncherLink(false));
+            app.Register();
+            Expect(app.HasShortcuts && app.OwnedLinks().Length == 2, "Repair a missing launcher link without duplicating the game");
+            using (File.OpenRead(app.LauncherLink(false)))
+                ExpectFailure(() => Removal.Game(root), "Locked launcher shortcut prevents partial removal");
+            Expect(app.Registered && app.HasShortcuts && Matches(root, first), "Both links and all app files survive a blocked removal");
             using (File.OpenRead(Path.Combine(root, Release.Names[1])))
                 ExpectFailure(() => Removal.Game(root), "Locked game files prevent partial uninstall");
             Expect(app.Registered && File.Exists(app.Launcher) && Matches(root, first),
@@ -396,7 +429,7 @@ namespace WorldRace
             Expect(File.Exists(option) && File.Exists(neighbor), "Preflight never deletes settings");
             File.WriteAllText(Path.Combine(root, Release.Manifest), "broken");
             Removal.Game(root);
-            Expect(!app.Registered && !File.Exists(app.Link(false)) && !File.Exists(app.Launcher) &&
+            Expect(!app.Registered && !File.Exists(app.Link(false)) && !File.Exists(app.LauncherLink(false)) && !File.Exists(app.Launcher) &&
                 !File.Exists(app.Launcher + ".wrprevious") && !File.Exists(part) &&
                 Installation.Names.All(n => !File.Exists(Path.Combine(root,n))),
                 "Remove registered game, launcher and interrupted download even with a damaged receipt");
@@ -412,15 +445,29 @@ namespace WorldRace
             var running = new WindowsInstall(live);
             Setup(live, first, server).Run();
             File.Copy(ImagePath(store, oldNumber), running.Launcher);
+            Shortcut.Create(running.Link(false), app.Game, app.Root);
+            Shortcut.Create(running.LauncherLink(false), ImagePath(store, "1.0.3"), store);
             running.Register();
+            running.Register();
+            Expect(running.HasShortcuts && running.OwnedLinks().Length == 2 &&
+                Machine.Same(Shortcut.Target(running.Link(true)), running.Game) &&
+                Machine.Same(Shortcut.Target(running.LauncherLink(true)), running.Launcher),
+                "Use unoccupied alternate names when different applications already own the Start entries");
             File.Copy(Assembly.GetExecutingAssembly().Location, running.Launcher, true);
             using (var worker = Process.Start(new ProcessStartInfo(running.Launcher, "remove-running-fixture")
                 { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = live }))
                 Expect(worker.WaitForExit(30000) && worker.ExitCode == 0,
                     "Uninstall from the running copy without UAC or a second visible window");
             for (int i = 0; i < 150 && Directory.Exists(live); ++i) Thread.Sleep(100);
-            Expect(!Directory.Exists(live) && !running.Registered && !File.Exists(running.Link(false)),
-                "Locked launcher image and empty installation folder disappear after exit");
+            Expect(!Directory.Exists(live) && !running.Registered && !File.Exists(running.Link(true)) &&
+                !File.Exists(running.LauncherLink(true)), "Locked launcher image and both managed shortcuts disappear after exit");
+            Expect(Machine.Same(Shortcut.Target(running.Link(false)), app.Game) &&
+                Machine.Same(Shortcut.Target(running.LauncherLink(false)), ImagePath(store, "1.0.3")),
+                "Removal keeps unrelated shortcuts with matching names");
+            File.Delete(running.Link(false));
+            File.Delete(running.LauncherLink(false));
+            Expect(!Directory.EnumerateFiles(Path.GetDirectoryName(running.Link(false))).Any(),
+                "The Start menu has no leftover staging files");
         }
 
         static void Send(Maintenance action, byte[] proof, byte[] image, Progress progress, Action restart,
