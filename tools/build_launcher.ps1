@@ -3,7 +3,7 @@ param([string]$Target, [switch]$Tests, [string]$TestPublicKey)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $launcher = Join-Path $root 'Launcher'
-if (!$Target) { $Target = Join-Path $root 'Build\WorldRace' }
+if (!$Target) { $Target = Join-Path $root 'Build\Launcher' }
 $null = New-Item -ItemType Directory -Force -Path $Target
 $Target = (Resolve-Path -LiteralPath $Target).ProviderPath
 $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'

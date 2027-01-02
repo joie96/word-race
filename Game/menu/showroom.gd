@@ -2,8 +2,9 @@ extends Node3D
 const Vehicle = preload("res://race/vehicle.gd")
 const Quality = preload("res://core/quality.gd")
 const Profile = preload("res://core/profile.gd")
-var camera := Camera3D.new()
-var turntable := Node3D.new()
+# The benchmark skips the garage and disposes it before it enters the tree.
+@onready var camera := Camera3D.new()
+@onready var turntable := Node3D.new()
 var selected := -1
 var current: Vehicle
 var locked := false
