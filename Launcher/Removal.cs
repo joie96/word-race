@@ -14,7 +14,11 @@ namespace WorldRace
         public static bool Playing()
         {
             var processes = Process.GetProcessesByName("WorldRace");
+#if TEST
+            try { return processes.Any(Tests.IsTestGame); }
+#else
             try { return processes.Length != 0; }
+#endif
             finally { foreach (var process in processes) process.Dispose(); }
         }
 

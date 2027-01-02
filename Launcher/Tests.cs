@@ -414,6 +414,20 @@ namespace WorldRace
 
     internal static class Tests
     {
+        // The disposable test installation has its own files and registry keys.
+        // Leave a user's real game or another test run out of its process check.
+        internal static bool IsTestGame(Process process)
+        {
+            try
+            {
+                string prefix = WindowsInstall.TestBase.TrimEnd(Path.DirectorySeparatorChar)
+                                + Path.DirectorySeparatorChar;
+                return process.MainModule.FileName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase);
+            }
+            catch (InvalidOperationException) { return false; } // Already exited.
+            catch (System.ComponentModel.Win32Exception) { return false; } // Another account.
+        }
+
         sealed class MockDownload : Transport
         {
             public string store;
