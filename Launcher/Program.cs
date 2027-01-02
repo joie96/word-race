@@ -14,7 +14,7 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("World Race")]
 [assembly: AssemblyDescription("World Race Launcher")]
 [assembly: AssemblyProduct("World Race")]
-[assembly: AssemblyVersion("1.0.10.0")]
+[assembly: AssemblyVersion("1.0.11.0")]
 
 namespace WorldRace
 {

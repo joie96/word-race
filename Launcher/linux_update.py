@@ -11,7 +11,7 @@ from urllib.request import Request, urlopen
 
 from linux_store import BASE, PROJECT, MIB, authenticate, number
 
-VERSION = "1.0.10"
+VERSION = "1.0.11"
 BINARY = "WorldRaceLauncher-Linux.pyz"
 COMPONENT = "WorldRaceLauncher-Linux"
 CHANNEL = f"https://raw.githubusercontent.com/{PROJECT}/main/Launcher/Available-Linux.update"

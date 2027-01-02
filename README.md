@@ -64,7 +64,7 @@ On Linux, an absolute `$XDG_DATA_HOME` replaces `~/.local/share` if set.
 
 ## Windows launcher
 
-Download [**WorldRaceLauncher.exe**](https://github.com/joie96/world-race/releases/download/launcher-v1.0.10/WorldRaceLauncher.exe)
+Download [**WorldRaceLauncher.exe**](https://github.com/joie96/world-race/releases/download/launcher-v1.0.11/WorldRaceLauncher.exe)
 for Windows x64 with .NET Framework 4.8. Open it, choose **Install**, then
 **Play**. Allow **8 GiB** of free space.
 
@@ -80,7 +80,7 @@ to check for updates, repair files or uninstall.
 
 ## Linux launcher
 
-Download [**WorldRaceLauncher-Linux.pyz**](https://github.com/joie96/world-race/releases/download/launcher-v1.0.10/WorldRaceLauncher-Linux.pyz)
+Download [**WorldRaceLauncher-Linux.pyz**](https://github.com/joie96/world-race/releases/download/launcher-v1.0.11/WorldRaceLauncher-Linux.pyz)
 for Linux x86-64 with Vulkan. The launcher uses Python 3.11+, Tk and OpenSSL.
 Run this command from the download folder, then choose **Install** and **Play**.
 Allow **8 GiB** of free space.

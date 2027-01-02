@@ -1,6 +1,6 @@
 # World Race launcher for Linux
 
-[**Download WorldRaceLauncher-Linux.pyz for Linux x86-64**](https://github.com/joie96/world-race/releases/download/launcher-v1.0.10/WorldRaceLauncher-Linux.pyz) · [Windows launcher](README.md) · [Build from source](../docs/Build.md)
+[**Download WorldRaceLauncher-Linux.pyz for Linux x86-64**](https://github.com/joie96/world-race/releases/download/launcher-v1.0.11/WorldRaceLauncher-Linux.pyz) · [Windows launcher](README.md) · [Build from source](../docs/Build.md)
 
 ![World Race Launcher on Linux with the installed game's patch notes and Play button](../docs/screenshots/launcher-linux.png)
 
@@ -67,7 +67,8 @@ everything in place, even if you have selected the checkbox.
 - Leave **Also delete my World Race profile** unchecked to keep your
   [settings and saves](../README.md#settings-and-saves) for a later installation.
 - Check it to permanently delete saves, unlocks, ghost laps, game and launcher
-  settings, logs and the game's own shader cache for **all versions on this account**.
+  settings, logs and the game's own shader and Vulkan pipeline caches for
+  **all versions on this account**.
   This includes progress shared with the direct download.
 
 Choose **Uninstall** to remove the game, its installed launcher, incomplete

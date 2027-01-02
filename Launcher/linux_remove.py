@@ -80,12 +80,26 @@ def _profile_items(home):
                 _safe_parents(home, file)
                 _writable(file)
                 for cache in file.iterdir():
-                    if cache.name in ("logs", "shader_cache", "pipeline_cache"):
-                        yield from _cache_items(cache)
+                    yield from _graphics_items(home, cache)
                 yield file
-            elif file.name in ("logs", "shader_cache", "pipeline_cache"):
-                yield from _cache_items(file)
+            else:
+                yield from _graphics_items(home, file)
         yield folder
+
+
+def _graphics_items(home, path):
+    if path.name in ("logs", "shader_cache", "pipeline_cache"):
+        yield from _cache_items(path)
+    elif path.name == "vulkan":
+        # Godot creates this folder even when the driver stores no pipelines.
+        # Only the game's pipeline files belong to us, never the global cache.
+        _safe_parents(home, path)
+        if path.is_dir():
+            _writable(path)
+            for file in path.glob("pipelines.*.cache"):
+                if not file.is_dir():
+                    yield file
+            yield path
 
 
 def _cache_items(directory):

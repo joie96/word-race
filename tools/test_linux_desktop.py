@@ -65,6 +65,7 @@ class DesktopTests(unittest.TestCase):
             cache = self.player/"Graphics26"/kind
             cache.mkdir(parents=True)
             (cache/"entry").write_bytes(b"cached")
+        (self.player/"Graphics26"/"vulkan").mkdir()
         data = {"files": [{"name": name} for name in removal.FILES]}
         manifest = patch.object(removal, "installed", return_value=(self.game, data))
         self.addCleanup(manifest.stop)
@@ -96,6 +97,21 @@ class DesktopTests(unittest.TestCase):
         self.assertFalse(self.home.exists())
         self.assertFalse(self.player.exists())
         self.assertEqual((other/"world-race-options.cfg").read_bytes(), b"keep")
+
+    def test_graphics_cleanup_keeps_custom_files_and_shared_driver_cache(self):
+        self.installation()
+        graphics = self.player/"Graphics26"/"vulkan"
+        cache = graphics/"pipelines.forward_plus.test_gpu.cache"
+        cache.write_bytes(b"compiled pipelines")
+        personal = graphics/"other.cache"
+        personal.write_bytes(b"personal")
+        shared = self.root/".cache"/"mesa_shader_cache_db"
+        shared.mkdir(parents=True)
+        (shared/"index").write_bytes(b"shared")
+        self.uninstall(erase=True)
+        self.assertFalse(cache.exists())
+        self.assertEqual(personal.read_bytes(), b"personal")
+        self.assertEqual((shared/"index").read_bytes(), b"shared")
 
     def test_unrelated_user_files_survive_both_removals(self):
         self.installation()
