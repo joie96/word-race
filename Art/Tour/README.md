@@ -1,6 +1,6 @@
 # The eight special cups
 
-The [normal game build](../../README.md) needs only the pinned asset pack. The workflows here also refer to local production files, captured media and earlier test reports.
+The [normal game build](../../docs/Build.md) needs only the pinned asset pack. The workflows here also refer to local production files, captured media and earlier test reports.
 
 After setup, you can [build the offline atlas and music player](../Audio/README.md#build-the-local-player-from-a-checkout) directly from a checkout. The optional driving study in `Build/DrivingStudy-3.3.0.md` uses additional local measurements.
 
@@ -468,7 +468,7 @@ The comparison page works independently of the temporary measurement images in `
 
 ## Compare rendering cost
 
-[Performance runs](../../README.md) with `--timings` produce logs. [frame_times.py](frame_times.py) checks for native 4K at the High preset and 100% render scale. Incomplete runs, resolution changes and inactive track IDs fail validation. Use `--all` to require the entire calendar for each tested player count. Omit it for individual circuits.
+[Performance runs](../../Game/core/benchmark.gd) with `--benchmark --timings` produce logs. [frame_times.py](frame_times.py) checks for native 4K at the High preset and 100% render scale. Incomplete runs, resolution changes and inactive track IDs fail validation. Use `--all` to require the entire calendar for each tested player count. Omit it for individual circuits.
 
 For full laps measured in several sessions, combine the logs with `--join`. GPU, graphics settings and screen layout must match. Each track may appear only once per player count. `--all` then validates the combined calendar.
 

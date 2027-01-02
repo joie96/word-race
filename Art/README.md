@@ -1,6 +1,6 @@
 # Models, tracks and tests
 
-For a Windows build, follow the [quick start](../README.md). After setup, `Game/` contains all runtime resources. The following workflows are for editing the assets themselves. They require local Blender files, recordings or reference data kept in the workshop. Run commands from the repository root. They replace generated files, so back up hand-edited models first.
+To build the game on Windows or Linux, follow the [build guide](../docs/Build.md). After setup, `Game/` contains all runtime resources. The following workflows are for editing the assets themselves. They require local Blender files, recordings or reference data kept in the workshop. Run commands from the repository root. They replace generated files, so back up hand-edited models first.
 
 The production tools were tested with Blender 4.5.10 LTS and its glTF exporter, Godot 4.8 Stable with Forward+, Python with NumPy and Pillow, and FFmpeg for audio. The examples assume `blender` and `godot_console` are on the search path. The Blender wrapper also accepts `BLENDER_EXE` or the portable installation in `tools/blender.ps1`.
 

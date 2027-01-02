@@ -1,12 +1,12 @@
 # World Race audio
 
-The [normal game build](../../README.md) uses the pinned asset pack. The offline production steps below also require the local recording sessions, sources and review files. They are kept outside the Godot project. Only processed game audio goes into the Windows package.
+The [normal game build](../../docs/Build.md) uses the pinned asset pack. The offline production steps below also require the local recording sessions, sources and review files. They are kept outside the Godot project. The Windows and Linux builds use the same processed game audio.
 
 The local `ElevenLabs/manifest.json` lists the generation ID, parameters and SHA-256 hash of each selected take. Earlier sources are documented in `sources.json` and `Kenney/README.md`.
 
 ## Build the local player from a checkout
 
-After [installing the game assets](../../README.md#build-and-play), install NumPy and make FFmpeg available on your search path. These commands build an offline track atlas and an English music player from the local game files. They use the [track list](tracklist.py) for titles, tempos and listening notes. No recording sessions are needed.
+After [installing the game assets](../../docs/Build.md#optional-checks), install NumPy and make FFmpeg available on your search path. These commands build an offline track atlas and an English music player from the local game files. They use the [track list](tracklist.py) for titles, tempos and listening notes. No recording sessions are needed.
 
 ```powershell
 python -B -X utf8 Art/Tour/atlas.py --roads

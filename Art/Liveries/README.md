@@ -1,7 +1,7 @@
 # Paint and body kits
 
 > These production notes also cover local working files and older test
-> reports. To [build the game](../../README.md), follow the instructions for the automatic asset download.
+> reports. To [build the game](../../docs/Build.md), follow the instructions for the automatic asset download.
 
 Each of the 37 cars has five designs. The first is the original. The second
 changes its base color and keeps the team graphics and stock wheels. Two
