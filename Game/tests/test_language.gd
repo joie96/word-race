@@ -42,6 +42,11 @@ func catalog() -> void:
 		expect(tokens(pattern,key)==tokens(pattern,localized),"Formatting tokens in "+key)
 		expect(Lang.text(localized)==localized,"Already translated caption changed for "+key)
 	expect(Lang.text("WORLD")=="WORLD" and Lang.text("RACE")=="RACE","Keep the title in both languages")
+	expect(Menu.first_track_note("Windows","vulkan").is_empty(),"No Linux hint on Windows")
+	expect(Menu.first_track_note("Linux","opengl3").is_empty(),"No Vulkan hint on OpenGL")
+	var note := Menu.first_track_note("Linux","vulkan")
+	expect(note.contains("shaders") and Lang.text(note).contains("Grafiktreiber"),"Localized first-track note")
+	expect(Menu.first_track_note("Linux","vulkan").is_empty(),"Do not repeat the shader hint")
 	for id in P.Course.Tour.CATALOG:
 		var name: String = P.Course.ALL_NAMES[id]
 		expect(Lang.text(name)==name and Lang.text(name.to_upper())==name.to_upper(),"Keep track name "+name)

@@ -506,6 +506,7 @@ const TEXT := {
 	"Off": "Aus",
 	"OFF": "AUS",
 	"OFF TRACK": "STRECKE VERLASSEN",
+	"On your first visit to a track, the game may pause briefly while the graphics driver prepares shaders.": "Beim ersten Laden einer Strecke kann das Spiel kurz stocken, während der Grafiktreiber Shader vorbereitet.",
 	"On": "An",
 	"on Hard": "auf „Schwer“",
 	"on Medium or higher": "ab „Mittel“",

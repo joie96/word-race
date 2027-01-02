@@ -94,6 +94,8 @@ var cursor := 0
 var items: Array = []
 var buttons: Array = []
 var loading := false
+static var shader_hint_shown := false
+var loading_note := ""
 var switching := false
 const Guide = preload("res://menu/guide.gd")
 var course: Guide.Card
@@ -816,9 +818,17 @@ func preview_rumble(index: int) -> void:
 	else: Input.stop_joy_vibration(id)
 
 
+# Show a single note per session, before the first track allocates its graphics.
+static func first_track_note(system: String, driver: String) -> String:
+	if shader_hint_shown or system!="Linux" or driver!="vulkan": return ""
+	shader_hint_shown = true
+	return "On your first visit to a track, the game may pause briefly while the graphics driver prepares shaders."
+
+
 func start_race() -> void:
 	if loading or (Seating.open and not Seating.ready()): return
 	loading = true
+	loading_note = first_track_note(OS.get_name(), RenderingServer.get_current_rendering_driver_name())
 	sound.confirm_race()
 	Profile.prepare()
 	Profile.save()
@@ -1604,6 +1614,9 @@ func paint() -> void:
 		UI.stripes(canvas,Vector2(73,h*.5-98),34,UI.GOLD)
 		write(72,h*.5+22,Course.ALL_NAMES[Profile.track].to_upper(),61,UI.WHITE,true)
 		write(72,h*.5+72,"LOADING RACE",21,UI.AQUA,true)
+		if not loading_note.is_empty():
+			var note_size := MenuCards.fit(loading_note,w-144.,18,false,false)
+			write(72,h*.5+110,loading_note,note_size,UI.MUTED,false,0.,false)
 		var tip: String = Course.ALL_HINTS[Profile.track]
 		if Profile.mode==Profile.SCHOOL: tip = Profile.LESSON_GOALS[Profile.lesson]
 		write(72,h-67,tip,MenuCards.fit(tip,w-144.,18 if w<1170 else 21,false),UI.MUTED)
