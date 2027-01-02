@@ -15,13 +15,11 @@ from package_game import ROOT, sign
 
 BINARY = "WorldRaceLauncher.exe"
 TICKET = "WorldRaceLauncher.update"
-# Keep Stable.update pinned to 1.0.6. Older clients download that version
-# automatically, even if they first reconnect after subsequent releases.
 PROJECT = (ROOT / "Launcher/Repository.txt").read_text(encoding="utf-8").strip()
 LINUX = "WorldRaceLauncher-Linux.pyz"
 PACKAGES = (
-    (BINARY, TICKET, "Available.update", ("README.md", "Launcher/README.md", "docs/Build.md")),
-    (LINUX, "WorldRaceLauncher-Linux.update", "Available-Linux.update", ("README.md", "docs/Linux.md")),
+    (BINARY, TICKET, "Available.update", ("README.md", "Launcher/README.md")),
+    (LINUX, "WorldRaceLauncher-Linux.update", "Available-Linux.update", ("README.md", "Launcher/Linux.md")),
 )
 
 

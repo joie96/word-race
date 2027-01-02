@@ -1,8 +1,8 @@
 # World Race launcher for Windows
 
-[Looking for the Linux launcher?](../docs/Linux.md)
+[Looking for the Linux launcher?](Linux.md)
 
-[**Download WorldRaceLauncher.exe for Windows x64**](https://github.com/joie96/world-race/releases/download/launcher-v1.0.9/WorldRaceLauncher.exe) · [Build from source](../docs/Build.md)
+[**Download WorldRaceLauncher.exe for Windows x64**](https://github.com/joie96/world-race/releases/download/launcher-v1.0.10/WorldRaceLauncher.exe) · [Build from source](../docs/Build.md)
 
 ![World Race launcher with Play, the three-dot menu, GitHub link and active language](../docs/screenshots/launcher.png)
 
@@ -26,9 +26,13 @@ language button opens the [World Race project](https://github.com/joie96/world-r
 Use **World Race** in the Start menu to play immediately without an update
 check. Open **World Race Launcher** to check for updates or manage the game.
 
+**Default installation folder** — `%LOCALAPPDATA%\Programs\World Race`. The launcher
+copies itself into the game folder. The game keeps its
+[settings and saves](../README.md#settings-and-saves) in your Windows profile.
+
 | Installation | Location |
 | --- | --- |
-| **Just for me** | The default is `%LOCALAPPDATA%\Programs\World Race`. |
+| **Just for me** | Uses the default folder for your Windows account. |
 | **All users · Program Files** | The game and launcher go in `%ProgramFiles%\World Race`. Windows asks for approval to make changes. |
 | **Browse…** | Choose a folder you can write to. The launcher adds a `World Race` subfolder if needed. |
 
@@ -44,24 +48,11 @@ to download the new version, verify it and restart the launcher. Select
 **Later** to keep playing. You can reopen the banner using the link next
 to the version number or wait until the next launch.
 
-Earlier launchers can install 1.0.6 automatically. Starting with 1.0.6,
-the launcher asks before downloading its next update.
-
 **Game updates** are optional. When an update is available, the yellow
 **Play** button changes to **Update**. The new game version and download
 size appear above it. Select **Update** to install it, or **… → Play** to
 run your current version. The launcher reuses unchanged files. After the
 update or when you are offline, **Play** is the main button again.
-
-**Upgrading from 3.7.x?** Open the launcher in the game folder.
-Update the launcher to **1.0.9** or later before installing the game update.
-The first upgrade replaces the previous single data file with four local
-packs. Allow **8 GiB** of additional free space during that change.
-If it cannot update itself, close it and replace just `WorldRaceLauncher.exe`
-with the download above. Keep `WorldRace.update` and your game files.
-If **Add to Windows…** appears in the **…** menu, select it to register the
-game and both Start menu shortcuts. A shared installation may require
-Windows approval.
 
 ## Manage your installation
 

@@ -30,9 +30,37 @@ def exercise(window):
         old = lang.cget("text")
         lang.invoke()
         assert old != lang.cget("text")
-        assert (home/"language").read_text().upper() == lang.cget("text")
+        assert module["removal"].language_path(home).read_text().upper() == lang.cget("text")
         assert primary.cget("text") == ("PLAY" if old == "DE" else "SPIELEN")
-        print("Verified launch controls and language preference in", window.winfo_geometry())
+        # Select the real context-menu entry, opt in and then cancel. Never
+        # confirm removal from a UI smoke test, even in a disposable profile.
+        before = (home/"active").read_bytes()
+        menu = next(w for w in controls(window) if isinstance(w, tk.Menu))
+        buttons["•••"].invoke()
+        assert menu.winfo_ismapped()
+        item = menu.index("end")
+        assert menu.entrycget(item, "label") == ("Uninstall…" if old == "DE" else "Deinstallieren…")
+        menu.unpost()
+        menu.grab_release()
+
+        def cancel():
+            dialog = window.nametowidget(".uninstall")
+            check = next(w for w in controls(dialog) if isinstance(w, tk.Checkbutton))
+            assert not int(check.getvar(check.cget("variable")))
+            check.invoke()
+            assert int(check.getvar(check.cget("variable")))
+            text = " ".join(w.cget("text") for w in controls(dialog) if isinstance(w, tk.Label))
+            assert ("permanently" if old == "DE" else "dauerhaft") in text
+            button = next(w for w in controls(dialog) if isinstance(w, tk.Button)
+                          and w.cget("text") in ("Cancel", "Abbrechen"))
+            window.cancel_tested = True
+            button.invoke()
+
+        window.after(250, cancel)
+        menu.invoke(item)
+        assert getattr(window, "cancel_tested", False)
+        assert (home/"active").read_bytes() == before and (home/app.name).is_file()
+        print("Verified play, language and uninstall cancellation in", window.winfo_geometry())
         window.passed = True
         window.destroy()
 

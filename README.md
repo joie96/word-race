@@ -4,7 +4,7 @@ An arcade racer for Windows and Linux with **37 cars, 56 tracks and nine cups**.
 Race solo or play with up to three friends on one screen. Use NitroX to
 reach upper routes, chain tricks in midair and unlock cars and body kits.
 
-[**Play directly**](#play-directly) · [Windows launcher](#windows-launcher) · [Linux launcher](#linux-launcher) · [Build from source](#build-and-play) · [Screenshots](#screenshots) · [Artwork](Artwork/)
+[**Play directly**](#play-directly) · [Windows launcher](#windows-launcher) · [Linux launcher](#linux-launcher) · [Build](#build) · [Screenshots](#screenshots) · [Artwork](Artwork/)
 
 [![The Reefline GT follows five rivals between giant turbines on the glass track at Nimbus Rise](docs/screenshots/nimbus-rise.webp)](docs/screenshots/nimbus-rise.webp)
 
@@ -33,90 +33,74 @@ Keep the original filenames. Both systems can use the same four files.
 Use a fresh folder for each full version. [Credits and licenses](https://github.com/joie96/world-race/releases/download/v3.8.0/Licenses.txt)
 
 **3. Start the game.** On Windows, double-click `WorldRace.exe`. On Linux,
-[allow execution](docs/Linux.md#play-directly) once and run `./WorldRace.x86_64`.
-The game opens the main menu directly, even on the first offline start.
+allow execution in **Properties → Permissions** or run these commands
+from the game folder. You only need `chmod` once per download.
 
-For smaller patch downloads, installation and repairs, choose the
-[Windows launcher](#windows-launcher) or the [Linux launcher](#linux-launcher)
-instead. Patch files (`.bin`) and update records (`.update`) are handled
-automatically. For a manual upgrade, use the next full game download.
+```sh
+chmod +x WorldRace.x86_64
+./WorldRace.x86_64
+```
+
+**Linux first run** — When you open a track for the first time, you may
+notice brief pauses while the graphics driver prepares Vulkan shaders.
+Subsequent visits can reuse the cached data.
+
+If the game reports a missing file, download that file again from the
+[full game](https://github.com/joie96/world-race/releases/tag/v3.8.0).
+For smaller updates and repairs, use one of the launchers below.
+
+### Settings and saves
+
+Direct play and launcher installations use the same profile for your account.
+The game stores controls, graphics, sound and language in `world-race-options.cfg`.
+Progress and unlocks are separate for each version in `world-race-<version>.cfg`.
+
+| System | Default profile folder |
+| --- | --- |
+| Windows | `%APPDATA%\Godot\app_userdata\World Race` |
+| Linux | `~/.local/share/Godot/app_userdata/World Race/` |
+
+On Linux, an absolute `$XDG_DATA_HOME` replaces `~/.local/share` if set.
 
 ## Windows launcher
 
-1. Download [WorldRaceLauncher.exe](https://github.com/joie96/world-race/releases/download/launcher-v1.0.9/WorldRaceLauncher.exe).
-   This is the only file you need to download yourself.
-2. Select **Install** for your account or use **Choose folder → All users ·
-   Program Files** for a shared installation. The game downloads **6.77 GiB**.
-   Allow **8 GiB** of free space for setup.
-3. Select **Play**. Once setup finishes, you can delete the downloaded EXE.
-   Your Start menu now has two entries.
+Download [**WorldRaceLauncher.exe**](https://github.com/joie96/world-race/releases/download/launcher-v1.0.10/WorldRaceLauncher.exe)
+for Windows x64 with .NET Framework 4.8. Open it, choose **Install**, then
+**Play**. Allow **8 GiB** of free space.
 
-   - **World Race** starts the game directly, including offline.
-   - **World Race Launcher** checks for updates and lets you repair or uninstall the game.
+**Default installation folder** — `%LOCALAPPDATA%\Programs\World Race`.
+Choose **All users · Program Files** to install in `%ProgramFiles%\World Race`.
+The installer copies the launcher into the game folder. You can delete the
+download after installation.
 
-If upgrading from 3.7.x, accept the launcher update to **1.0.9** or later first.
-The launcher checks for updates when you open it. From launcher 1.0.6
-onward, you choose when to update the launcher and the game separately.
-The Windows launcher requires Windows x64 with .NET Framework 4.8.
-
-When the main button says **Update**, choose **… → Play** to start your
-installed game without updating. Use the same menu to open the game folder,
-verify files, repair the installation or uninstall World Race.
-To change the installation folder, uninstall the game first. You can also
-remove it from **Settings → Apps → Installed apps**. Your profile is kept
-unless you choose to delete it.
+Open **World Race** in the Start menu to play directly or **World Race Launcher**
+to check for updates, repair files or uninstall.
 
 [Launcher preview, installation, updates and removal](Launcher/README.md)
 
 ## Linux launcher
 
-Download [WorldRaceLauncher-Linux.pyz](https://github.com/joie96/world-race/releases/download/launcher-v1.0.9/WorldRaceLauncher-Linux.pyz)
-and run it from its folder on a Linux x86-64 desktop with Vulkan, Python 3.11+,
-Tk and OpenSSL.
+Download [**WorldRaceLauncher-Linux.pyz**](https://github.com/joie96/world-race/releases/download/launcher-v1.0.10/WorldRaceLauncher-Linux.pyz)
+for Linux x86-64 with Vulkan. The launcher uses Python 3.11+, Tk and OpenSSL.
+Run this command from the download folder, then choose **Install** and **Play**.
+Allow **8 GiB** of free space.
 
 ```sh
 python3 WorldRaceLauncher-Linux.pyz
 ```
 
-Select **Install**, then **Play**. Allow **8 GiB** of free space for the
-first installation. The launcher downloads **6.08 GiB**.
-Update the launcher to **1.0.9** or later before upgrading a 3.7.x game.
+**Default installation folder** — `~/.local/share/world-race/` or
+`$XDG_DATA_HOME/world-race/` when configured. The installer copies the
+launcher there. You can delete the download after installation.
 
-Choose **Update and restart** to accept a launcher update or **Later** to
-keep playing. If you have the first Linux launcher (1.0.0), replace its
-`.pyz` file once. Your game stays installed.
-See the [Linux guide](docs/Linux.md) for command-line options and updates.
+Open **World Race** in your applications menu to play directly or
+**World Race Launcher** to manage the installation.
 
-## Build and play
+[Launcher preview, installation, updates and removal](Launcher/Linux.md)
 
-On Linux, follow the [native Linux build instructions](docs/Linux.md#build-from-source).
+## Build
 
-### Windows
-
-You need Windows x64, PowerShell, .NET Framework 4.8, [Git](https://git-scm.com/downloads/win)
-and [Python 3.11 or later](https://www.python.org/downloads/windows/).
-Allow **25 GiB** of free disk space. Open PowerShell and run the following
-commands.
-
-```powershell
-git clone --branch main --single-branch https://github.com/joie96/world-race.git
-Set-Location world-race
-python tools/build.py
-```
-
-The build downloads the matching [game assets](https://github.com/joie96/world-race/tree/assets)
-and any missing Godot tools. The first import can take more than 30 minutes.
-When you see `Windows folder ready`, start the game directly.
-
-```powershell
-.\Build\WorldRace\WorldRace.exe
-```
-
-Keep `WorldRace.pck` next to the executable. Update a source build with
-`git pull --ff-only` and `python tools/build.py`.
-
-See the [Windows build guide](docs/Build.md) for a source ZIP, offline
-setup, optional tests and troubleshooting.
+[Build World Race from source on Windows or Linux](docs/Build.md)
 
 ## Screenshots
 
